@@ -32,7 +32,6 @@
           step="0.01"
           placeholder="R$0,00"
           #purchasePrice="ngModel"
-          required
         />
         <mat-error *ngIf="purchasePrice.invalid">valor inválido</mat-error>
       </mat-form-field>
@@ -43,7 +42,7 @@
           [(ngModel)]="product.unitPurchaseSale"
           name="unitPurchaseSale"
           type="number"
-          min="0"
+          min="0.01"
           step="0.01"
           placeholder="0,00"
           required
