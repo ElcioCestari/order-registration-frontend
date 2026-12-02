@@ -10,7 +10,7 @@ import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { PageEvent } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
 import { QuantityPatchComponent } from '../product-patch/quantity-patch/quantity-patch.component';
-import { take } from 'rxjs';
+import { switchMap, take } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
@@ -20,7 +20,8 @@ import { AuthService } from '../../../core/services/auth.service';
 })
 export class ProductListComponent implements OnInit {
   list = new MatTableDataSource<Product>([]);
-  displayedColumns: string[] = ['name', 'category', 'buy', 'sell', 'available', 'actions'];
+  // 'buy' (cost price) only exists in the ADMIN view; see setColumns
+  displayedColumns: string[] = ['name', 'category', 'sell', 'available', 'actions'];
   isMobile = false;
   readonly isAdmin$ = this.auth.isAdmin$;
 
@@ -39,6 +40,7 @@ export class ProductListComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.isAdmin$.pipe(take(1)).subscribe(isAdmin => this.setColumns(isAdmin));
     this.load();
     this.responsive.observe(Breakpoints.HandsetPortrait).subscribe(result => {
       this.isMobile = result.matches;
@@ -50,9 +52,11 @@ export class ProductListComponent implements OnInit {
   }
 
   load(): void {
-    this.service
-      .read(this.pageSize, this.pageIndex)
-      .pipe(take(1))
+    this.isAdmin$
+      .pipe(
+        take(1),
+        switchMap(isAdmin => this.service.read(this.pageSize, this.pageIndex, isAdmin))
+      )
       .subscribe({
         next: page => {
           // the last item of the last page was removed: show the previous page
@@ -66,6 +70,12 @@ export class ProductListComponent implements OnInit {
         },
         error: err => this.snackBar.showError('Não foi possível carregar os produtos', err)
       });
+  }
+
+  private setColumns(isAdmin: boolean): void {
+    this.displayedColumns = isAdmin
+      ? ['name', 'category', 'buy', 'sell', 'available', 'actions']
+      : ['name', 'category', 'sell', 'available', 'actions'];
   }
 
   pageNavigations(event: PageEvent): void {

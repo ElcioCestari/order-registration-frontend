@@ -5,35 +5,44 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Page } from '../../core/model/page';
 
+/**
+ * The API serves products in two views: /products, the read-only catalog every profile sees (no cost price),
+ * and /admin/products, the ADMIN management view (with the cost price) that also takes every write.
+ */
 @Injectable({
   providedIn: 'root'
 })
 export class ProductService {
-  private baseUrl = `${environment.apiUrl}/products`;
+  private catalogUrl = `${environment.apiUrl}/products`;
+  private adminUrl = `${environment.apiUrl}/admin/products`;
   constructor(private readonly http: HttpClient) {}
 
   save(product: Product): Observable<Product> {
-    return this.http.post<Product>(`${this.baseUrl}`, product);
+    return this.http.post<Product>(this.adminUrl, product);
   }
 
-  /** @param page zero-based, as the API expects */
-  read(size: number, page: number): Observable<Page<Product>> {
-    return this.http.get<Page<Product>>(this.baseUrl, { params: { size, page } });
+  /**
+   * @param page zero-based, as the API expects
+   * @param admin true reads the management view (with the cost price); only an ADMIN may call it
+   */
+  read(size: number, page: number, admin: boolean): Observable<Page<Product>> {
+    return this.http.get<Page<Product>>(admin ? this.adminUrl : this.catalogUrl, { params: { size, page } });
   }
 
   update(product: Product): Observable<Product> {
-    return this.http.put<Product>(`${this.baseUrl}/${product.id}`, product);
+    return this.http.put<Product>(`${this.adminUrl}/${product.id}`, product);
   }
 
+  /** Management view, for the ADMIN edit screen. */
   readById(id: string): Observable<Product> {
-    return this.http.get<Product>(`${this.baseUrl}/${id}`);
+    return this.http.get<Product>(`${this.adminUrl}/${id}`);
   }
 
   delete(id: string): Observable<any> {
-    return this.http.delete<any>(`${this.baseUrl}/${id}`);
+    return this.http.delete<any>(`${this.adminUrl}/${id}`);
   }
 
   patch(id: string, product: Product): Observable<Product> {
-    return this.http.patch<Product>(`${this.baseUrl}/${id}`, product);
+    return this.http.patch<Product>(`${this.adminUrl}/${id}`, product);
   }
 }

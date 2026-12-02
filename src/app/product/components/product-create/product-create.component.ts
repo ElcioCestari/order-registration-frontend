@@ -16,7 +16,6 @@ export class ProductCreateComponent {
   product: Product = {
     name: '',
     description: '',
-    unitPurchasePrice: 0,
     unitPurchaseSale: 0,
     category: Category.NOT_DEFINED,
     stock: { quantity: 0 },
