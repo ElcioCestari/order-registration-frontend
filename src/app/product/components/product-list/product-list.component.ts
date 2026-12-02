@@ -10,7 +10,7 @@ import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { PageEvent } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
 import { QuantityPatchComponent } from '../product-patch/quantity-patch/quantity-patch.component';
-import { switchMap, take } from 'rxjs';
+import { Observable, switchMap, take } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
@@ -20,7 +20,7 @@ import { AuthService } from '../../../core/services/auth.service';
 })
 export class ProductListComponent implements OnInit {
   list = new MatTableDataSource<Product>([]);
-  // 'buy' (cost price) only exists in the ADMIN view; see setColumns
+  // 'buy' (cost price) and 'status' only exist in the ADMIN view; see setColumns
   displayedColumns: string[] = ['name', 'category', 'sell', 'available', 'actions'];
   isMobile = false;
   readonly isAdmin$ = this.auth.isAdmin$;
@@ -74,7 +74,7 @@ export class ProductListComponent implements OnInit {
 
   private setColumns(isAdmin: boolean): void {
     this.displayedColumns = isAdmin
-      ? ['name', 'category', 'buy', 'sell', 'available', 'actions']
+      ? ['name', 'category', 'buy', 'sell', 'available', 'status', 'actions']
       : ['name', 'category', 'sell', 'available', 'actions'];
   }
 
@@ -99,34 +99,40 @@ export class ProductListComponent implements OnInit {
       });
   }
 
-  delete(product: Product): void {
-    this.openDialog(product)
+  /** Asks first: an inactive product leaves the catalog and can no longer be ordered. */
+  deactivate(product: Product): void {
+    this.openDeactivateDialog(product)
       .afterClosed()
       .pipe(take(1))
       .subscribe(userChoice => {
         if (userChoice === Choice.OK) {
-          this.callServiceDelete(product);
+          this.changeStatus(this.service.deactivate(product.id!), 'produto inativado!');
         }
       });
   }
 
-  private callServiceDelete(product: Product) {
-    this.service
-      .delete(product.id!)
-      .pipe(take(1))
-      .subscribe({
-        next: () => {
-          this.snackBar.show('item deletado!');
-          this.load();
-        },
-        error: err => this.snackBar.showError('Algo deu errado!', err)
-      });
+  /** No confirmation: reactivating is the undo of a deactivation. */
+  activate(product: Product): void {
+    this.changeStatus(this.service.activate(product.id!), 'produto reativado!');
   }
 
-  openDialog(product: Product): MatDialogRef<any> {
+  private changeStatus(request: Observable<Product>, message: string): void {
+    request.pipe(take(1)).subscribe({
+      next: () => {
+        this.snackBar.show(message);
+        this.load();
+      },
+      error: err => this.snackBar.showError('Algo deu errado!', err)
+    });
+  }
+
+  openDeactivateDialog(product: Product): MatDialogRef<any> {
     return this.dialog.open(ConfirmDialogComponent, {
       width: '450px',
-      data: { title: 'deletar', value: `${product.name}?` }
+      data: {
+        title: 'inativar',
+        value: `${product.name}? Ele sai do catálogo e não pode mais ser pedido; dá para reativar depois.`
+      }
     });
   }
 

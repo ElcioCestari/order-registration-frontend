@@ -38,8 +38,14 @@ export class ProductService {
     return this.http.get<Product>(`${this.adminUrl}/${id}`);
   }
 
-  delete(id: string): Observable<any> {
-    return this.http.delete<any>(`${this.adminUrl}/${id}`);
+  /** Takes the product out of the catalog; it is never deleted. Calling it twice changes nothing. */
+  deactivate(id: string): Observable<Product> {
+    return this.http.post<Product>(`${this.adminUrl}/${id}/deactivate`, null);
+  }
+
+  /** Puts an inactive product back in the catalog. Calling it twice changes nothing. */
+  activate(id: string): Observable<Product> {
+    return this.http.post<Product>(`${this.adminUrl}/${id}/activate`, null);
   }
 
   patch(id: string, product: Product): Observable<Product> {
