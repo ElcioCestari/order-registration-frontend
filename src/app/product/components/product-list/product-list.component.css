@@ -36,6 +36,11 @@ ul li {
   text-align: center;
 }
 
+/* an inactive product stays listed for the ADMIN, but faded */
+.inactive td:not(.mat-column-actions) {
+  opacity: 0.5;
+}
+
 .btn-edit mat-icon {
   color: var(--accent-primary);
 }
