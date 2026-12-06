@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ProductService } from '../../services/product.service';
+import { InventoryService } from '../../services/inventory.service';
+import { Inventory } from '../../../core/model/inventory';
 import { Product } from '../../../core/model/product';
 import { SnackbarService } from '../../../core/services/snackbar.service';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
@@ -10,7 +12,7 @@ import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { PageEvent } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
 import { QuantityPatchComponent } from '../product-patch/quantity-patch/quantity-patch.component';
-import { Observable, switchMap, take } from 'rxjs';
+import { filter, Observable, switchMap, take } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
@@ -20,8 +22,10 @@ import { AuthService } from '../../../core/services/auth.service';
 })
 export class ProductListComponent implements OnInit {
   list = new MatTableDataSource<Product>([]);
-  // 'buy' (cost price) and 'status' only exist in the ADMIN view; see setColumns
-  displayedColumns: string[] = ['name', 'category', 'sell', 'available', 'actions'];
+  // cost price, stock and status only exist for the ADMIN; see setColumns
+  displayedColumns: string[] = ['name', 'category', 'sell', 'actions'];
+  /** Stock of the products on the current page, by product id (ADMIN only). */
+  stock = new Map<string, Inventory>();
   isMobile = false;
   readonly isAdmin$ = this.auth.isAdmin$;
 
@@ -33,6 +37,7 @@ export class ProductListComponent implements OnInit {
   constructor(
     private readonly router: Router,
     private readonly service: ProductService,
+    private readonly inventory: InventoryService,
     private readonly snackBar: SnackbarService,
     private readonly dialog: MatDialog,
     private readonly responsive: BreakpointObserver,
@@ -67,15 +72,30 @@ export class ProductListComponent implements OnInit {
           }
           this.list.data = page.content;
           this.totalElements = page.totalElements;
+          this.loadStock(page.content);
         },
         error: err => this.snackBar.showError('Não foi possível carregar os produtos', err)
+      });
+  }
+
+  /** One request for the whole page; only the ADMIN sees stock. */
+  private loadStock(products: Product[]): void {
+    this.isAdmin$
+      .pipe(
+        take(1),
+        filter(isAdmin => isAdmin && products.length > 0),
+        switchMap(() => this.inventory.findByProductIds(products.map(p => p.id!)))
+      )
+      .subscribe({
+        next: items => (this.stock = new Map(items.map(item => [item.productId, item]))),
+        error: err => this.snackBar.showError('Não foi possível carregar o estoque', err)
       });
   }
 
   private setColumns(isAdmin: boolean): void {
     this.displayedColumns = isAdmin
       ? ['name', 'category', 'buy', 'sell', 'available', 'status', 'actions']
-      : ['name', 'category', 'sell', 'available', 'actions'];
+      : ['name', 'category', 'sell', 'actions'];
   }
 
   pageNavigations(event: PageEvent): void {
@@ -138,9 +158,10 @@ export class ProductListComponent implements OnInit {
 
   openDialogPatchQuantity(product: Product): MatDialogRef<QuantityPatchComponent> {
     // the dialog edits a copy, so the table only changes after a successful save
+    const current = this.stock.get(product.id!);
     return this.dialog.open(QuantityPatchComponent, {
       width: '450px',
-      data: { ...product, stock: { ...product.stock } }
+      data: { productId: product.id!, name: product.name, physical: current?.physical ?? 0 }
     });
   }
 }
