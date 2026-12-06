@@ -62,16 +62,16 @@
         <mat-error *ngIf="unitPurchaseSale.invalid">valor inválido</mat-error>
       </mat-form-field>
       <mat-form-field>
-        <mat-label>Quantidade</mat-label>
+        <mat-label>Estoque inicial (opcional)</mat-label>
         <input
           matInput
           type="number"
           min="0"
           step="1"
-          [(ngModel)]="product.stock.quantity"
-          name="quantity"
+          [(ngModel)]="initialStock"
+          name="initialStock"
           #quantity="ngModel"
-          required
+          placeholder="0"
         />
         <mat-error *ngIf="quantity.invalid">valor inválido</mat-error>
       </mat-form-field>

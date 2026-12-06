@@ -25,16 +25,20 @@
     </ng-container>
 
     <ng-container matColumnDef="available">
-      <th mat-header-cell *matHeaderCellDef>Quantidade</th>
+      <th mat-header-cell *matHeaderCellDef>Estoque</th>
       <td mat-cell *matCellDef="let element">
-        <!-- changing the quantity (PATCH) requires ADMIN -->
+        <!-- shows what can still be sold; the dialog sets the units on the shelf -->
         <button
           mat-raised-button
-          [disabled]="(isAdmin$ | async) === false"
+          *ngIf="stock.get(element.id) as item; else noStock"
+          [title]="'físico ' + item.physical + ' · reservado ' + item.reserved"
           (click)="patchProduct(element)"
         >
-          {{ element.stock.quantity }}
+          {{ item.available }}
         </button>
+        <ng-template #noStock>
+          <button mat-raised-button (click)="patchProduct(element)">-</button>
+        </ng-template>
       </td>
     </ng-container>
 

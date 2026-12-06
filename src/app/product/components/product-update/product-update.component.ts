@@ -15,9 +15,7 @@ export class ProductUpdateComponent implements OnInit {
   readonly categories: string[] = Object.values(Category);
   product: Product = {
     name: '',
-    haveInStock: false,
     category: Category.NOT_DEFINED,
-    stock: { quantity: 0 },
     description: '',
     unitPurchaseSale: 0,
     unitPurchasePrice: 0

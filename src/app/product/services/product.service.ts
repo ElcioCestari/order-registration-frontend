@@ -47,8 +47,4 @@ export class ProductService {
   activate(id: string): Observable<Product> {
     return this.http.post<Product>(`${this.adminUrl}/${id}/activate`, null);
   }
-
-  patch(id: string, product: Product): Observable<Product> {
-    return this.http.patch<Product>(`${this.adminUrl}/${id}`, product);
-  }
 }

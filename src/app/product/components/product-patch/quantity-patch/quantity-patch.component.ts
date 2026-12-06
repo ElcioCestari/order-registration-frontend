@@ -1,11 +1,16 @@
 import { Component, Inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Choice } from '../../../../core/model/choice';
-import { Product } from '../../../../core/model/product';
-import { ProductService } from '../../../services/product.service';
-import { Router } from '@angular/router';
+import { InventoryService } from '../../../services/inventory.service';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
 import { take } from 'rxjs';
+
+/** What the dialog edits: the units on the shelf of one product. */
+export interface QuantityPatchData {
+  productId: string;
+  name: string;
+  physical: number;
+}
 
 @Component({
   selector: 'app-quantity-patch',
@@ -15,31 +20,31 @@ import { take } from 'rxjs';
 export class QuantityPatchComponent {
   constructor(
     public dialogRef: MatDialogRef<QuantityPatchComponent>,
-    @Inject(MAT_DIALOG_DATA) public product: Product,
-    private readonly service: ProductService,
-    private readonly router: Router,
+    @Inject(MAT_DIALOG_DATA) public data: QuantityPatchData,
+    private readonly inventory: InventoryService,
     private readonly snackBar: SnackbarService
   ) {}
-
-  ngOnInit(): void {}
 
   cancel() {
     this.dialogRef.close(Choice.CANCEL);
   }
 
   update() {
-    this.service
-      .patch(this.product.id!, this.product)
+    this.inventory
+      .setPhysical(this.data.productId, this.data.physical)
       .pipe(take(1))
       .subscribe({
         next: () => {
-          this.snackBar.show('Campo atualizado!');
+          this.snackBar.show('Estoque atualizado!');
           this.dialogRef.close(Choice.OK);
         },
-        error: err => {
-          console.error(err);
-          this.snackBar.showError('Algo deu errado!', err);
-        }
+        error: err =>
+          this.snackBar.showError(
+            err?.status === 409
+              ? 'A quantidade não pode ficar abaixo do que está reservado para pedidos.'
+              : 'Algo deu errado!',
+            err
+          )
       });
   }
 }

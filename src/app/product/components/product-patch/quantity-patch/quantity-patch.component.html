@@ -2,14 +2,15 @@
   <div class="container">
     <div class="input-fields">
       <mat-form-field>
-        <mat-label>Quantidade</mat-label>
+        <mat-label>Quantidade física de {{ data.name }}</mat-label>
         <input
           matInput
-          [(ngModel)]="product.stock.quantity"
+          [(ngModel)]="data.physical"
           name="quantity"
           type="number"
           min="0"
-          placeholder="1"
+          step="1"
+          placeholder="0"
           required
           #quantity="ngModel"
         />
