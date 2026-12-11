@@ -1,0 +1,43 @@
+/* topbar on top, and below it the sidebar and the content, which scrolls on its own: the topbar never
+   scrolls away and nothing is fixed over the content (the old footer hid the end of every list, B6) */
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.topbar {
+  display: block;
+  flex: none;
+}
+
+.container {
+  flex: 1;
+  min-height: 0;
+  background-color: var(--color-bg);
+}
+
+.sidenav {
+  width: var(--sidebar-width);
+  background-color: var(--color-surface);
+  border-right: var(--border);
+}
+
+.page {
+  box-sizing: border-box;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-8);
+}
+
+@media (max-width: 1279.98px) {
+  .page {
+    padding: var(--space-6);
+  }
+}
+
+@media (max-width: 599.98px) {
+  .page {
+    padding: var(--space-4);
+  }
+}

@@ -1,0 +1,58 @@
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-4) var(--space-3);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.group-label {
+  margin: 0 0 var(--space-1);
+  padding: 0 var(--space-3);
+  color: var(--color-text-muted);
+  font: var(--text-overline);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.item {
+  position: relative; /* for the ripple and the active bar */
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font: var(--text-body-strong);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--easing);
+}
+
+.item:hover {
+  background-color: var(--color-neutral-bg);
+  color: var(--color-text);
+}
+
+.item.active {
+  background-color: var(--color-primary-50);
+  color: var(--color-primary-700);
+}
+
+/* the 3 px bar on the left of the active item */
+.item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: var(--space-2);
+  bottom: var(--space-2);
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background-color: var(--color-primary-600);
+}

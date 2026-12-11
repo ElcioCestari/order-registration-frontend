@@ -3,14 +3,13 @@ import {BrowserModule} from '@angular/platform-browser';
 import {AppRoutingModule} from './app-routing.module';
 import {AppComponent} from './app.component';
 import {BrowserAnimationsModule} from '@angular/platform-browser/animations';
-import {HeaderComponent} from './core/header/header.component';
-import {NavComponent} from './core/nav/nav.component';
 import {NotFoundComponent} from './core/not-found/not-found.component';
-import {FooterComponent} from './core/footer/footer.component';
 import {HTTP_INTERCEPTORS, HttpClientModule} from '@angular/common/http';
 import {FormsModule} from '@angular/forms';
 import {ConfirmDialogComponent} from './core/components/confirm-dialog/confirm-dialog.component';
-import {NavMobileComponent} from './core/nav/nav-mobile/nav-mobile.component';
+import {ShellComponent} from './core/layout/shell/shell.component';
+import {TopbarComponent} from './core/layout/topbar/topbar.component';
+import {SidebarComponent} from './core/layout/sidebar/sidebar.component';
 import {HomeComponent} from './home/home.component';
 import {AuthInterceptorService} from './core/services/auth-interceptor.service';
 import {MaterialModule} from "./material/material.module";
@@ -21,12 +20,11 @@ import {LOCALE_PROVIDERS} from './core/locale';
 @NgModule({
   declarations: [
     AppComponent,
-    HeaderComponent,
-    NavComponent,
+    ShellComponent,
+    TopbarComponent,
+    SidebarComponent,
     NotFoundComponent,
-    FooterComponent,
     ConfirmDialogComponent,
-    NavMobileComponent,
     HomeComponent
   ],
   imports: [

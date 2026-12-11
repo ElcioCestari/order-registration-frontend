@@ -1,7 +1,9 @@
-.container {
-  margin: 25px;
-}
-
 table {
   width: 100%;
+}
+
+.list-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--space-4);
 }

@@ -1,0 +1,45 @@
+<header class="topbar">
+  <button
+    *ngIf="showMenuButton"
+    mat-icon-button
+    class="menu-button"
+    aria-label="Abrir menu de navegação"
+    (click)="menuClick.emit()"
+  >
+    <mat-icon aria-hidden="true">menu</mat-icon>
+  </button>
+
+  <a class="brand" routerLink="/" aria-label="Brothers Electronics, página inicial">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-name">Brothers Electronics</span>
+  </a>
+
+  <span class="spacer"></span>
+
+  <ng-container *ngIf="user$ | async as user; else visitor">
+    <button
+      class="user-button"
+      [matMenuTriggerFor]="userMenu"
+      [attr.aria-label]="'Conta de ' + user.name"
+    >
+      <span class="avatar" aria-hidden="true">{{ user.initials }}</span>
+      <span class="user-name">{{ user.name }}</span>
+      <mat-icon aria-hidden="true">expand_more</mat-icon>
+    </button>
+    <mat-menu #userMenu="matMenu" xPosition="before">
+      <div class="menu-identity">
+        <span class="menu-name">{{ user.name }}</span>
+        <span class="menu-role">{{ user.role }}</span>
+      </div>
+      <mat-divider></mat-divider>
+      <button mat-menu-item (click)="logout()">
+        <mat-icon aria-hidden="true">logout</mat-icon>
+        <span>Sair</span>
+      </button>
+    </mat-menu>
+  </ng-container>
+
+  <ng-template #visitor>
+    <a mat-flat-button color="primary" routerLink="/user/sign">Entrar</a>
+  </ng-template>
+</header>

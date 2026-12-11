@@ -1,0 +1,34 @@
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { map } from 'rxjs';
+import { UserService } from '../../../user/service/user.service';
+import { AuthService } from '../../services/auth.service';
+import { initials, roleLabel } from '../user-display';
+
+@Component({
+  selector: 'app-topbar',
+  templateUrl: './topbar.component.html',
+  styleUrls: ['./topbar.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class TopbarComponent {
+  /** The menu button only exists where the sidebar is a drawer (narrow screens). */
+  @Input() showMenuButton = false;
+  @Output() readonly menuClick = new EventEmitter<void>();
+
+  readonly user$ = this.auth.current$.pipe(
+    map(session =>
+      session
+        ? { name: session.username, initials: initials(session.username), role: roleLabel(session.authorities) }
+        : null
+    )
+  );
+
+  constructor(
+    private readonly auth: AuthService,
+    private readonly users: UserService
+  ) {}
+
+  logout(): void {
+    this.users.logout();
+  }
+}
