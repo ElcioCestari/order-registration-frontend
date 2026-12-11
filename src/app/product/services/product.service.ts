@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { Product } from '../../core/model/product';
+import { Product, ProductStatus } from '../../core/model/product';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Page } from '../../core/model/page';
 
@@ -27,6 +27,16 @@ export class ProductService {
    */
   read(size: number, page: number, admin: boolean): Observable<Page<Product>> {
     return this.http.get<Page<Product>>(admin ? this.adminUrl : this.catalogUrl, { params: { size, page } });
+  }
+
+  /**
+   * How many products have the status, from one page of one item: the API counts them for the
+   * pagination, so no dashboard endpoint is needed (ADMIN only).
+   */
+  count(status: ProductStatus): Observable<number> {
+    return this.http
+      .get<Page<Product>>(this.adminUrl, { params: { size: 1, page: 0, status } })
+      .pipe(map(page => page.totalElements));
   }
 
   update(product: Product): Observable<Product> {
