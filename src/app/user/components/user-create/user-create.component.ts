@@ -16,6 +16,9 @@ export class UserCreateComponent implements OnInit {
     password: '',
     authorities: ['CUSTOMER']
   };
+  /** True from "salvar" until the request fails (on success the page is left). */
+  saving = false;
+
   constructor(
     private readonly service: UserService,
     private readonly snackBar: SnackbarService,
@@ -24,6 +27,11 @@ export class UserCreateComponent implements OnInit {
   ngOnInit(): void {}
 
   save() {
+    // a second request would get 409 and say "already exists" about the user the first one just created
+    if (this.saving) {
+      return;
+    }
+    this.saving = true;
     this.service
       .save(this.user)
       .pipe(take(1))
@@ -33,6 +41,7 @@ export class UserCreateComponent implements OnInit {
           this.router.navigate(['/user/list']);
         },
         error: err => {
+          this.saving = false;
           console.error(err);
           // 409: the API rejects duplicate usernames
           this.snackBar.showError(err.status === 409 ? 'esse usuário já existe' : 'algo deu errado', err);

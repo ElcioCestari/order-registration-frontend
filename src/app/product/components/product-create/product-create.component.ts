@@ -22,6 +22,11 @@ export class ProductCreateComponent {
   };
   /** Optional: stock lives in the inventory, so it is saved by a second call once the product exists. */
   initialStock?: number;
+  /**
+   * True from the first "salvar" on. It goes back to false only if the product could not be created: once
+   * it exists the page is left, and a second save would create a duplicate (products have no unique key).
+   */
+  saving = false;
 
   constructor(
     private readonly router: Router,
@@ -36,12 +41,20 @@ export class ProductCreateComponent {
   }
 
   save(): void {
+    // the disabled button is only the visible part: Enter, or a click before the view updates, still lands here
+    if (this.saving) {
+      return;
+    }
+    this.saving = true;
     this.service
       .save(this.product)
       .pipe(take(1))
       .subscribe({
         next: created => this.saveInitialStock(created),
-        error: err => this.snackBar.showError(`Algo deu errado!`, err)
+        error: err => {
+          this.saving = false;
+          this.snackBar.showError(`Algo deu errado!`, err);
+        }
       });
   }
 
