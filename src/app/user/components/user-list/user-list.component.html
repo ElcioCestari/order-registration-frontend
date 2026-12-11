@@ -22,6 +22,7 @@
             class="btn-delete"
             mat-icon-button
             (click)="delete(element)"
+            [disabled]="pending.has(element.id)"
           >
             <mat-icon>delete</mat-icon>
           </button>
@@ -40,7 +41,7 @@
             <i class="material-icons">more_vert</i>
           </button>
           <mat-menu #menu="matMenu">
-            <button class="btn-delete" mat-menu-item (click)="delete(element)">
+            <button class="btn-delete" mat-menu-item (click)="delete(element)" [disabled]="pending.has(element.id)">
               <mat-icon>delete</mat-icon>
               <span>deletar</span>
             </button>

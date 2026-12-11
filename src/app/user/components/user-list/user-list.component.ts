@@ -4,7 +4,8 @@ import { UserSystem } from '../../../core/model/user-system';
 import { MatPaginator } from '@angular/material/paginator';
 import { Router } from '@angular/router';
 import { UserService } from '../../service/user.service';
-import { take } from 'rxjs';
+import { finalize, take } from 'rxjs';
+import { PendingActions } from '../../../core/pending-actions';
 import { SnackbarService } from '../../../core/services/snackbar.service';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ConfirmDialogComponent } from '../../../core/components/confirm-dialog/confirm-dialog.component';
@@ -20,6 +21,8 @@ export class UserListComponent implements OnInit, AfterViewInit {
   displayedColumns: string[] = ['username', 'authorities', 'actions'];
   list = new MatTableDataSource<UserSystem>([]);
   isMobile: boolean = false;
+  /** Rows with the delete confirmation open or the request in flight; their delete button is disabled. */
+  readonly pending = new PendingActions();
   @ViewChild(MatPaginator) private paginator!: MatPaginator;
 
   constructor(
@@ -42,12 +45,18 @@ export class UserListComponent implements OnInit, AfterViewInit {
   }
 
   delete(userSystem: UserSystem) {
+    // a double click would open two confirmations, and the second delete would fail with 404
+    if (!this.pending.start(userSystem.id!)) {
+      return;
+    }
     this.openDialog(userSystem)
       .afterClosed()
       .pipe(take(1))
       .subscribe(userChoice => {
         if (userChoice === Choice.OK) {
           this.callServiceDelete(userSystem);
+        } else {
+          this.pending.end(userSystem.id!);
         }
       });
   }
@@ -80,7 +89,10 @@ export class UserListComponent implements OnInit, AfterViewInit {
   private callServiceDelete(userSystem: UserSystem) {
     this.service
       .delete(userSystem)
-      .pipe(take(1))
+      .pipe(
+        take(1),
+        finalize(() => this.pending.end(userSystem.id!))
+      )
       .subscribe({
         next: () => {
           this.snackBar.show('usuário deletado');

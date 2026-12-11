@@ -12,8 +12,9 @@ import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { PageEvent } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
 import { QuantityPatchComponent } from '../product-patch/quantity-patch/quantity-patch.component';
-import { filter, Observable, switchMap, take } from 'rxjs';
+import { filter, finalize, Observable, switchMap, take } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
+import { PendingActions } from '../../../core/pending-actions';
 
 @Component({
   selector: 'app-product-list',
@@ -28,6 +29,8 @@ export class ProductListComponent implements OnInit {
   stock = new Map<string, Inventory>();
   isMobile = false;
   readonly isAdmin$ = this.auth.isAdmin$;
+  /** Rows with a dialog open or a request in flight; their buttons are disabled. */
+  readonly pending = new PendingActions();
 
   // server-side pagination (page index is zero-based, like the API)
   pageIndex = 0;
@@ -109,10 +112,15 @@ export class ProductListComponent implements OnInit {
   }
 
   patchProduct(product: Product): void {
+    // one stock dialog per product: a double click would open two, one on top of the other
+    if (!this.pending.start(product.id!)) {
+      return;
+    }
     this.openDialogPatchQuantity(product)
       .afterClosed()
       .pipe(take(1))
       .subscribe(choice => {
+        this.pending.end(product.id!);
         if (choice === Choice.OK) {
           this.load();
         }
@@ -121,29 +129,43 @@ export class ProductListComponent implements OnInit {
 
   /** Asks first: an inactive product leaves the catalog and can no longer be ordered. */
   deactivate(product: Product): void {
+    if (!this.pending.start(product.id!)) {
+      return;
+    }
     this.openDeactivateDialog(product)
       .afterClosed()
       .pipe(take(1))
       .subscribe(userChoice => {
         if (userChoice === Choice.OK) {
-          this.changeStatus(this.service.deactivate(product.id!), 'produto inativado!');
+          this.changeStatus(product, this.service.deactivate(product.id!), 'produto inativado!');
+        } else {
+          this.pending.end(product.id!);
         }
       });
   }
 
   /** No confirmation: reactivating is the undo of a deactivation. */
   activate(product: Product): void {
-    this.changeStatus(this.service.activate(product.id!), 'produto reativado!');
+    if (!this.pending.start(product.id!)) {
+      return;
+    }
+    this.changeStatus(product, this.service.activate(product.id!), 'produto reativado!');
   }
 
-  private changeStatus(request: Observable<Product>, message: string): void {
-    request.pipe(take(1)).subscribe({
-      next: () => {
-        this.snackBar.show(message);
-        this.load();
-      },
-      error: err => this.snackBar.showError('Algo deu errado!', err)
-    });
+  /** Expects the row to be taken in `pending`; frees it when the request ends, success or not. */
+  private changeStatus(product: Product, request: Observable<Product>, message: string): void {
+    request
+      .pipe(
+        take(1),
+        finalize(() => this.pending.end(product.id!))
+      )
+      .subscribe({
+        next: () => {
+          this.snackBar.show(message);
+          this.load();
+        },
+        error: err => this.snackBar.showError('Algo deu errado!', err)
+      });
   }
 
   openDeactivateDialog(product: Product): MatDialogRef<any> {
