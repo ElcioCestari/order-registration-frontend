@@ -19,5 +19,7 @@ jobs:
       # npm ci installs exactly what package-lock.json says and fails if it is out of sync with package.json
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
+      - name: Test
+        run: npm run test:ci
       - name: Build
         run: npx ng build
