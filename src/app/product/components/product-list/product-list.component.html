@@ -129,6 +129,11 @@
       [class.inactive]="row.status === 'INACTIVE'"
     ></tr>
   </table>
+  <!-- the rows of the previous page are gone: an empty table, not the wrong products, under this page number -->
+  <div class="load-error" *ngIf="loadError" role="alert">
+    <span>Não foi possível carregar os produtos.</span>
+    <button mat-button color="primary" (click)="retry()">Tentar novamente</button>
+  </div>
   <mat-paginator
     aria-label="seleciona a pagina de produtos"
     (page)="pageNavigations($event)"
