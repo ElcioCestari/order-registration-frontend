@@ -16,6 +16,7 @@ import {AuthInterceptorService} from './core/services/auth-interceptor.service';
 import {MaterialModule} from "./material/material.module";
 import {ProductModule} from "./product/product.module";
 import {UserModule} from "./user/user.module";
+import {LOCALE_PROVIDERS} from './core/locale';
 
 @NgModule({
   declarations: [
@@ -39,6 +40,7 @@ import {UserModule} from "./user/user.module";
     UserModule
   ],
   providers: [
+    ...LOCALE_PROVIDERS,
     {
       provide: HTTP_INTERCEPTORS,
       useClass: AuthInterceptorService,
