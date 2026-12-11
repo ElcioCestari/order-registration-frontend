@@ -16,6 +16,9 @@ export class UserLoginComponent implements OnInit {
     password: '',
     authorities: ['CUSTOMER']
   };
+  /** True from "logar" until the request fails (on success the page is left). */
+  loggingIn = false;
+
   constructor(
     private readonly service: UserService,
     private readonly router: Router,
@@ -26,6 +29,10 @@ export class UserLoginComponent implements OnInit {
   ngOnInit(): void {}
 
   login() {
+    if (this.loggingIn) {
+      return;
+    }
+    this.loggingIn = true;
     this.service
       .login(this.user)
       .pipe(take(1))
@@ -37,6 +44,7 @@ export class UserLoginComponent implements OnInit {
           this.router.navigateByUrl(returnUrl || '/');
         },
         error: (err) => {
+          this.loggingIn = false;
           console.error(err);
           this.snackBar.show(err.status === 401 ? 'usuário ou senha inválidos' : 'algo deu errado.', false);
         }

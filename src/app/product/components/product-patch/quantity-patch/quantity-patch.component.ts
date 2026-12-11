@@ -18,6 +18,9 @@ export interface QuantityPatchData {
   styleUrls: ['./quantity-patch.component.css']
 })
 export class QuantityPatchComponent {
+  /** True from "salvar" until the request fails (on success the dialog closes). */
+  saving = false;
+
   constructor(
     public dialogRef: MatDialogRef<QuantityPatchComponent>,
     @Inject(MAT_DIALOG_DATA) public data: QuantityPatchData,
@@ -30,6 +33,13 @@ export class QuantityPatchComponent {
   }
 
   update() {
+    if (this.saving) {
+      return;
+    }
+    this.saving = true;
+    // Esc or a click outside would close the dialog while the stock is still being changed, and the
+    // list would not reload to show it
+    this.dialogRef.disableClose = true;
     this.inventory
       .setPhysical(this.data.productId, this.data.physical)
       .pipe(take(1))
@@ -38,13 +48,16 @@ export class QuantityPatchComponent {
           this.snackBar.show('Estoque atualizado!');
           this.dialogRef.close(Choice.OK);
         },
-        error: err =>
+        error: err => {
+          this.saving = false;
+          this.dialogRef.disableClose = false;
           this.snackBar.showError(
             err?.status === 409
               ? 'A quantidade não pode ficar abaixo do que está reservado para pedidos.'
               : 'Algo deu errado!',
             err
-          )
+          );
+        }
       });
   }
 }

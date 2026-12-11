@@ -26,9 +26,9 @@
         <mat-hint>deixe em branco para manter a senha atual</mat-hint>
       </mat-form-field>
       <mat-card-actions>
-        <button type="button" mat-raised-button (click)="cancel()">cancelar</button>
-        <button type="submit" mat-raised-button color="primary" [disabled]="userForm.invalid">
-          salvar
+        <button type="button" mat-raised-button (click)="cancel()" [disabled]="saving">cancelar</button>
+        <button type="submit" mat-raised-button color="primary" [disabled]="userForm.invalid || saving">
+          {{ saving ? 'salvando…' : 'salvar' }}
         </button>
       </mat-card-actions>
     </form>
