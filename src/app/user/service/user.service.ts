@@ -24,8 +24,10 @@ export class UserService {
     const headers = new HttpHeaders({
       Authorization: basicAuth
     });
+    // The API reads the credentials from the header only; no body, so the password is not repeated
+    // where logs, proxies and debugging tools would show it
     return this.http
-      .post<UserSystem>(`${this.baseUrl}/login`, user, { headers: headers })
+      .post<UserSystem>(`${this.baseUrl}/login`, null, { headers: headers })
       .pipe(
         map(result => {
           this.auth.start({
