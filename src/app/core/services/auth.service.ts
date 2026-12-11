@@ -24,6 +24,8 @@ const AUTH_KEY = 'auth';
 export class AuthService {
   private readonly session$ = new BehaviorSubject<Session | null>(AuthService.restore());
 
+  /** The session as it changes: null when logged out. */
+  readonly current$: Observable<Session | null> = this.session$.asObservable();
   readonly isLoggedIn$: Observable<boolean> = this.session$.pipe(map(session => !!session));
   readonly isAdmin$: Observable<boolean> = this.session$.pipe(
     map(session => !!session && session.authorities.includes(Role.ADMIN))

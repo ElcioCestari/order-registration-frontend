@@ -1,8 +1,0 @@
-.footer {
-  background-color: var(--color-surface);
-  border-top: var(--border);
-  position: fixed;
-  bottom: 0;
-  display: flex;
-  justify-content: end;
-}
