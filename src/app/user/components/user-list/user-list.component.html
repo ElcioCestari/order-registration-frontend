@@ -1,88 +1,122 @@
-<div class="container">
-  <div class="list-actions">
-    <a mat-flat-button color="primary" routerLink="/user/create">
+<ng-container *ngIf="{ handset: isHandset$ | async } as view">
+  <app-page-header title="Usuários" subtitle="Quem acessa o sistema e com qual perfil">
+    <!-- on a phone, the floating button below takes its place -->
+    <a *ngIf="!view.handset" mat-flat-button color="primary" routerLink="/user/create">
       <mat-icon aria-hidden="true">person_add</mat-icon>
       Novo usuário
     </a>
-  </div>
-  <table
-    aria-label="uma tabela contendo a listagem de usuários"
-    mat-table
-    [dataSource]="list"
-    class="mat-elevation-z3"
-  >
-    <ng-container matColumnDef="username">
-      <th mat-header-cell *matHeaderCellDef>Nome</th>
-      <td mat-cell *matCellDef="let element">
-        {{ element.username }}<strong *ngIf="isMe(element)"> (você)</strong>
-      </td>
-    </ng-container>
-    <ng-container matColumnDef="authorities">
-      <th mat-header-cell *matHeaderCellDef>Papéis</th>
-      <td mat-cell *matCellDef="let element">{{ element.authorities | roleLabel }}</td>
-    </ng-container>
-    <ng-container matColumnDef="actions">
-      <th mat-header-cell *matHeaderCellDef>Ações</th>
-      <td mat-cell *matCellDef="let element">
-        <div *ngIf="!isMobile">
-          <button
-            matTooltip="deletar"
-            class="btn-delete"
-            mat-icon-button
-            (click)="delete(element)"
-            [disabled]="pending.has(element.id)"
-          >
-            <mat-icon>delete</mat-icon>
-          </button>
-          <button
-            class="btn-edit"
-            matTooltip="editar"
-            mat-icon-button
-            color="primary"
-            (click)="edit(element)"
-          >
-            <mat-icon>edit</mat-icon>
-          </button>
-        </div>
-        <div class="mobile" *ngIf="isMobile">
-          <button mat-button [matMenuTriggerFor]="menu">
-            <i class="material-icons-outlined">more_vert</i>
-          </button>
-          <mat-menu #menu="matMenu">
-            <button class="btn-delete" mat-menu-item (click)="delete(element)" [disabled]="pending.has(element.id)">
-              <mat-icon>delete</mat-icon>
-              <span>deletar</span>
-            </button>
-            <button
-              class="btn-edit"
-              mat-menu-item
-              color="primary"
-              (click)="edit(element)"
-            >
-              <mat-icon>edit</mat-icon>
-              <span>editar</span>
-            </button>
-          </mat-menu>
-        </div>
-      </td>
+  </app-page-header>
+
+  <section class="card" [class.has-fab]="view.handset" aria-label="Usuários">
+    <app-loading *ngIf="loading" class="loading" label="Carregando usuários"></app-loading>
+
+    <app-error-state
+      *ngIf="loadError"
+      title="Não foi possível carregar os usuários"
+      (retry)="retry()"
+    ></app-error-state>
+
+    <ng-container *ngIf="list.data.length > 0">
+      <div *ngIf="!view.handset" class="table-scroll">
+        <table mat-table [dataSource]="list" class="table" aria-label="Lista de usuários">
+          <ng-container matColumnDef="username">
+            <th mat-header-cell *matHeaderCellDef scope="col">Usuário</th>
+            <td mat-cell *matCellDef="let user" class="name">
+              {{ user.username }}
+              <span *ngIf="isMe(user)" class="me">você</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef scope="col">Nome</th>
+            <td mat-cell *matCellDef="let user">{{ user.name || '—' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="email">
+            <th mat-header-cell *matHeaderCellDef scope="col">E-mail</th>
+            <td mat-cell *matCellDef="let user" class="muted">{{ user.email || '—' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="authorities">
+            <th mat-header-cell *matHeaderCellDef scope="col">Perfis</th>
+            <td mat-cell *matCellDef="let user">
+              <ng-container *ngTemplateOutlet="roleChips; context: { $implicit: user }"></ng-container>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef scope="col" aria-label="Ações"></th>
+            <td mat-cell *matCellDef="let user" class="actions">
+              <ng-container *ngTemplateOutlet="actionsMenu; context: { $implicit: user }"></ng-container>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        </table>
+      </div>
+
+      <!-- phones: the current page of users as cards -->
+      <ul *ngIf="view.handset" class="cards" aria-label="Lista de usuários">
+        <li *ngFor="let user of list.connect() | async" class="user-card">
+          <div class="card-top">
+            <span class="name">
+              {{ user.username }}
+              <span *ngIf="isMe(user)" class="me">você</span>
+            </span>
+            <ng-container *ngTemplateOutlet="actionsMenu; context: { $implicit: user }"></ng-container>
+          </div>
+          <span *ngIf="user.name || user.email" class="muted">
+            {{ user.name }}{{ user.name && user.email ? ' · ' : '' }}{{ user.email }}
+          </span>
+          <ng-container *ngTemplateOutlet="roleChips; context: { $implicit: user }"></ng-container>
+        </li>
+      </ul>
     </ng-container>
 
-    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-  </table>
-  <mat-paginator
-    aria-label="seleciona a pagina de usuários"
-    [pageSizeOptions]="[5, 10, 20]"
-  ></mat-paginator>
-  <div class="fab">
-    <button
-      matTooltip="novo usuário"
-      mat-fab
-      color="accent"
-      class="mat-elevation-z10"
-      (click)="newUser()"
-    >
-      <mat-icon>add</mat-icon>
+    <mat-paginator
+      [class.hidden]="list.data.length === 0"
+      aria-label="Páginas de usuários"
+      [pageSize]="10"
+      [pageSizeOptions]="[5, 10, 20]"
+    ></mat-paginator>
+  </section>
+
+  <button
+    *ngIf="view.handset"
+    mat-fab
+    color="primary"
+    class="fab-mobile"
+    aria-label="Novo usuário"
+    (click)="newUser()"
+  >
+    <mat-icon aria-hidden="true">person_add</mat-icon>
+  </button>
+</ng-container>
+
+<ng-template #roleChips let-user>
+  <span class="roles">
+    <span *ngFor="let role of user.authorities" class="role">{{ role | roleLabel }}</span>
+  </span>
+</ng-template>
+
+<ng-template #actionsMenu let-user>
+  <button
+    mat-icon-button
+    [matMenuTriggerFor]="menu"
+    [attr.aria-label]="'Ações para ' + user.username"
+    [disabled]="pending.has(user.id)"
+  >
+    <mat-icon aria-hidden="true">more_vert</mat-icon>
+  </button>
+  <mat-menu #menu="matMenu" xPosition="before">
+    <button mat-menu-item (click)="edit(user)">
+      <mat-icon aria-hidden="true">edit</mat-icon>
+      <span>Editar</span>
     </button>
-  </div>
-</div>
+    <button mat-menu-item class="danger" (click)="delete(user)">
+      <mat-icon aria-hidden="true">delete</mat-icon>
+      <span>Excluir</span>
+    </button>
+  </mat-menu>
+</ng-template>

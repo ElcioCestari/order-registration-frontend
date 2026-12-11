@@ -1,8 +1,8 @@
 import { ConfirmData } from '../../../shared/ui/confirm-dialog.component';
-import { BreakpointObserver } from '@angular/cdk/layout';
+import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Router } from '@angular/router';
-import { Subject } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { Role } from '../../../core/model/role';
 import { UserSystem } from '../../../core/model/user-system';
 import { AuthService } from '../../../core/services/auth.service';
@@ -40,7 +40,9 @@ describe('UserListComponent', () => {
       users,
       snackBar,
       dialog,
-      jasmine.createSpyObj<BreakpointObserver>('BreakpointObserver', ['observe']),
+      jasmine.createSpyObj<BreakpointObserver>('BreakpointObserver', {
+        observe: of({ matches: false } as BreakpointState)
+      }),
       auth
     );
   });
@@ -50,6 +52,34 @@ describe('UserListComponent', () => {
   it('knows which row is the logged-in user', () => {
     expect(component.isMe(me)).toBeTrue();
     expect(component.isMe(user)).toBeFalse();
+  });
+
+  describe('loading', () => {
+    it('is loading until the users arrive', () => {
+      const answer = new Subject<UserSystem[]>();
+      users.read.and.returnValue(answer);
+
+      component.ngOnInit();
+      expect(component.loading).toBeTrue();
+
+      answer.next([me, user]);
+      expect(component.loading).toBeFalse();
+      expect(component.list.data).toEqual([me, user]);
+    });
+
+    it('shows the error with a retry when the users cannot be loaded', () => {
+      users.read.and.returnValue(throwError(() => ({ status: 500 })));
+      component.ngOnInit();
+
+      expect(component.loadError).toBeTrue();
+      expect(component.loading).toBeFalse();
+
+      users.read.and.returnValue(of([me]));
+      component.retry();
+
+      expect(component.loadError).toBeFalse();
+      expect(component.list.data).toEqual([me]);
+    });
   });
 
   describe('deleting once', () => {
@@ -82,7 +112,7 @@ describe('UserListComponent', () => {
 
       expect(dialog.open).not.toHaveBeenCalled();
       expect(users.delete).not.toHaveBeenCalled();
-      expect(snackBar.show).toHaveBeenCalledOnceWith(jasmine.stringContaining('único ADMIN'), false);
+      expect(snackBar.show).toHaveBeenCalledOnceWith(jasmine.stringContaining('único administrador'), false);
       expect(component.pending.has('u0')).toBeFalse();
     });
 

@@ -1,7 +1,7 @@
 <!-- Enter submits; "Cancelar" is type="button" so it is never the default action -->
-<form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-  <section class="section">
-    <h2 class="section-title">Informações</h2>
+<form class="form-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <section class="form-section">
+    <h2 class="form-section-title">Informações</h2>
     <mat-form-field appearance="outline">
       <mat-label>Nome</mat-label>
       <input matInput formControlName="name" autocomplete="off" required />
@@ -22,9 +22,9 @@
     </mat-form-field>
   </section>
 
-  <section class="section">
-    <h2 class="section-title">Preços</h2>
-    <div class="row">
+  <section class="form-section">
+    <h2 class="form-section-title">Preços</h2>
+    <div class="form-row">
       <mat-form-field appearance="outline">
         <mat-label>Preço de custo (opcional)</mat-label>
         <span matPrefix class="prefix">R$&nbsp;</span>
@@ -53,8 +53,8 @@
   </section>
 
   <!-- the stock lives in the inventory: on edit it is adjusted from the list, which shows reserved units -->
-  <section *ngIf="mode === 'create'" class="section">
-    <h2 class="section-title">Estoque</h2>
+  <section *ngIf="mode === 'create'" class="form-section">
+    <h2 class="form-section-title">Estoque</h2>
     <mat-form-field appearance="outline">
       <mat-label>Estoque inicial (opcional)</mat-label>
       <input matInput type="number" inputmode="numeric" step="1" formControlName="initialStock" />
@@ -67,7 +67,7 @@
     </mat-form-field>
   </section>
 
-  <div class="actions">
+  <div class="form-actions">
     <!-- while saving, cancelling would leave a product that is still being created -->
     <button type="button" mat-button (click)="cancel.emit()" [disabled]="saving">Cancelar</button>
     <button type="submit" mat-flat-button color="primary" [disabled]="saving">

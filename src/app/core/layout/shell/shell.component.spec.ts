@@ -35,7 +35,8 @@ describe('ShellComponent', () => {
         RouterTestingModule.withRoutes([
           { path: '', component: PageComponent },
           { path: 'products', component: PageComponent },
-          { path: 'user', component: PageComponent }
+          { path: 'user', component: PageComponent },
+          { path: 'login', component: PageComponent, data: { bare: true } }
         ])
       ],
       declarations: [ShellComponent, TopbarComponent, SidebarComponent, PageComponent],
@@ -116,6 +117,29 @@ describe('ShellComponent', () => {
       expect(sidenav().opened).toBeFalse();
       expect(text('.item span')).toEqual([]);
     });
+  });
+
+  describe('on a page without the shell (data.bare)', () => {
+    it('shows neither the topbar nor the sidebar, and brings them back on the next page', fakeAsync(() => {
+      loginAs(Role.ADMIN);
+      render();
+      const router = TestBed.inject(Router);
+
+      router.navigateByUrl('/login');
+      tick();
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.query(By.css('app-topbar'))).toBeNull();
+      expect(sidenav().opened).toBeFalse();
+
+      router.navigateByUrl('/products');
+      tick();
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.query(By.css('app-topbar'))).not.toBeNull();
+      expect(sidenav().opened).toBeTrue();
+      flush();
+    }));
   });
 
   describe('on a narrow screen', () => {

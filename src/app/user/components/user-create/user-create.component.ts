@@ -1,49 +1,72 @@
 import { Component } from '@angular/core';
-import { UserSystem } from '../../../core/model/user-system';
-import { UserService } from '../../service/user.service';
-import { SnackbarService } from '../../../core/services/snackbar.service';
+import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { take } from 'rxjs';
+import { PASSWORD_MAX, PASSWORD_MIN, USERNAME_MAX } from '../../../core/api/limits';
+import { Role } from '../../../core/model/role';
+import { SnackbarService } from '../../../core/services/snackbar.service';
+import { notBlank } from '../../../shared/validators';
+import { UserService } from '../../service/user.service';
 
 @Component({
   selector: 'app-user-create',
-  templateUrl: './user-create.component.html',
-  styleUrls: ['./user-create.component.css']
+  templateUrl: './user-create.component.html'
 })
 export class UserCreateComponent {
-  user: UserSystem = {
-    username: '',
-    password: '',
-    authorities: ['CUSTOMER']
-  };
+  readonly USERNAME_MAX = USERNAME_MAX;
+  readonly PASSWORD_MIN = PASSWORD_MIN;
+  readonly PASSWORD_MAX = PASSWORD_MAX;
+
+  readonly form = this.fb.group({
+    username: ['', [Validators.required, notBlank, Validators.maxLength(USERNAME_MAX)]],
+    password: ['', [Validators.required, Validators.minLength(PASSWORD_MIN), Validators.maxLength(PASSWORD_MAX)]],
+    // the checkboxes are a string array; an empty one counts as missing for "required"
+    authorities: [[Role.CUSTOMER], Validators.required]
+  });
+  showPassword = false;
   /** True from "salvar" until the request fails (on success the page is left). */
   saving = false;
 
   constructor(
+    private readonly fb: FormBuilder,
     private readonly service: UserService,
     private readonly snackBar: SnackbarService,
     private readonly router: Router
   ) {}
 
-  save() {
+  cancel(): void {
+    this.router.navigate(['/user/list']);
+  }
+
+  save(): void {
     // a second request would get 409 and say "already exists" about the user the first one just created
     if (this.saving) {
       return;
     }
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
     this.saving = true;
+    const { username, password, authorities } = this.form.value;
     this.service
-      .save(this.user)
+      .save({ username: username.trim(), password, authorities })
       .pipe(take(1))
       .subscribe({
         next: () => {
-          this.snackBar.show('usuário salvo!');
+          this.snackBar.show('Usuário criado!');
           this.router.navigate(['/user/list']);
         },
         error: err => {
           this.saving = false;
-          console.error(err);
-          // 409: the API rejects duplicate usernames
-          this.snackBar.showError(err.status === 409 ? 'esse usuário já existe' : 'algo deu errado', err);
+          if (err?.status === 409) {
+            // the API rejects duplicate usernames: said on the field that needs changing
+            const field = this.form.get('username');
+            field?.setErrors({ ...field.errors, taken: true });
+            field?.markAsTouched();
+            return;
+          }
+          this.snackBar.showError('Não foi possível criar o usuário', err);
         }
       });
   }

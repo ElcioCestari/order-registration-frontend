@@ -30,7 +30,9 @@ export const routes: Routes = [
   },
   {
     path: 'user/sign',
-    component: UserLoginComponent
+    component: UserLoginComponent,
+    // a page of its own: no topbar or sidebar around the login card
+    data: { bare: true }
   },
   {
     path: 'user',

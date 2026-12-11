@@ -1,44 +1,60 @@
-<mat-card>
-  <mat-card-title>Crie um usuário</mat-card-title>
-  <form #userForm="ngForm" (ngSubmit)="save()">
-    <mat-card-content>
-      <mat-form-field>
-        <mat-label>username</mat-label>
-        <input
-          matInput
-          type="text"
-          required
-          placeholder="Nome do usuário"
-          [(ngModel)]="user.username"
-          #username="ngModel"
-          name="username"
-        />
-        <mat-error *ngIf="username.invalid">valor inválido</mat-error>
-      </mat-form-field>
-      <mat-form-field>
-        <mat-label>password</mat-label>
-        <input
-          matInput
-          type="password"
-          required
-          placeholder="Senha"
-          [(ngModel)]="user.password"
-          #password="ngModel"
-          name="password"
-        />
-        <mat-error *ngIf="password.invalid">valor inválido</mat-error>
-      </mat-form-field>
-    </mat-card-content>
-    <mat-card-actions>
-      <button type="button" mat-raised-button routerLink="/user/list" [disabled]="saving">cancelar</button>
+<app-page-header title="Novo usuário" subtitle="Crie o acesso de um funcionário ou de um cliente"></app-page-header>
+
+<!-- Enter submits; "Cancelar" is type="button" so it is never the default action -->
+<form class="form-card" [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <section class="form-section">
+    <h2 class="form-section-title">Acesso</h2>
+    <mat-form-field appearance="outline">
+      <mat-label>Usuário</mat-label>
+      <input matInput formControlName="username" autocomplete="off" required />
+      <mat-hint>O nome usado para entrar. Até {{ USERNAME_MAX }} caracteres.</mat-hint>
+      <mat-error *ngIf="form.get('username')?.hasError('required')">Informe o usuário</mat-error>
+      <mat-error *ngIf="form.get('username')?.hasError('blank')">O usuário não pode ter só espaços</mat-error>
+      <mat-error *ngIf="form.get('username')?.hasError('maxlength')">No máximo {{ USERNAME_MAX }} caracteres</mat-error>
+      <mat-error *ngIf="form.get('username')?.hasError('taken')">Já existe um usuário com esse nome</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Senha</mat-label>
+      <input
+        matInput
+        formControlName="password"
+        [type]="showPassword ? 'text' : 'password'"
+        autocomplete="new-password"
+        required
+      />
       <button
-        type="submit"
-        mat-raised-button
-        color="primary"
-        [disabled]="userForm.invalid || saving"
+        type="button"
+        mat-icon-button
+        matSuffix
+        [attr.aria-label]="showPassword ? 'Esconder a senha' : 'Mostrar a senha'"
+        [attr.aria-pressed]="showPassword"
+        (click)="showPassword = !showPassword"
       >
-        {{ saving ? 'salvando…' : 'salvar' }}
+        <mat-icon aria-hidden="true">{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
       </button>
-    </mat-card-actions>
-  </form>
-</mat-card>
+      <mat-hint>De {{ PASSWORD_MIN }} a {{ PASSWORD_MAX }} caracteres.</mat-hint>
+      <mat-error *ngIf="form.get('password')?.hasError('required')">Informe a senha</mat-error>
+      <mat-error *ngIf="form.get('password')?.hasError('minlength')">Pelo menos {{ PASSWORD_MIN }} caracteres</mat-error>
+      <mat-error *ngIf="form.get('password')?.hasError('maxlength')">No máximo {{ PASSWORD_MAX }} caracteres</mat-error>
+    </mat-form-field>
+  </section>
+
+  <section class="form-section">
+    <app-role-picker formControlName="authorities"></app-role-picker>
+    <p
+      *ngIf="form.get('authorities')?.touched && form.get('authorities')?.hasError('required')"
+      class="field-error"
+      role="alert"
+    >
+      Escolha pelo menos um perfil
+    </p>
+  </section>
+
+  <div class="form-actions">
+    <button type="button" mat-button (click)="cancel()" [disabled]="saving">Cancelar</button>
+    <button type="submit" mat-flat-button color="primary" [disabled]="saving">
+      {{ saving ? 'Criando…' : 'Criar usuário' }}
+    </button>
+  </div>
+</form>
