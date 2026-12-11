@@ -32,10 +32,10 @@
         <button
           type="submit"
           mat-raised-button
-          [disabled]="loginForm.invalid"
+          [disabled]="loginForm.invalid || loggingIn"
           color="primary"
         >
-          logar
+          {{ loggingIn ? 'entrando…' : 'logar' }}
         </button>
       </mat-card-actions>
     </form>

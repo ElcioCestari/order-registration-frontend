@@ -33,11 +33,14 @@
           *ngIf="stock.get(element.id) as item; else noStock"
           [title]="'físico ' + item.physical + ' · reservado ' + item.reserved"
           (click)="patchProduct(element)"
+          [disabled]="pending.has(element.id)"
         >
           {{ item.available }}
         </button>
         <ng-template #noStock>
-          <button mat-raised-button (click)="patchProduct(element)">-</button>
+          <button mat-raised-button (click)="patchProduct(element)" [disabled]="pending.has(element.id)">
+            -
+          </button>
         </ng-template>
       </td>
     </ng-container>
@@ -59,6 +62,7 @@
             mat-icon-button
             title="Inativar"
             (click)="deactivate(element)"
+            [disabled]="pending.has(element.id)"
           >
             <mat-icon>visibility_off</mat-icon>
           </button>
@@ -67,6 +71,7 @@
             mat-icon-button
             title="Reativar"
             (click)="activate(element)"
+            [disabled]="pending.has(element.id)"
           >
             <mat-icon>visibility</mat-icon>
           </button>
@@ -88,6 +93,7 @@
               *ngIf="element.status !== 'INACTIVE'"
               mat-menu-item
               (click)="deactivate(element)"
+              [disabled]="pending.has(element.id)"
             >
               <mat-icon>visibility_off</mat-icon>
               <span>inativar</span>
@@ -96,6 +102,7 @@
               *ngIf="element.status === 'INACTIVE'"
               mat-menu-item
               (click)="activate(element)"
+              [disabled]="pending.has(element.id)"
             >
               <mat-icon>visibility</mat-icon>
               <span>reativar</span>

@@ -76,14 +76,15 @@
         <mat-error *ngIf="quantity.invalid">valor inválido</mat-error>
       </mat-form-field>
       <mat-card-actions>
-        <button type="button" mat-raised-button (click)="cancel()">cancelar</button>
+        <!-- while saving, "cancelar" would say "cancelada" about a product that is still being created -->
+        <button type="button" mat-raised-button (click)="cancel()" [disabled]="saving">cancelar</button>
         <button
           type="submit"
           mat-raised-button
           color="primary"
-          [disabled]="productForm.invalid"
+          [disabled]="productForm.invalid || saving"
         >
-          salvar
+          {{ saving ? 'salvando…' : 'salvar' }}
         </button>
       </mat-card-actions>
     </form>

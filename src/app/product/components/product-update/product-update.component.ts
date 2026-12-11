@@ -20,6 +20,8 @@ export class ProductUpdateComponent implements OnInit {
     unitPurchaseSale: 0,
     unitPurchasePrice: 0
   };
+  /** True from "salvar" until the request fails (on success the page is left). */
+  saving = false;
 
   constructor(
     private readonly router: Router,
@@ -47,6 +49,10 @@ export class ProductUpdateComponent implements OnInit {
   }
 
   update(): void {
+    if (this.saving) {
+      return;
+    }
+    this.saving = true;
     this.service
       .update(this.product)
       .pipe(take(1))
@@ -55,7 +61,10 @@ export class ProductUpdateComponent implements OnInit {
           this.snackBar.show('Produto salvo!');
           this.router.navigate(['/products/list']);
         },
-        error: err => this.snackBar.showError('Erro ao atualizar produto', err)
+        error: err => {
+          this.saving = false;
+          this.snackBar.showError('Erro ao atualizar produto', err);
+        }
       });
   }
 }

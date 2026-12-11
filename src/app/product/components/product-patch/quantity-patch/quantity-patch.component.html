@@ -18,14 +18,14 @@
       </mat-form-field>
     </div>
     <div class="actions">
-      <button type="button" mat-raised-button (click)="cancel()">cancelar</button>
+      <button type="button" mat-raised-button (click)="cancel()" [disabled]="saving">cancelar</button>
       <button
         type="submit"
         mat-raised-button
-        [disabled]="productForm.invalid"
+        [disabled]="productForm.invalid || saving"
         color="primary"
       >
-        salvar
+        {{ saving ? 'salvando…' : 'salvar' }}
       </button>
     </div>
   </div>

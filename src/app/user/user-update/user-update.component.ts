@@ -18,6 +18,8 @@ export class UserUpdateComponent implements OnInit {
     password: '',
     authorities: []
   };
+  /** True from "salvar" until the request fails (on success the page is left). */
+  saving = false;
 
   constructor(
     private readonly activeRoute: ActivatedRoute,
@@ -43,6 +45,10 @@ export class UserUpdateComponent implements OnInit {
   }
 
   save() {
+    if (this.saving) {
+      return;
+    }
+    this.saving = true;
     this.service
       .update(this.user)
       .pipe(take(1))
@@ -52,6 +58,7 @@ export class UserUpdateComponent implements OnInit {
           this.router.navigate(['/user/list']);
         },
         error: err => {
+          this.saving = false;
           console.error(err);
           this.snackBar.showError('ocorreu um erro', err);
         }
