@@ -1,12 +1,78 @@
-form {
+.page {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  min-height: 100vh;
+  padding: var(--space-6) var(--space-4);
+  box-sizing: border-box;
 }
 
-mat-card-actions {
+.brand {
   display: flex;
-  justify-content: end;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-brand-900);
+  font: var(--text-heading);
+  text-decoration: none;
 }
-mat-card {
-  margin: 25px;
+
+.brand-mark {
+  width: 14px;
+  height: 14px;
+  margin: 0 var(--space-1);
+  background-color: var(--color-brand-900);
+  border-radius: 3px;
+  transform: rotate(45deg);
+}
+
+.card {
+  width: 100%;
+  max-width: 400px;
+  padding: var(--space-8);
+  box-sizing: border-box;
+  background-color: var(--color-surface);
+  border: var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.title {
+  margin: 0;
+  color: var(--color-text);
+  font: var(--text-title);
+}
+
+.text {
+  margin: var(--space-2) 0 var(--space-6);
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.full {
+  width: 100%;
+  min-height: 44px;
+}
+
+.error {
+  margin: 0 0 var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-error-text);
+  background-color: var(--color-error-bg);
+  border: 1px solid var(--color-error-border);
+  border-radius: var(--radius-sm);
+  font: var(--text-body);
+}
+
+@media (max-width: 599.98px) {
+  .card {
+    padding: var(--space-6) var(--space-4);
+  }
 }

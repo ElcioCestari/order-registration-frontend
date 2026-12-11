@@ -41,3 +41,10 @@
     padding: var(--space-4);
   }
 }
+
+/* a page without the shell, such as the login, lays itself out on the whole window */
+.page.bare {
+  max-width: none;
+  min-height: 100%;
+  padding: 0;
+}

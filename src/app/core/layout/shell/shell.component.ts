@@ -1,6 +1,7 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { combineLatest, map } from 'rxjs';
+import { NavigationEnd, Router } from '@angular/router';
+import { combineLatest, filter, map, startWith } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { navGroupsFor } from '../nav-items';
 
@@ -11,6 +12,11 @@ import { navGroupsFor } from '../nav-items';
  */
 export const NARROW_SCREEN = '(max-width: 959.98px)';
 
+/** Pages that stand alone, such as the login, set data: { bare: true } on their route. */
+export interface ShellRouteData {
+  bare?: boolean;
+}
+
 @Component({
   selector: 'app-shell',
   templateUrl: './shell.component.html',
@@ -18,13 +24,22 @@ export const NARROW_SCREEN = '(max-width: 959.98px)';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ShellComponent {
+  // read again after every navigation: the deepest route decides, since that is the page on screen
+  private readonly bare$ = this.router.events.pipe(
+    filter(event => event instanceof NavigationEnd),
+    startWith(null),
+    map(() => this.isBare())
+  );
+
   readonly layout$ = combineLatest([
     this.breakpoints.observe(NARROW_SCREEN).pipe(map(state => state.matches)),
-    this.auth.current$.pipe(map(session => navGroupsFor(session?.authorities ?? [])))
+    this.auth.current$.pipe(map(session => navGroupsFor(session?.authorities ?? []))),
+    this.bare$
   ]).pipe(
-    map(([narrow, groups]) => ({
+    map(([narrow, groups, bare]) => ({
       narrow,
       groups,
+      bare,
       // a visitor has nothing to navigate to: no empty sidebar, no menu button
       hasNav: groups.length > 0
     }))
@@ -32,6 +47,15 @@ export class ShellComponent {
 
   constructor(
     private readonly breakpoints: BreakpointObserver,
-    private readonly auth: AuthService
+    private readonly auth: AuthService,
+    private readonly router: Router
   ) {}
+
+  private isBare(): boolean {
+    let route = this.router.routerState.snapshot.root;
+    while (route.firstChild) {
+      route = route.firstChild;
+    }
+    return (route.data as ShellRouteData).bare === true;
+  }
 }
