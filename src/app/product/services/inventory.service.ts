@@ -17,6 +17,11 @@ export class InventoryService {
     return this.http.get<Inventory[]>(this.baseUrl, { params: { productIds: productIds.join(',') } });
   }
 
+  /** The stock of one product as it is now; a product never stocked answers 0. */
+  findByProductId(productId: string): Observable<Inventory> {
+    return this.http.get<Inventory>(`${this.baseUrl}/${productId}`);
+  }
+
   /** Sets the units on the shelf; the API answers 409 when that is below what is reserved for orders. */
   setPhysical(productId: string, physical: number): Observable<Inventory> {
     return this.http.patch<Inventory>(`${this.baseUrl}/${productId}`, { physical });

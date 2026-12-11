@@ -1,15 +1,14 @@
-import { Component, Inject } from '@angular/core';
+import { Component, Inject, OnInit } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Choice } from '../../../../core/model/choice';
 import { InventoryService } from '../../../services/inventory.service';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
 import { take } from 'rxjs';
 
-/** What the dialog edits: the units on the shelf of one product. */
+/** Which product's stock the dialog edits; the current numbers are read when it opens. */
 export interface QuantityPatchData {
   productId: string;
   name: string;
-  physical: number;
 }
 
 @Component({
@@ -17,7 +16,13 @@ export interface QuantityPatchData {
   templateUrl: './quantity-patch.component.html',
   styleUrls: ['./quantity-patch.component.css']
 })
-export class QuantityPatchComponent {
+export class QuantityPatchComponent implements OnInit {
+  /** Units on the shelf, as the API has them when the dialog opens; undefined until then. */
+  physical?: number;
+  /** Units held for orders: the shelf cannot go below this (the API answers 409). */
+  reserved = 0;
+  /** The current stock could not be read: nothing to start from, so no saving. */
+  loadError = false;
   /** True from "salvar" until the request fails (on success the dialog closes). */
   saving = false;
 
@@ -28,12 +33,36 @@ export class QuantityPatchComponent {
     private readonly snackBar: SnackbarService
   ) {}
 
+  /**
+   * Reads the stock now instead of taking it from the list, which may show another page's numbers or none
+   * at all: a dialog that opened with 0 and was saved without a look would wipe the real stock.
+   */
+  ngOnInit(): void {
+    this.inventory
+      .findByProductId(this.data.productId)
+      .pipe(take(1))
+      .subscribe({
+        next: stock => {
+          this.physical = stock.physical;
+          this.reserved = stock.reserved;
+        },
+        error: err => {
+          this.loadError = true;
+          this.snackBar.showError('Não foi possível ler o estoque atual', err);
+        }
+      });
+  }
+
+  get canSave(): boolean {
+    return this.physical !== undefined && !this.saving;
+  }
+
   cancel() {
     this.dialogRef.close(Choice.CANCEL);
   }
 
   update() {
-    if (this.saving) {
+    if (!this.canSave) {
       return;
     }
     this.saving = true;
@@ -41,7 +70,7 @@ export class QuantityPatchComponent {
     // list would not reload to show it
     this.dialogRef.disableClose = true;
     this.inventory
-      .setPhysical(this.data.productId, this.data.physical)
+      .setPhysical(this.data.productId, this.physical!)
       .pipe(take(1))
       .subscribe({
         next: () => {
