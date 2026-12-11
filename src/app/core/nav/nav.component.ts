@@ -9,7 +9,6 @@ import { AuthService } from '../services/auth.service';
 })
 export class NavComponent implements OnInit {
   isMobileSize = false;
-  phone: string | undefined = undefined;
   readonly isAdmin$ = this.auth.isAdmin$;
 
   constructor(
@@ -18,14 +17,8 @@ export class NavComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.responsive.observe(Breakpoints.HandsetPortrait).subscribe(result => {
-      if (result.matches) {
-        this.isMobileSize = true;
-        this.phone = undefined;
-      } else {
-        this.isMobileSize = false;
-        this.phone = 'cell-phone';
-      }
-    });
+    this.responsive
+      .observe(Breakpoints.HandsetPortrait)
+      .subscribe(result => (this.isMobileSize = result.matches));
   }
 }
