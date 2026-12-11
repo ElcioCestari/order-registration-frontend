@@ -19,6 +19,9 @@ jobs:
       # npm ci installs exactly what package-lock.json says and fails if it is out of sync with package.json
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
+      # TypeScript only for now; template rules (@angular-eslint) come with step 2.5
+      - name: Lint
+        run: npm run lint
       - name: Test
         run: npm run test:ci
       - name: Build

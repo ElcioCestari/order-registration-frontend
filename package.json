@@ -8,8 +8,9 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "test:ci": "ng test --watch=false --browsers=ChromeHeadlessCI",
-    "lint": "npx eslint 'src/**/*.{js,jsx,ts,tsx,html,css,scss}' --quiet --fix",
-    "format": "npx prettier 'src/**/*.{js,jsx,ts,html,tsx,css,scss}' --write"
+    "lint": "eslint \"src/**/*.ts\" --max-warnings 28",
+    "lint:fix": "eslint \"src/**/*.ts\" --fix",
+    "format": "prettier \"src/**/*.{ts,html,css,scss}\" --write"
   },
   "private": true,
   "dependencies": {
