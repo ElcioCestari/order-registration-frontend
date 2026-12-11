@@ -1,27 +1,28 @@
 import { Component } from '@angular/core';
 import { Product } from '../../../core/model/product';
-import { Category } from '../../../core/model/category';
 import { Router } from '@angular/router';
 import { ProductService } from '../../services/product.service';
 import { InventoryService } from '../../services/inventory.service';
 import { SnackbarService } from '../../../core/services/snackbar.service';
 import { take } from 'rxjs';
+import { ProductFormValue } from '../product-form/product-form.component';
+
+/** The fields of the form that make the product itself; the initial stock goes to the inventory. */
+function toProduct(value: ProductFormValue): Product {
+  return {
+    name: value.name,
+    description: value.description,
+    category: value.category,
+    unitPurchasePrice: value.unitPurchasePrice ?? undefined,
+    unitPurchaseSale: value.unitPurchaseSale
+  };
+}
 
 @Component({
   selector: 'app-product-create',
-  templateUrl: './product-create.component.html',
-  styleUrls: ['./product-create.component.css']
+  templateUrl: './product-create.component.html'
 })
 export class ProductCreateComponent {
-  readonly categories: string[] = Object.values(Category);
-  product: Product = {
-    name: '',
-    description: '',
-    unitPurchaseSale: 0,
-    category: Category.NOT_DEFINED
-  };
-  /** Optional: stock lives in the inventory, so it is saved by a second call once the product exists. */
-  initialStock?: number;
   /**
    * True from the first "salvar" on. It goes back to false only if the product could not be created: once
    * it exists the page is left, and a second save would create a duplicate (products have no unique key).
@@ -36,24 +37,23 @@ export class ProductCreateComponent {
   ) {}
 
   cancel(): void {
-    this.snackBar.show(`Operação cancelada`);
     this.router.navigate(['/products/list']);
   }
 
-  save(): void {
+  save(value: ProductFormValue): void {
     // the disabled button is only the visible part: Enter, or a click before the view updates, still lands here
     if (this.saving) {
       return;
     }
     this.saving = true;
     this.service
-      .save(this.product)
+      .save(toProduct(value))
       .pipe(take(1))
       .subscribe({
-        next: created => this.saveInitialStock(created),
+        next: created => this.saveInitialStock(created, value.initialStock),
         error: err => {
           this.saving = false;
-          this.snackBar.showError(`Algo deu errado!`, err);
+          this.snackBar.showError('Não foi possível cadastrar o produto', err);
         }
       });
   }
@@ -62,13 +62,14 @@ export class ProductCreateComponent {
    * The product already exists here. If the stock fails, the product stays with stock 0 (a safe state: it
    * cannot be sold) and the admin can set it from the list.
    */
-  private saveInitialStock(created: Product): void {
-    if (!this.initialStock) {
+  private saveInitialStock(created: Product, initialStock: number | null): void {
+    // stock lives in the inventory, so it is saved by a second call once the product exists
+    if (!initialStock) {
       this.done('Produto salvo!');
       return;
     }
     this.inventory
-      .setPhysical(created.id!, this.initialStock)
+      .setPhysical(created.id!, initialStock)
       .pipe(take(1))
       .subscribe({
         next: () => this.done('Produto salvo!'),

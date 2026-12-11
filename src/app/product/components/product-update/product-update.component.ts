@@ -1,27 +1,27 @@
 import { Component, OnInit } from '@angular/core';
-import { Product } from '../../../core/model/product';
-import { Category } from '../../../core/model/category';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ProductService } from '../../services/product.service';
-import { SnackbarService } from '../../../core/services/snackbar.service';
 import { take } from 'rxjs';
+import { Product } from '../../../core/model/product';
+import { SnackbarService } from '../../../core/services/snackbar.service';
+import { ProductService } from '../../services/product.service';
+import { ProductFormValue } from '../product-form/product-form.component';
 
 @Component({
   selector: 'app-product-update',
-  templateUrl: './product-update.component.html',
-  styleUrls: ['./product-update.component.css']
+  templateUrl: './product-update.component.html'
 })
 export class ProductUpdateComponent implements OnInit {
-  readonly categories: string[] = Object.values(Category);
-  product: Product = {
-    name: '',
-    category: Category.NOT_DEFINED,
-    description: '',
-    unitPurchaseSale: 0,
-    unitPurchasePrice: 0
-  };
+  /**
+   * The stored product; undefined while it loads. The form only appears once it is here: an empty form
+   * shown meanwhile, or after a failed load, could be saved over the real product (B18).
+   */
+  product?: Product;
+  loadError = false;
   /** True from "salvar" until the request fails (on success the page is left). */
   saving = false;
+
+  // the route is products/update/:id, so the id is always there
+  private readonly id = this.activeRoute.snapshot.paramMap.get('id') ?? '';
 
   constructor(
     private readonly router: Router,
@@ -31,30 +31,34 @@ export class ProductUpdateComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    const id = this.activeRoute.snapshot.paramMap.get('id');
-    this.service
-      .readById(id!)
-      .pipe(take(1))
-      .subscribe({
-        // the category select is bound to product.category, so it shows the saved value
-        next: product => (this.product = product),
-        error: err => this.snackBar.showError(`Produto com id ${id} não encontrado`, err)
-      });
+    this.load();
+  }
+
+  retry(): void {
+    this.load();
   }
 
   cancel(): void {
-    this.router
-      .navigate(['/products/list'])
-      .then(() => this.snackBar.show('Operação Cancelada!'));
+    this.router.navigate(['/products/list']);
   }
 
-  update(): void {
-    if (this.saving) {
+  update(value: ProductFormValue): void {
+    if (this.saving || !this.product) {
       return;
     }
     this.saving = true;
+    // PUT replaces the product: start from the stored one, so the fields the form does not show (id, status)
+    // go back as they were
+    const changed: Product = {
+      ...this.product,
+      name: value.name,
+      description: value.description,
+      category: value.category,
+      unitPurchasePrice: value.unitPurchasePrice ?? undefined,
+      unitPurchaseSale: value.unitPurchaseSale
+    };
     this.service
-      .update(this.product)
+      .update(changed)
       .pipe(take(1))
       .subscribe({
         next: () => {
@@ -63,8 +67,19 @@ export class ProductUpdateComponent implements OnInit {
         },
         error: err => {
           this.saving = false;
-          this.snackBar.showError('Erro ao atualizar produto', err);
+          this.snackBar.showError('Não foi possível salvar o produto', err);
         }
+      });
+  }
+
+  private load(): void {
+    this.loadError = false;
+    this.service
+      .readById(this.id)
+      .pipe(take(1))
+      .subscribe({
+        next: product => (this.product = product),
+        error: () => (this.loadError = true)
       });
   }
 }
