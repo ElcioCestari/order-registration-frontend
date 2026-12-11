@@ -25,6 +25,14 @@ ul li {
   text-decoration: none;
 }
 
+.load-error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+}
+
 .fab {
   margin: 10px;
   margin-right: 20px;

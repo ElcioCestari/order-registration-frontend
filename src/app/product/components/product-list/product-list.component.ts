@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ProductService } from '../../services/product.service';
 import { InventoryService } from '../../services/inventory.service';
@@ -11,17 +11,36 @@ import { Choice } from '../../../core/model/choice';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { PageEvent } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
-import { QuantityPatchComponent } from '../product-patch/quantity-patch/quantity-patch.component';
-import { filter, finalize, Observable, switchMap, take } from 'rxjs';
+import {
+  QuantityPatchComponent,
+  QuantityPatchData
+} from '../product-patch/quantity-patch/quantity-patch.component';
+import { catchError, finalize, map, Observable, of, Subject, switchMap, take, takeUntil } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
 import { PendingActions } from '../../../core/pending-actions';
+import { Page } from '../../../core/model/page';
+
+/** A page to load (zero-based index, like the API). */
+interface PageRequest {
+  index: number;
+  size: number;
+}
+
+/** What one page request ended with: the page and its stock, or the error that prevented it. */
+interface PageResult {
+  request: PageRequest;
+  page?: Page<Product>;
+  stock?: Inventory[];
+  stockError?: unknown;
+  error?: unknown;
+}
 
 @Component({
   selector: 'app-product-list',
   templateUrl: './product-list.component.html',
   styleUrls: ['./product-list.component.css']
 })
-export class ProductListComponent implements OnInit {
+export class ProductListComponent implements OnInit, OnDestroy {
   list = new MatTableDataSource<Product>([]);
   // cost price, stock and status only exist for the ADMIN; see setColumns
   displayedColumns: string[] = ['name', 'category', 'sell', 'actions'];
@@ -36,6 +55,11 @@ export class ProductListComponent implements OnInit {
   pageIndex = 0;
   pageSize = 10;
   totalElements = 0;
+  /** The last page asked for could not be loaded: the table is empty and offers a retry. */
+  loadError = false;
+
+  private readonly pageRequests = new Subject<PageRequest>();
+  private readonly destroyed = new Subject<void>();
 
   constructor(
     private readonly router: Router,
@@ -49,50 +73,88 @@ export class ProductListComponent implements OnInit {
 
   ngOnInit(): void {
     this.isAdmin$.pipe(take(1)).subscribe(isAdmin => this.setColumns(isAdmin));
+    // Every page request goes through one stream. switchMap drops the request in flight when a new page
+    // is asked for, so a late answer for an older page can never replace a newer one (B3).
+    this.pageRequests
+      .pipe(
+        switchMap(request =>
+          this.isAdmin$.pipe(
+            take(1),
+            switchMap(isAdmin => this.fetch(request, isAdmin))
+          )
+        ),
+        takeUntil(this.destroyed)
+      )
+      .subscribe(result => this.show(result));
     this.load();
-    this.responsive.observe(Breakpoints.HandsetPortrait).subscribe(result => {
-      this.isMobile = result.matches;
-    });
+    this.responsive
+      .observe(Breakpoints.HandsetPortrait)
+      .pipe(takeUntil(this.destroyed))
+      .subscribe(result => (this.isMobile = result.matches));
+  }
+
+  ngOnDestroy(): void {
+    this.destroyed.next();
+    this.destroyed.complete();
   }
 
   newProduct(): void {
     this.router.navigate(['/products/create']);
   }
 
+  /** Loads the current page again, e.g. after a change to one of its products. */
   load(): void {
-    this.isAdmin$
-      .pipe(
-        take(1),
-        switchMap(isAdmin => this.service.read(this.pageSize, this.pageIndex, isAdmin))
-      )
-      .subscribe({
-        next: page => {
-          // the last item of the last page was removed: show the previous page
-          if (page.empty && this.pageIndex > 0) {
-            this.pageIndex--;
-            this.load();
-            return;
-          }
-          this.list.data = page.content;
-          this.totalElements = page.totalElements;
-          this.loadStock(page.content);
-        },
-        error: err => this.snackBar.showError('Não foi possível carregar os produtos', err)
-      });
+    this.pageRequests.next({ index: this.pageIndex, size: this.pageSize });
   }
 
-  /** One request for the whole page; only the ADMIN sees stock. */
-  private loadStock(products: Product[]): void {
-    this.isAdmin$
-      .pipe(
-        take(1),
-        filter(isAdmin => isAdmin && products.length > 0),
-        switchMap(() => this.inventory.findByProductIds(products.map(p => p.id!)))
-      )
-      .subscribe({
-        next: items => (this.stock = new Map(items.map(item => [item.productId, item]))),
-        error: err => this.snackBar.showError('Não foi possível carregar o estoque', err)
-      });
+  /** After a failed page: asks for the same page again. */
+  retry(): void {
+    this.load();
+  }
+
+  /**
+   * The products of a page and, for the ADMIN, their stock, as one answer: the table never shows the
+   * stock of another page next to them. Errors become values here, inside the switchMap: an error that
+   * reached the outer stream would end it, and the paginator would stop working.
+   */
+  private fetch(request: PageRequest, isAdmin: boolean): Observable<PageResult> {
+    return this.service.read(request.size, request.index, isAdmin).pipe(
+      switchMap(page =>
+        !isAdmin || page.content.length === 0
+          ? of<PageResult>({ request, page, stock: [] })
+          : this.inventory.findByProductIds(page.content.map(p => p.id!)).pipe(
+              map((stock): PageResult => ({ request, page, stock })),
+              // the products are still worth showing; the stock column shows "-"
+              catchError(stockError => of<PageResult>({ request, page, stock: [], stockError }))
+            )
+      ),
+      catchError(error => of<PageResult>({ request, error }))
+    );
+  }
+
+  private show(result: PageResult): void {
+    // the paginator already shows the requested page, so the table follows it even on failure (B4)
+    this.pageIndex = result.request.index;
+    this.pageSize = result.request.size;
+    if (!result.page) {
+      // an empty table under "page 3" rather than page 2's rows under it: nobody acts on the wrong items
+      this.loadError = true;
+      this.list.data = [];
+      this.stock = new Map();
+      return;
+    }
+    // the last item of the last page was removed: show the previous page
+    if (result.page.empty && result.request.index > 0) {
+      this.pageRequests.next({ index: result.request.index - 1, size: result.request.size });
+      return;
+    }
+    this.loadError = false;
+    this.list.data = result.page.content;
+    this.totalElements = result.page.totalElements;
+    this.stock = new Map(result.stock!.map(item => [item.productId, item]));
+    if (result.stockError) {
+      this.snackBar.showError('Não foi possível carregar o estoque', result.stockError);
+    }
   }
 
   private setColumns(isAdmin: boolean): void {
@@ -101,10 +163,9 @@ export class ProductListComponent implements OnInit {
       : ['name', 'category', 'sell', 'actions'];
   }
 
+  /** pageIndex and pageSize change only when the answer arrives (show). */
   pageNavigations(event: PageEvent): void {
-    this.pageIndex = event.pageIndex;
-    this.pageSize = event.pageSize;
-    this.load();
+    this.pageRequests.next({ index: event.pageIndex, size: event.pageSize });
   }
 
   edit(product: Product): void {
@@ -179,11 +240,9 @@ export class ProductListComponent implements OnInit {
   }
 
   openDialogPatchQuantity(product: Product): MatDialogRef<QuantityPatchComponent> {
-    // the dialog edits a copy, so the table only changes after a successful save
-    const current = this.stock.get(product.id!);
-    return this.dialog.open(QuantityPatchComponent, {
-      width: '450px',
-      data: { productId: product.id!, name: product.name, physical: current?.physical ?? 0 }
-    });
+    // the dialog reads the current stock itself: the table may be stale (or lack it), and starting from a
+    // wrong number, 0 in particular, could wipe the real stock if saved without a look
+    const data: QuantityPatchData = { productId: product.id!, name: product.name };
+    return this.dialog.open(QuantityPatchComponent, { width: '450px', data });
   }
 }
