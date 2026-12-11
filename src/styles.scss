@@ -1,0 +1,6 @@
+// Global styles. Each partial emits its CSS where it is @use'd, so this order is the order in the
+// final stylesheet: the Material theme first, then tokens and base styles, which may refine what the
+// theme set (same specificity, the later rule wins).
+@use 'styles/material-theme';
+@use 'styles/tokens';
+@use 'styles/base';

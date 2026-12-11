@@ -2,5 +2,6 @@
 }
 
 .sidenav {
-  background-color: var(--primary-800);
+  background-color: var(--color-surface);
+  border-right: var(--border);
 }

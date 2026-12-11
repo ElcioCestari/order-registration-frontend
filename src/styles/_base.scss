@@ -1,0 +1,54 @@
+// App-wide basics on top of the tokens. Styles the app's own classes and elements only: internal
+// .mat-* classes change in the Material MDC migration (plan 12.3), so they are left to the theme.
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-family);
+}
+
+// a visible ring for keyboard users only; mouse clicks do not show it
+:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+a {
+  color: var(--color-primary-600);
+}
+
+// prices and quantities line up in columns
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+// panelClass of SnackbarService: dark neutral for confirmations, red for errors
+.snackBar {
+  background-color: var(--color-text);
+  color: var(--color-text-on-primary);
+}
+
+.snackBarError {
+  background-color: var(--color-error-text);
+  color: var(--color-text-on-primary);
+}
+
+// icon sizes still used by the header and nav (replaced by the new shell in step 1.3)
+.material-icons.md-18 {
+  font-size: 18px;
+}
+.material-icons.md-24 {
+  font-size: 24px;
+}
+.material-icons.md-36 {
+  font-size: 36px;
+}
+.material-icons.md-48 {
+  font-size: 48px;
+}

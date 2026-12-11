@@ -50,7 +50,7 @@ ul li {
 }
 
 .btn-edit mat-icon {
-  color: var(--accent-primary);
+  color: var(--color-primary-600);
 }
 
 .mat-header-cell {

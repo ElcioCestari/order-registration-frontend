@@ -14,9 +14,9 @@
   font-size: 3em;
   line-height: 1.2;
   word-spacing: 3px;
-  color: var(--primary-500);
+  color: var(--color-brand-900);
 }
 
 .container strong {
-  color: var(--accent-primary);
+  color: var(--color-primary-600);
 }

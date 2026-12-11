@@ -1,5 +1,5 @@
 .mat-toolbar {
-  background-color: var(--primary-800);
+  background-color: var(--color-brand-900);
 }
 .mat-toolbar-row {
   display: flex;
@@ -9,5 +9,5 @@
   text-align: center;
 }
 button {
-  color: white;
+  color: var(--color-text-on-primary);
 }
