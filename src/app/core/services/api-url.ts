@@ -8,12 +8,15 @@
  * Relative URLs are resolved against the page, so `assets/...` is the frontend, not the API.
  */
 export function isApiUrl(url: string, apiUrl: string, page: string = window.location.href): boolean {
+  // no API configured (see main.ts): nothing is the API, so no credentials go anywhere
+  if (!apiUrl) {
+    return false;
+  }
   let target: URL;
   let api: URL;
   try {
     target = new URL(url, page);
-    // an empty apiUrl means the API is on the page's own origin: services build `${''}/products`
-    api = new URL(apiUrl || '/', page);
+    api = new URL(apiUrl, page);
   } catch {
     return false;
   }

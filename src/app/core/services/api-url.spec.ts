@@ -52,8 +52,8 @@ describe('isApiUrl', () => {
     });
   });
 
-  it('with the API on the same origin as the page, accepts its relative URLs', () => {
-    expect(isApiUrl('/products', '', 'https://shop.example.com/home')).toBeTrue();
-    expect(isApiUrl('https://evil.com/products', '', 'https://shop.example.com/home')).toBeFalse();
+  it('with no API URL configured, treats nothing as the API', () => {
+    expect(isApiUrl('/products', '', 'https://shop.example.com/home')).toBeFalse();
+    expect(isApiUrl('https://shop.example.com/home', '', 'https://shop.example.com/home')).toBeFalse();
   });
 });
