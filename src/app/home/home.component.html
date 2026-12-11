@@ -1,6 +1,49 @@
-<div class="container">
-  <p>
-    Bem vindo à <strong>Brothers Company</strong>, o lugar perfeito para
-    registrar os seus produtos e alavancar as suas vendas ainda mais.
-  </p>
-</div>
+<ng-container *ngIf="view$ | async as view">
+  <!-- visitor: what the store is, and the way in -->
+  <section *ngIf="!view.session" class="hero" aria-labelledby="hero-title">
+    <span class="overline">Brothers Electronics</span>
+    <h1 id="hero-title" class="hero-title">Eletrônicos com preço justo, do catálogo à sua porta.</h1>
+    <p class="hero-text">Entre com a sua conta para ver o catálogo e fazer pedidos.</p>
+    <a mat-flat-button color="primary" routerLink="/user/sign">Entrar</a>
+  </section>
+
+  <ng-container *ngIf="view.session as session">
+    <app-page-header
+      [title]="'Olá, ' + session.username"
+      [subtitle]="view.admin ? 'Um resumo da loja agora' : 'O que você quer fazer hoje?'"
+    ></app-page-header>
+
+    <ng-container *ngIf="view.admin">
+      <ng-container *ngIf="metrics$ | async as metrics">
+        <ul class="metrics" aria-label="Indicadores">
+          <li *ngFor="let item of metrics">
+            <a class="metric" [routerLink]="item.link">
+              <mat-icon class="metric-icon" aria-hidden="true">{{ item.icon }}</mat-icon>
+              <span class="metric-label">{{ item.label }}</span>
+              <span class="metric-value" [attr.aria-busy]="item.value === null && !item.error">
+                {{ item.error ? '—' : item.value === null ? '…' : (item.value | number) }}
+              </span>
+            </a>
+          </li>
+        </ul>
+        <p *ngIf="hasError(metrics)" class="metrics-error" role="alert">
+          Alguns números não puderam ser carregados.
+          <button mat-button color="primary" (click)="retry()">Tentar de novo</button>
+        </p>
+      </ng-container>
+    </ng-container>
+
+    <section *ngIf="view.shortcuts.length" aria-labelledby="shortcuts-title">
+      <h2 id="shortcuts-title" class="section-title">Atalhos</h2>
+      <ul class="shortcuts">
+        <li *ngFor="let item of view.shortcuts">
+          <a class="shortcut" [routerLink]="item.link">
+            <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+            <span>{{ item.label }}</span>
+            <mat-icon class="chevron" aria-hidden="true">chevron_right</mat-icon>
+          </a>
+        </li>
+      </ul>
+    </section>
+  </ng-container>
+</ng-container>
