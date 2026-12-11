@@ -1,7 +1,7 @@
 .header {
   display: flex;
   align-items: center;
-  background-color: var(--primary-800);
+  background-color: var(--color-brand-900);
   height: 100px;
 }
 
@@ -12,8 +12,9 @@
 }
 
 .header a,
-button {
-  color: white;
+.header > span > button,
+.header > button {
+  color: var(--color-text-on-primary);
 }
 
 .header a i {
@@ -23,7 +24,8 @@ button {
   font-size: 1.5em;
 }
 .header a:hover,
-button:hover {
+.header > span > button:hover,
+.header > button:hover {
   opacity: 70%;
 }
 

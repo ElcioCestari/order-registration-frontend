@@ -1,0 +1,107 @@
+// Design tokens: every color, size and timing the app uses, as CSS custom properties.
+// Components read var(--token) and never write a raw hex value, so a change here reaches the whole app.
+// Palette and scale: FRONTEND_EVOLUTION_PLAN.md, sections 9.2 and 12.2.
+
+:root {
+  // ---- brand and action ----
+  --color-brand-900: #0b1f44; // brand navy: logo, brand title, avatar
+  --color-primary-700: #1e3a8a; // hover/pressed of the primary button
+  --color-primary-600: #1d4ed8; // primary: buttons, links, active item, input focus
+  --color-primary-100: #dbeafe; // selection, selected chips
+  --color-primary-50: #eff6ff; // active sidebar item, hover of clickable rows
+  --color-focus-ring: #93c5fd; // keyboard focus ring
+
+  // ---- neutrals ----
+  --color-bg: #f5f7fa; // app background
+  --color-surface: #ffffff; // cards, tables, bars, dialogs
+  --color-surface-muted: #f9fafb; // table header, secondary areas
+  --color-border: #e4e7ec;
+  --color-border-strong: #d0d5dd; // inputs, borders on hover
+  --color-text: #101828;
+  --color-text-secondary: #475467; // labels, table header
+  --color-text-muted: #667085; // hints, metadata
+  --color-text-disabled: #98a2b3; // disabled only, never needed content
+  --color-text-on-primary: #ffffff;
+
+  // ---- states: text / background / border / solid ----
+  --color-success-text: #067647;
+  --color-success-bg: #ecfdf3;
+  --color-success-border: #abefc6;
+  --color-success-solid: #17b26a;
+
+  --color-warning-text: #b54708;
+  --color-warning-bg: #fffaeb;
+  --color-warning-border: #fedf89;
+  --color-warning-solid: #f79009;
+
+  --color-error-text: #b42318;
+  --color-error-bg: #fef3f2;
+  --color-error-border: #fecdca;
+  --color-error-solid: #d92d20;
+
+  --color-info-text: #175cd3;
+  --color-info-bg: #eff8ff;
+  --color-info-border: #b2ddff;
+  --color-info-solid: #2e90fa;
+
+  --color-neutral-text: #344054;
+  --color-neutral-bg: #f2f4f7;
+  --color-neutral-border: #e4e7ec;
+  --color-neutral-solid: #667085;
+
+  // ---- typography (size/line-height); Inter replaces Roboto in step 1.2 ----
+  --font-family: Roboto, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --text-display: 600 30px/38px var(--font-family);
+  --text-title: 600 24px/32px var(--font-family);
+  --text-heading: 600 18px/28px var(--font-family);
+  --text-body: 400 14px/20px var(--font-family);
+  --text-body-strong: 500 14px/20px var(--font-family);
+  --text-small: 400 12px/18px var(--font-family);
+  --text-overline: 600 11px/16px var(--font-family);
+  --text-price: 600 20px/28px var(--font-family);
+
+  // ---- spacing (4 px base) ----
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  // ---- radii, shadows, borders ----
+  --radius-sm: 6px; // inputs, badges
+  --radius-md: 8px; // buttons
+  --radius-lg: 12px; // cards, dialogs
+  --radius-full: 9999px; // avatar, chips
+  --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-md: 0 4px 8px -2px rgba(16, 24, 40, 0.1), 0 2px 4px -2px rgba(16, 24, 40, 0.06);
+  --shadow-lg: 0 12px 16px -4px rgba(16, 24, 40, 0.08), 0 4px 6px -2px rgba(16, 24, 40, 0.03);
+  --border: 1px solid var(--color-border);
+
+  // ---- layout ----
+  --topbar-height: 64px;
+  --sidebar-width: 248px;
+  --sidebar-rail: 72px;
+  --content-max: 1280px;
+
+  // ---- motion ----
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --easing: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (max-width: 599px) {
+  :root {
+    --topbar-height: 56px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}

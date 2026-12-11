@@ -1,0 +1,100 @@
+// Angular Material 13 theme built from the tokens' colors (plan section 12.3).
+// Sass cannot read CSS custom properties at build time, so the palettes repeat the token hex values.
+// Contrast colors were checked with the WCAG formula: dark text up to hue 500, white from 600.
+@use '@angular/material' as mat;
+
+$_dark: #101828; // --color-text
+$_light: #ffffff;
+
+// Blue centered on #1D4ED8 (--color-primary-600); 700 and 900 are --color-primary-700 and --color-brand-900
+$_blue: (
+  50: #eff6ff,
+  100: #dbeafe,
+  200: #bfdbfe,
+  300: #93c5fd,
+  400: #60a5fa,
+  500: #3b82f6,
+  600: #1d4ed8,
+  700: #1e3a8a,
+  800: #172f6e,
+  900: #0b1f44,
+  A100: #dbeafe,
+  A200: #93c5fd,
+  A400: #3b82f6,
+  A700: #1d4ed8,
+  contrast: (
+    50: $_dark,
+    100: $_dark,
+    200: $_dark,
+    300: $_dark,
+    400: $_dark,
+    500: $_dark,
+    600: $_light,
+    700: $_light,
+    800: $_light,
+    900: $_light,
+    A100: $_dark,
+    A200: $_dark,
+    A400: $_dark,
+    A700: $_light
+  )
+);
+
+// Red centered on #D92D20 (--color-error-solid); 700 is --color-error-text
+$_red: (
+  50: #fef3f2,
+  100: #fee4e2,
+  200: #fecdca,
+  300: #fda29b,
+  400: #f97066,
+  500: #f04438,
+  600: #d92d20,
+  700: #b42318,
+  800: #912018,
+  900: #7a271a,
+  A100: #fecdca,
+  A200: #f97066,
+  A400: #f04438,
+  A700: #d92d20,
+  contrast: (
+    50: $_dark,
+    100: $_dark,
+    200: $_dark,
+    300: $_dark,
+    400: $_dark,
+    500: $_dark,
+    600: $_light,
+    700: $_light,
+    800: $_light,
+    900: $_light,
+    A100: $_dark,
+    A200: $_dark,
+    A400: $_dark,
+    A700: $_light
+  )
+);
+
+// default, lighter, darker: buttons and links use 600 (6.7:1 with white text)
+$primary: mat.define-palette($_blue, 600, 100, 700);
+// accent = primary: the FAB and every color="accent" stop clashing with the rest
+$accent: mat.define-palette($_blue, 600, 100, 700);
+$warn: mat.define-palette($_red, 600, 100, 700);
+
+$typography: mat.define-typography-config(
+  $font-family: 'Roboto, system-ui, -apple-system, "Segoe UI", sans-serif'
+);
+
+$theme: mat.define-light-theme(
+  (
+    color: (
+      primary: $primary,
+      accent: $accent,
+      warn: $warn
+    )
+  )
+);
+
+// Emitted where this file is first @use'd, so styles.scss controls the order: theme first, base after.
+// Structural styles and the typography of every component, once for the whole app:
+@include mat.core($typography);
+@include mat.all-component-themes($theme);

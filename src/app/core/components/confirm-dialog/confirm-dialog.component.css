@@ -8,6 +8,6 @@
 }
 
 .mat-dialog-title {
-  color: var(--primary-500);
+  color: var(--color-text);
   font-weight: bold;
 }
