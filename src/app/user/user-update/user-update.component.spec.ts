@@ -1,0 +1,149 @@
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
+import { of, Subject } from 'rxjs';
+import { Choice } from '../../core/model/choice';
+import { Role } from '../../core/model/role';
+import { UserSystem } from '../../core/model/user-system';
+import { AuthService } from '../../core/services/auth.service';
+import { SnackbarService } from '../../core/services/snackbar.service';
+import { basicAuthHeader, UserService } from '../service/user.service';
+import { UserUpdateComponent } from './user-update.component';
+
+describe('UserUpdateComponent', () => {
+  const ana: UserSystem = { id: 'u0', username: 'ana', password: '', authorities: [Role.ADMIN] };
+  const bia: UserSystem = { id: 'u1', username: 'bia', password: '', authorities: [Role.CUSTOMER] };
+  const caio: UserSystem = { id: 'u2', username: 'caio', password: '', authorities: [Role.ADMIN] };
+  let updated: Subject<unknown>;
+  let refreshed: Subject<UserSystem>;
+  let allUsers: Subject<UserSystem[]>;
+  let choice: Subject<unknown>;
+  let users: jasmine.SpyObj<UserService>;
+  let dialog: jasmine.SpyObj<MatDialog>;
+  let snackBar: jasmine.SpyObj<SnackbarService>;
+  let router: jasmine.SpyObj<Router>;
+  let auth: AuthService;
+
+  beforeEach(() => {
+    sessionStorage.clear();
+    updated = new Subject<unknown>();
+    refreshed = new Subject<UserSystem>();
+    allUsers = new Subject<UserSystem[]>();
+    choice = new Subject<unknown>();
+    users = jasmine.createSpyObj<UserService>('UserService', ['readById', 'update', 'refreshSession', 'read']);
+    users.update.and.returnValue(updated);
+    users.refreshSession.and.returnValue(refreshed);
+    users.read.and.returnValue(allUsers);
+    dialog = jasmine.createSpyObj<MatDialog>('MatDialog', {
+      open: { afterClosed: () => choice } as unknown as MatDialogRef<unknown>
+    });
+    snackBar = jasmine.createSpyObj<SnackbarService>('SnackbarService', ['show', 'showError']);
+    router = jasmine.createSpyObj<Router>('Router', ['navigate']);
+    router.navigate.and.resolveTo(true);
+    auth = new AuthService();
+    auth.start({ username: 'ana', authorities: [Role.ADMIN], authHeader: basicAuthHeader('ana', 'old') });
+  });
+
+  afterEach(() => sessionStorage.clear());
+
+  /** Opens the edit screen of `user`, as the route /user/update/:id does. */
+  function editing(user: UserSystem): UserUpdateComponent {
+    users.readById.and.returnValue(of(user));
+    const route = { snapshot: { paramMap: convertToParamMap({ id: user.id }) } } as unknown as ActivatedRoute;
+    const component = new UserUpdateComponent(route, users, snackBar, router, auth, dialog);
+    component.ngOnInit();
+    return component;
+  }
+
+  describe('another user', () => {
+    it('saves and goes back to the list, leaving your session alone', () => {
+      const component = editing(bia);
+      component.user.password = 'new';
+
+      component.save();
+      updated.next({});
+
+      expect(users.refreshSession).not.toHaveBeenCalled();
+      expect(router.navigate).toHaveBeenCalledOnceWith(['/user/list']);
+    });
+  });
+
+  describe('your own account (B2)', () => {
+    it('signs in again with the new password, so the next request is not a 401', () => {
+      const component = editing(ana);
+      component.user.password = 'new';
+
+      component.save();
+      updated.next({});
+
+      expect(users.refreshSession).toHaveBeenCalledOnceWith(basicAuthHeader('ana', 'new'));
+      refreshed.next({ ...ana });
+      expect(router.navigate).toHaveBeenCalledOnceWith(['/user/list']);
+    });
+
+    it('reads your roles again with the same password when it was left blank', () => {
+      const component = editing(ana);
+      component.user.authorities = [Role.ADMIN, Role.CUSTOMER];
+
+      component.save();
+      updated.next({});
+
+      expect(users.refreshSession).toHaveBeenCalledOnceWith(undefined);
+    });
+
+    it('signs you out and asks for a new login when the session cannot be refreshed', () => {
+      const component = editing(ana);
+      component.user.password = 'new';
+
+      component.save();
+      updated.next({});
+      refreshed.error({ status: 401 });
+
+      expect(auth.session).toBeNull();
+      expect(router.navigate).toHaveBeenCalledOnceWith(['user/sign']);
+    });
+
+    describe('removing your own ADMIN role', () => {
+      it('is refused when you are the only ADMIN', () => {
+        const component = editing(ana);
+        component.user.authorities = [Role.CUSTOMER];
+
+        component.save();
+        allUsers.next([ana, bia]);
+
+        expect(dialog.open).not.toHaveBeenCalled();
+        expect(users.update).not.toHaveBeenCalled();
+        expect(snackBar.show).toHaveBeenCalledOnceWith(jasmine.stringContaining('único ADMIN'), false);
+        expect(component.saving).toBeFalse();
+      });
+
+      it('asks first, then leaves the admin screens you can no longer open', () => {
+        const component = editing(ana);
+        component.user.authorities = [Role.CUSTOMER];
+
+        component.save();
+        allUsers.next([ana, bia, caio]);
+        expect(dialog.open).toHaveBeenCalledTimes(1);
+        expect(users.update).not.toHaveBeenCalled();
+
+        choice.next(Choice.OK);
+        updated.next({});
+        // the API's answer says which roles you have now
+        refreshed.next({ ...ana, authorities: [Role.CUSTOMER] });
+
+        expect(router.navigate).toHaveBeenCalledOnceWith(['/']);
+      });
+
+      it('saves nothing when the confirmation is cancelled', () => {
+        const component = editing(ana);
+        component.user.authorities = [Role.CUSTOMER];
+
+        component.save();
+        allUsers.next([ana, bia, caio]);
+        choice.next(Choice.CANCEL);
+
+        expect(users.update).not.toHaveBeenCalled();
+        expect(component.saving).toBeFalse();
+      });
+    });
+  });
+});

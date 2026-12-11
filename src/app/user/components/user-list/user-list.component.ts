@@ -11,6 +11,8 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ConfirmDialogComponent } from '../../../core/components/confirm-dialog/confirm-dialog.component';
 import { Choice } from '../../../core/model/choice';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
+import { AuthService } from '../../../core/services/auth.service';
+import { isLastAdmin } from '../../admin-rules';
 
 @Component({
   selector: 'app-user-list',
@@ -30,8 +32,14 @@ export class UserListComponent implements OnInit, AfterViewInit {
     private readonly service: UserService,
     private readonly snackBar: SnackbarService,
     private readonly dialog: MatDialog,
-    private readonly responsive: BreakpointObserver
+    private readonly responsive: BreakpointObserver,
+    private readonly auth: AuthService
   ) {}
+
+  /** The row of the logged-in user, marked "(você)": deleting it signs you out. */
+  isMe(user: UserSystem): boolean {
+    return user.username === this.auth.session?.username;
+  }
 
   ngOnInit(): void {
     this.load();
@@ -45,6 +53,11 @@ export class UserListComponent implements OnInit, AfterViewInit {
   }
 
   delete(userSystem: UserSystem) {
+    // the list holds every user, so it can tell whether this is the last ADMIN (only you can be: you are one)
+    if (this.isMe(userSystem) && isLastAdmin(this.list.data, userSystem.username)) {
+      this.snackBar.show('Você é o único ADMIN: dê o papel ADMIN a outro usuário antes de excluir sua conta', false);
+      return;
+    }
     // a double click would open two confirmations, and the second delete would fail with 404
     if (!this.pending.start(userSystem.id!)) {
       return;
@@ -80,10 +93,10 @@ export class UserListComponent implements OnInit, AfterViewInit {
   }
 
   openDialog(userSystem: UserSystem): MatDialogRef<any> {
-    return this.dialog.open(ConfirmDialogComponent, {
-      width: '450px',
-      data: { title: 'deletar', value: `${userSystem.username}?` }
-    });
+    const value = this.isMe(userSystem)
+      ? `sua própria conta (${userSystem.username})? Você será desconectado e não poderá mais entrar com ela.`
+      : `${userSystem.username}?`;
+    return this.dialog.open(ConfirmDialogComponent, { width: '450px', data: { title: 'deletar', value } });
   }
 
   private callServiceDelete(userSystem: UserSystem) {
@@ -95,6 +108,13 @@ export class UserListComponent implements OnInit, AfterViewInit {
       )
       .subscribe({
         next: () => {
+          if (this.isMe(userSystem)) {
+            // the stored credentials belong to an account that no longer exists
+            this.auth.end();
+            this.snackBar.show('sua conta foi excluída');
+            this.router.navigate(['/']);
+            return;
+          }
           this.snackBar.show('usuário deletado');
           this.load();
         },
