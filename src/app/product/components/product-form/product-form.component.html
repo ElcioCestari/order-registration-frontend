@@ -1,0 +1,77 @@
+<!-- Enter submits; "Cancelar" is type="button" so it is never the default action -->
+<form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <section class="section">
+    <h2 class="section-title">Informações</h2>
+    <mat-form-field appearance="outline">
+      <mat-label>Nome</mat-label>
+      <input matInput formControlName="name" autocomplete="off" required />
+      <mat-error *ngIf="form.get('name')?.hasError('required')">Informe o nome do produto</mat-error>
+      <mat-error *ngIf="form.get('name')?.hasError('blank')">O nome não pode ter só espaços</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Descrição (opcional)</mat-label>
+      <textarea matInput formControlName="description" rows="3"></textarea>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Categoria</mat-label>
+      <mat-select formControlName="category" required>
+        <mat-option *ngFor="let category of categories" [value]="category">{{ category | categoryLabel }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">Preços</h2>
+    <div class="row">
+      <mat-form-field appearance="outline">
+        <mat-label>Preço de custo (opcional)</mat-label>
+        <span matPrefix class="prefix">R$&nbsp;</span>
+        <input matInput type="number" inputmode="decimal" step="0.01" formControlName="unitPurchasePrice" />
+        <mat-hint>Só administradores veem</mat-hint>
+        <mat-error *ngIf="form.get('unitPurchasePrice')?.hasError('min')">O custo não pode ser negativo</mat-error>
+        <mat-error *ngIf="form.get('unitPurchasePrice')?.hasError('max')">
+          No máximo {{ PRICE_MAX | currency }}
+        </mat-error>
+        <mat-error *ngIf="form.get('unitPurchasePrice')?.hasError('maxDecimals')">Use no máximo 2 casas decimais</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Preço de venda</mat-label>
+        <span matPrefix class="prefix">R$&nbsp;</span>
+        <input matInput type="number" inputmode="decimal" step="0.01" formControlName="unitPurchaseSale" required />
+        <mat-hint *ngIf="belowCost" class="warning">Abaixo do preço de custo</mat-hint>
+        <mat-error *ngIf="form.get('unitPurchaseSale')?.hasError('required')">Informe o preço de venda</mat-error>
+        <mat-error *ngIf="form.get('unitPurchaseSale')?.hasError('min')">O preço deve ser maior que zero</mat-error>
+        <mat-error *ngIf="form.get('unitPurchaseSale')?.hasError('max')">
+          No máximo {{ PRICE_MAX | currency }}
+        </mat-error>
+        <mat-error *ngIf="form.get('unitPurchaseSale')?.hasError('maxDecimals')">Use no máximo 2 casas decimais</mat-error>
+      </mat-form-field>
+    </div>
+  </section>
+
+  <!-- the stock lives in the inventory: on edit it is adjusted from the list, which shows reserved units -->
+  <section *ngIf="mode === 'create'" class="section">
+    <h2 class="section-title">Estoque</h2>
+    <mat-form-field appearance="outline">
+      <mat-label>Estoque inicial (opcional)</mat-label>
+      <input matInput type="number" inputmode="numeric" step="1" formControlName="initialStock" />
+      <mat-hint>Unidades na prateleira. Sem valor, o produto começa com 0.</mat-hint>
+      <mat-error *ngIf="form.get('initialStock')?.hasError('min')">O estoque não pode ser negativo</mat-error>
+      <mat-error *ngIf="form.get('initialStock')?.hasError('max')">
+        No máximo {{ STOCK_MAX | number }} unidades
+      </mat-error>
+      <mat-error *ngIf="form.get('initialStock')?.hasError('integer')">Use um número inteiro</mat-error>
+    </mat-form-field>
+  </section>
+
+  <div class="actions">
+    <!-- while saving, cancelling would leave a product that is still being created -->
+    <button type="button" mat-button (click)="cancel.emit()" [disabled]="saving">Cancelar</button>
+    <button type="submit" mat-flat-button color="primary" [disabled]="saving">
+      {{ saving ? 'Salvando…' : mode === 'create' ? 'Cadastrar produto' : 'Salvar alterações' }}
+    </button>
+  </div>
+</form>

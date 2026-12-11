@@ -20,6 +20,7 @@ import { ConfirmDialogComponent } from './ui/confirm-dialog.component';
 import { PageHeaderComponent } from './ui/page-header.component';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from './ui/screen-states.component';
 import { StatusBadgeComponent } from './ui/status-badge.component';
+import { IntegerValidatorDirective } from './validators';
 
 /**
  * The Material modules the app really uses (Q2: the old MaterialModule re-exported ~50, from datepicker
@@ -52,7 +53,8 @@ const SHARED = [
   ErrorStateComponent,
   ConfirmDialogComponent,
   CategoryLabelPipe,
-  RoleLabelPipe
+  RoleLabelPipe,
+  IntegerValidatorDirective
 ];
 
 @NgModule({

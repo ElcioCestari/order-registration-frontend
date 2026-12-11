@@ -11,6 +11,8 @@
           name="quantity"
           type="number"
           [min]="reserved"
+          [max]="STOCK_MAX"
+          appInteger
           step="1"
           required
           #quantity="ngModel"
@@ -18,7 +20,10 @@
         <mat-hint *ngIf="physical !== undefined && reserved > 0">{{ reserved }} reservado(s) para pedidos</mat-hint>
         <mat-hint *ngIf="physical === undefined && !loadError">lendo o estoque atual…</mat-hint>
         <mat-hint *ngIf="loadError">não foi possível ler o estoque atual; feche e tente de novo</mat-hint>
-        <mat-error *ngIf="quantity.invalid">mínimo {{ reserved }} (o que está reservado para pedidos)</mat-error>
+        <mat-error *ngIf="quantity.hasError('required')">Informe a quantidade</mat-error>
+        <mat-error *ngIf="quantity.hasError('min')">Mínimo {{ reserved }} (o que está reservado para pedidos)</mat-error>
+        <mat-error *ngIf="quantity.hasError('max')">No máximo {{ STOCK_MAX | number }} unidades</mat-error>
+        <mat-error *ngIf="quantity.hasError('integer')">Use um número inteiro</mat-error>
       </mat-form-field>
     </div>
     <div class="actions">

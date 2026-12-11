@@ -4,8 +4,9 @@ import {ProductUpdateComponent} from "./components/product-update/product-update
 import {QuantityPatchComponent} from "./components/product-patch/quantity-patch/quantity-patch.component";
 import {CommonModule} from "@angular/common";
 import { SharedModule } from '../shared/shared.module';
-import {FormsModule} from "@angular/forms";
+import {FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {ProductCreateComponent} from "./components/product-create/product-create.component";
+import { ProductFormComponent } from './components/product-form/product-form.component';
 
 
 @NgModule({
@@ -14,11 +15,13 @@ import {ProductCreateComponent} from "./components/product-create/product-create
     QuantityPatchComponent,
     ProductUpdateComponent,
     ProductCreateComponent,
+    ProductFormComponent
   ],
   imports: [
     CommonModule,
     SharedModule,
-    FormsModule
+    FormsModule,
+    ReactiveFormsModule
   ]
 })
 export class ProductModule {
