@@ -1,156 +1,162 @@
-<div class="container">
-  <table mat-table [dataSource]="list" class="mat-elevation-z3">
-    <ng-container matColumnDef="name">
-      <th mat-header-cell *matHeaderCellDef>Nome</th>
-      <td mat-cell *matCellDef="let element">{{ element.name }}</td>
-    </ng-container>
-
-    <ng-container matColumnDef="category">
-      <th mat-header-cell *matHeaderCellDef>Categoria</th>
-      <td mat-cell *matCellDef="let element">{{ element.category | categoryLabel }}</td>
-    </ng-container>
-
-    <ng-container matColumnDef="buy">
-      <th mat-header-cell *matHeaderCellDef>Compra</th>
-      <td mat-cell *matCellDef="let element">
-        {{ element.unitPurchasePrice | currency: 'BRL' }}
-      </td>
-    </ng-container>
-
-    <ng-container matColumnDef="sell">
-      <th mat-header-cell *matHeaderCellDef>Venda</th>
-      <td mat-cell *matCellDef="let element">
-        {{ element.unitPurchaseSale | currency: 'BRL' }}
-      </td>
-    </ng-container>
-
-    <ng-container matColumnDef="available">
-      <th mat-header-cell *matHeaderCellDef>Estoque</th>
-      <td mat-cell *matCellDef="let element">
-        <!-- shows what can still be sold; the dialog sets the units on the shelf -->
-        <button
-          mat-raised-button
-          *ngIf="stock.get(element.id) as item; else noStock"
-          [title]="'físico ' + item.physical + ' · reservado ' + item.reserved"
-          (click)="patchProduct(element)"
-          [disabled]="pending.has(element.id)"
-        >
-          {{ item.available }}
-        </button>
-        <ng-template #noStock>
-          <button mat-raised-button (click)="patchProduct(element)" [disabled]="pending.has(element.id)">
-            -
-          </button>
-        </ng-template>
-      </td>
-    </ng-container>
-
-    <ng-container matColumnDef="status">
-      <th mat-header-cell *matHeaderCellDef>Status</th>
-      <td mat-cell *matCellDef="let element">
-        <!-- a product saved before statuses existed has none, and is active -->
-        <app-status-badge kind="product" [value]="element.status || 'ACTIVE'"></app-status-badge>
-      </td>
-    </ng-container>
-
-    <ng-container matColumnDef="actions">
-      <th mat-header-cell *matHeaderCellDef>Ações</th>
-      <td mat-cell *matCellDef="let element">
-        <ng-container *ngIf="isAdmin$ | async">
-        <div *ngIf="!isMobile">
-          <button
-            *ngIf="element.status !== 'INACTIVE'"
-            mat-icon-button
-            title="Inativar"
-            (click)="deactivate(element)"
-            [disabled]="pending.has(element.id)"
-          >
-            <mat-icon>visibility_off</mat-icon>
-          </button>
-          <button
-            *ngIf="element.status === 'INACTIVE'"
-            mat-icon-button
-            title="Reativar"
-            (click)="activate(element)"
-            [disabled]="pending.has(element.id)"
-          >
-            <mat-icon>visibility</mat-icon>
-          </button>
-          <button
-            class="btn-edit"
-            mat-icon-button
-            color="primary"
-            (click)="edit(element)"
-          >
-            <mat-icon>edit</mat-icon>
-          </button>
-        </div>
-        <div class="mobile" *ngIf="isMobile">
-          <button mat-button [matMenuTriggerFor]="menu">
-            <em class="material-icons-outlined">more_vert</em>
-          </button>
-          <mat-menu #menu="matMenu">
-            <button
-              *ngIf="element.status !== 'INACTIVE'"
-              mat-menu-item
-              (click)="deactivate(element)"
-              [disabled]="pending.has(element.id)"
-            >
-              <mat-icon>visibility_off</mat-icon>
-              <span>inativar</span>
-            </button>
-            <button
-              *ngIf="element.status === 'INACTIVE'"
-              mat-menu-item
-              (click)="activate(element)"
-              [disabled]="pending.has(element.id)"
-            >
-              <mat-icon>visibility</mat-icon>
-              <span>reativar</span>
-            </button>
-            <button
-              class="btn-edit"
-              mat-menu-item
-              color="primary"
-              (click)="edit(element)"
-            >
-              <mat-icon>edit</mat-icon>
-              <span>editar</span>
-            </button>
-          </mat-menu>
-        </div>
-        </ng-container>
-      </td>
-    </ng-container>
-
-    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-    <tr
-      mat-row
-      *matRowDef="let row; columns: displayedColumns"
-      [class.inactive]="row.status === 'INACTIVE'"
-    ></tr>
-  </table>
-  <!-- the rows of the previous page are gone: an empty table, not the wrong products, under this page number -->
-  <div class="load-error" *ngIf="loadError" role="alert">
-    <span>Não foi possível carregar os produtos.</span>
-    <button mat-button color="primary" (click)="retry()">Tentar novamente</button>
-  </div>
-  <mat-paginator
-    aria-label="seleciona a pagina de produtos"
-    (page)="pageNavigations($event)"
-    [length]="totalElements"
-    [pageIndex]="pageIndex"
-    [pageSize]="pageSize"
-    [pageSizeOptions]="[5, 10, 20]"
-  ></mat-paginator>
-  <div class="fab" *ngIf="isAdmin$ | async">
-    <button
-      mat-fab
-      color="accent"
-      class="mat-elevation-z10"
-      (click)="newProduct()"
-    >
-      <mat-icon>add</mat-icon>
+<ng-container *ngIf="{ admin: isAdmin$ | async, handset: isHandset$ | async } as view">
+  <app-page-header
+    [title]="view.admin ? 'Produtos' : 'Catálogo'"
+    [subtitle]="view.admin ? 'Gerencie o catálogo, os preços e o estoque' : 'Produtos disponíveis para pedido'"
+  >
+    <button *ngIf="view.admin" mat-flat-button color="primary" (click)="newProduct()">
+      <mat-icon aria-hidden="true">add</mat-icon>
+      Novo produto
     </button>
-  </div>
-</div>
+  </app-page-header>
+
+  <section class="card" aria-labelledby="product-count">
+    <div class="toolbar">
+      <span id="product-count" class="count">
+        {{ totalElements }} {{ totalElements === 1 ? 'produto' : 'produtos' }}
+      </span>
+    </div>
+
+    <!-- on top of the rows of the previous page, which stay until the new one arrives -->
+    <app-loading *ngIf="loading" class="loading" label="Carregando produtos"></app-loading>
+
+    <app-error-state
+      *ngIf="loadError"
+      title="Não foi possível carregar os produtos"
+      (retry)="retry()"
+    ></app-error-state>
+
+    <app-empty-state
+      *ngIf="isEmpty"
+      icon="inventory_2"
+      [title]="view.admin ? 'Nenhum produto cadastrado' : 'Nenhum produto disponível'"
+      [message]="view.admin ? 'Cadastre o primeiro produto para ele aparecer no catálogo.' : 'Volte mais tarde.'"
+    >
+      <button *ngIf="view.admin" mat-stroked-button color="primary" (click)="newProduct()">Novo produto</button>
+    </app-empty-state>
+
+    <ng-container *ngIf="list.data.length > 0">
+      <!-- wide screens: a table -->
+      <div *ngIf="!view.handset" class="table-scroll">
+        <table mat-table [dataSource]="list" class="table" aria-label="Lista de produtos">
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef scope="col">Nome</th>
+            <td mat-cell *matCellDef="let product" class="name">{{ product.name }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="category">
+            <th mat-header-cell *matHeaderCellDef scope="col">Categoria</th>
+            <td mat-cell *matCellDef="let product">{{ product.category | categoryLabel }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="buy">
+            <th mat-header-cell *matHeaderCellDef scope="col" class="numeric">Custo</th>
+            <td mat-cell *matCellDef="let product" class="numeric">{{ product.unitPurchasePrice | currency }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="sell">
+            <th mat-header-cell *matHeaderCellDef scope="col" class="numeric">
+              {{ view.admin ? 'Venda' : 'Preço' }}
+            </th>
+            <td mat-cell *matCellDef="let product" class="numeric">{{ product.unitPurchaseSale | currency }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="available">
+            <th mat-header-cell *matHeaderCellDef scope="col" class="numeric">Estoque</th>
+            <td mat-cell *matCellDef="let product" class="numeric">
+              <ng-container *ngTemplateOutlet="stockCell; context: { $implicit: product }"></ng-container>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef scope="col">Status</th>
+            <td mat-cell *matCellDef="let product">
+              <!-- a product saved before statuses existed has none, and is active -->
+              <app-status-badge kind="product" [value]="product.status || 'ACTIVE'"></app-status-badge>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef scope="col" aria-label="Ações"></th>
+            <td mat-cell *matCellDef="let product" class="actions">
+              <ng-container *ngTemplateOutlet="actionsMenu; context: { $implicit: product }"></ng-container>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        </table>
+      </div>
+
+      <!-- phones: one card per product, nothing to scroll sideways -->
+      <ul *ngIf="view.handset" class="cards" aria-label="Lista de produtos">
+        <li *ngFor="let product of list.data" class="product-card">
+          <div class="card-top">
+            <span class="name">{{ product.name }}</span>
+            <ng-container *ngIf="view.admin">
+              <ng-container *ngTemplateOutlet="actionsMenu; context: { $implicit: product }"></ng-container>
+            </ng-container>
+          </div>
+          <span class="meta">{{ product.category | categoryLabel }}</span>
+          <div class="card-bottom">
+            <span class="price">{{ product.unitPurchaseSale | currency }}</span>
+            <ng-container *ngIf="view.admin">
+              <ng-container *ngTemplateOutlet="stockCell; context: { $implicit: product }"></ng-container>
+              <app-status-badge kind="product" [value]="product.status || 'ACTIVE'"></app-status-badge>
+            </ng-container>
+          </div>
+        </li>
+      </ul>
+    </ng-container>
+
+    <mat-paginator
+      *ngIf="totalElements > 0"
+      aria-label="Páginas de produtos"
+      (page)="pageNavigations($event)"
+      [length]="totalElements"
+      [pageIndex]="pageIndex"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="[5, 10, 20]"
+    ></mat-paginator>
+  </section>
+</ng-container>
+
+<ng-template #stockCell let-product>
+  <span
+    *ngIf="stock.get(product.id) as item; else noStock"
+    class="stock"
+    [class.low]="isLowStock(item)"
+    [matTooltip]="'físico ' + item.physical + ' · reservado ' + item.reserved"
+  >
+    {{ item.available }} {{ item.available === 1 ? 'disponível' : 'disponíveis' }}
+  </span>
+  <ng-template #noStock><span class="stock unknown" matTooltip="Estoque não carregado">—</span></ng-template>
+</ng-template>
+
+<ng-template #actionsMenu let-product>
+  <button
+    mat-icon-button
+    [matMenuTriggerFor]="menu"
+    [attr.aria-label]="'Ações para ' + product.name"
+    [disabled]="pending.has(product.id)"
+  >
+    <mat-icon aria-hidden="true">more_vert</mat-icon>
+  </button>
+  <mat-menu #menu="matMenu" xPosition="before">
+    <button mat-menu-item (click)="edit(product)">
+      <mat-icon aria-hidden="true">edit</mat-icon>
+      <span>Editar</span>
+    </button>
+    <button mat-menu-item (click)="patchProduct(product)">
+      <mat-icon aria-hidden="true">inventory</mat-icon>
+      <span>Ajustar estoque</span>
+    </button>
+    <button *ngIf="product.status !== 'INACTIVE'" mat-menu-item (click)="deactivate(product)">
+      <mat-icon aria-hidden="true">visibility_off</mat-icon>
+      <span>Inativar</span>
+    </button>
+    <button *ngIf="product.status === 'INACTIVE'" mat-menu-item (click)="activate(product)">
+      <mat-icon aria-hidden="true">visibility</mat-icon>
+      <span>Reativar</span>
+    </button>
+  </mat-menu>
+</ng-template>

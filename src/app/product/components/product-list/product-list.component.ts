@@ -7,14 +7,14 @@ import { Product } from '../../../core/model/product';
 import { SnackbarService } from '../../../core/services/snackbar.service';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { confirmAction } from '../../../shared/ui/confirm-dialog.component';
-import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { PageEvent } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
 import {
   QuantityPatchComponent,
   QuantityPatchData
 } from '../product-patch/quantity-patch/quantity-patch.component';
-import { catchError, finalize, map, Observable, of, Subject, switchMap, take, takeUntil } from 'rxjs';
+import { catchError, finalize, map, Observable, of, Subject, switchMap, take, takeUntil, tap } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
 import { PendingActions } from '../../../core/pending-actions';
 import { Page } from '../../../core/model/page';
@@ -34,6 +34,9 @@ interface PageResult {
   error?: unknown;
 }
 
+/** At or below this many available units, the stock shows in the warning color. A display threshold only. */
+export const LOW_STOCK = 5;
+
 @Component({
   selector: 'app-product-list',
   templateUrl: './product-list.component.html',
@@ -42,10 +45,11 @@ interface PageResult {
 export class ProductListComponent implements OnInit, OnDestroy {
   list = new MatTableDataSource<Product>([]);
   // cost price, stock and status only exist for the ADMIN; see setColumns
-  displayedColumns: string[] = ['name', 'category', 'sell', 'actions'];
+  displayedColumns: string[] = ['name', 'category', 'sell'];
   /** Stock of the products on the current page, by product id (ADMIN only). */
   stock = new Map<string, Inventory>();
-  isMobile = false;
+  /** Below 600 px the table becomes a list of cards; width only, so a phone held sideways counts too. */
+  readonly isHandset$ = this.responsive.observe('(max-width: 599.98px)').pipe(map(state => state.matches));
   readonly isAdmin$ = this.auth.isAdmin$;
   /** Rows with a dialog open or a request in flight; their buttons are disabled. */
   readonly pending = new PendingActions();
@@ -56,6 +60,8 @@ export class ProductListComponent implements OnInit, OnDestroy {
   totalElements = 0;
   /** The last page asked for could not be loaded: the table is empty and offers a retry. */
   loadError = false;
+  /** A page is on its way. The rows of the previous one stay until it arrives, under the loading bar. */
+  loading = false;
 
   private readonly pageRequests = new Subject<PageRequest>();
   private readonly destroyed = new Subject<void>();
@@ -76,6 +82,7 @@ export class ProductListComponent implements OnInit, OnDestroy {
     // is asked for, so a late answer for an older page can never replace a newer one (B3).
     this.pageRequests
       .pipe(
+        tap(() => (this.loading = true)),
         switchMap(request =>
           this.isAdmin$.pipe(
             take(1),
@@ -86,10 +93,6 @@ export class ProductListComponent implements OnInit, OnDestroy {
       )
       .subscribe(result => this.show(result));
     this.load();
-    this.responsive
-      .observe(Breakpoints.HandsetPortrait)
-      .pipe(takeUntil(this.destroyed))
-      .subscribe(result => (this.isMobile = result.matches));
   }
 
   ngOnDestroy(): void {
@@ -132,6 +135,7 @@ export class ProductListComponent implements OnInit, OnDestroy {
   }
 
   private show(result: PageResult): void {
+    this.loading = false;
     // the paginator already shows the requested page, so the table follows it even on failure (B4)
     this.pageIndex = result.request.index;
     this.pageSize = result.request.size;
@@ -159,7 +163,17 @@ export class ProductListComponent implements OnInit, OnDestroy {
   private setColumns(isAdmin: boolean): void {
     this.displayedColumns = isAdmin
       ? ['name', 'category', 'buy', 'sell', 'available', 'status', 'actions']
-      : ['name', 'category', 'sell', 'actions'];
+      : // a customer has no action on a product yet; "add to cart" comes in step 3 (B12)
+        ['name', 'category', 'sell'];
+  }
+
+  /** The API answered with no products at all: not while loading, and not after a failure. */
+  get isEmpty(): boolean {
+    return !this.loading && !this.loadError && this.list.data.length === 0;
+  }
+
+  isLowStock(item: Inventory): boolean {
+    return item.available <= LOW_STOCK;
   }
 
   /** pageIndex and pageSize change only when the answer arrives (show). */

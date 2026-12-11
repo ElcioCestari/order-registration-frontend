@@ -1,70 +1,117 @@
-table {
-  width: 100%;
-}
-mat-card {
-  margin: 10px;
-}
-mat-card-footer {
-  margin: 0 1px;
-  padding-bottom: 0;
-}
-mat-card mat-card-actions {
-  display: flex;
-  justify-content: end;
-  margin-bottom: 0;
-}
-th,
-td {
-  margin-right: 5px;
-}
-ul li {
-  text-decoration: none;
+.card {
+  position: relative; /* the loading bar sits on its top edge */
+  overflow: hidden;
+  background-color: var(--color-surface);
+  border: var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
 }
 
-.load-error {
+.toolbar {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 16px;
+  justify-content: flex-end;
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  border-bottom: var(--border);
 }
 
-.fab {
-  margin: 10px;
-  margin-right: 20px;
+.count {
+  color: var(--color-text-secondary);
+  font: var(--text-small);
+}
+
+.loading {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+}
+
+/* element and own classes on the cells, not .mat-* overrides (plan 12.3) */
+th {
+  background-color: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+  font: var(--text-small);
+  font-weight: 600;
+}
+
+td {
+  color: var(--color-text);
+  font: var(--text-body);
+}
+
+.name {
+  font: var(--text-body-strong);
+}
+
+.numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  width: 48px;
+  text-align: right;
+}
+
+.stock {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.stock.low {
+  color: var(--color-warning-text);
+  font-weight: 600;
+}
+
+.stock.unknown {
+  color: var(--color-text-muted);
+}
+
+.cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.product-card {
   display: flex;
-  justify-content: end;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border);
 }
 
-.mat-column-actions {
-  text-align: center;
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 40px;
 }
 
-/* an inactive product stays listed for the ADMIN, but faded */
-.inactive td:not(.mat-column-actions) {
-  opacity: 0.5;
+.meta {
+  color: var(--color-text-muted);
+  font: var(--text-small);
 }
 
-.btn-edit mat-icon {
-  color: var(--color-primary-600);
+.card-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
 }
 
-.mat-header-cell {
-  font-size: 1.4em;
-  font-weight: bold;
-}
-
-@media screen and (max-width: 1025px) {
-  table th {
-    font-size: 1em;
-  }
-  table td {
-    font-size: 0.8em;
-  }
-  table mat-icon {
-    font-size: 1.2em;
-  }
-}
-
-@media screen and (max-width: 480px) {
+.price {
+  font: var(--text-heading);
+  font-variant-numeric: tabular-nums;
 }
