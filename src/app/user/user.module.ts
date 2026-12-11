@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
 import {UserCreateComponent} from "./components/user-create/user-create.component";
 import {MaterialModule} from "../material/material.module";
 import {FormsModule} from "@angular/forms";
@@ -19,7 +20,9 @@ import {UserListComponent} from "./components/user-list/user-list.component";
   imports: [
     CommonModule,
     MaterialModule,
-    FormsModule
+    FormsModule,
+    // routerLink in the templates
+    RouterModule
   ]
 })
 export class UserModule { }

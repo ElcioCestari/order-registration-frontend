@@ -40,6 +40,13 @@ describe('App routes', () => {
     expect(router.url).toBe('/products/list');
   }));
 
+  it('sends /user, the sidebar link of the users section, to the user list', fakeAsync(() => {
+    router.navigateByUrl('/user');
+    tick();
+
+    expect(router.url).toBe('/user/list');
+  }));
+
   it('shows a "not found" page for an unknown URL instead of a blank screen (B11)', fakeAsync(() => {
     router.navigateByUrl('/does/not/exist');
     tick();

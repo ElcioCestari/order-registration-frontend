@@ -38,6 +38,8 @@ export const routes: Routes = [
     // inherited by the children (componentless parent)
     data: { roles: [Role.ADMIN] },
     children: [
+      // the sidebar links to /user, so its item stays active on every page of the section
+      { path: '', pathMatch: 'full', redirectTo: 'list' },
       {
         path: 'create',
         component: UserCreateComponent
