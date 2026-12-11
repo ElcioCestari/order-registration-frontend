@@ -6,8 +6,7 @@ import { Inventory } from '../../../core/model/inventory';
 import { Product } from '../../../core/model/product';
 import { SnackbarService } from '../../../core/services/snackbar.service';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { ConfirmDialogComponent } from '../../../core/components/confirm-dialog/confirm-dialog.component';
-import { Choice } from '../../../core/model/choice';
+import { confirmAction } from '../../../shared/ui/confirm-dialog.component';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { PageEvent } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
@@ -180,9 +179,9 @@ export class ProductListComponent implements OnInit, OnDestroy {
     this.openDialogPatchQuantity(product)
       .afterClosed()
       .pipe(take(1))
-      .subscribe(choice => {
+      .subscribe(saved => {
         this.pending.end(product.id!);
-        if (choice === Choice.OK) {
+        if (saved === true) {
           this.load();
         }
       });
@@ -193,11 +192,10 @@ export class ProductListComponent implements OnInit, OnDestroy {
     if (!this.pending.start(product.id!)) {
       return;
     }
-    this.openDeactivateDialog(product)
-      .afterClosed()
+    this.confirmDeactivate(product)
       .pipe(take(1))
-      .subscribe(userChoice => {
-        if (userChoice === Choice.OK) {
+      .subscribe(confirmed => {
+        if (confirmed) {
           this.changeStatus(product, this.service.deactivate(product.id!), 'produto inativado!');
         } else {
           this.pending.end(product.id!);
@@ -229,17 +227,16 @@ export class ProductListComponent implements OnInit, OnDestroy {
       });
   }
 
-  openDeactivateDialog(product: Product): MatDialogRef<any> {
-    return this.dialog.open(ConfirmDialogComponent, {
-      width: '450px',
-      data: {
-        title: 'inativar',
-        value: `${product.name}? Ele sai do catálogo e não pode mais ser pedido; dá para reativar depois.`
-      }
+  private confirmDeactivate(product: Product): Observable<boolean> {
+    return confirmAction(this.dialog, {
+      title: 'Inativar produto?',
+      message: `${product.name} sai do catálogo e não pode mais ser pedido. Dá para reativar depois.`,
+      confirmLabel: 'Inativar',
+      danger: true
     });
   }
 
-  openDialogPatchQuantity(product: Product): MatDialogRef<QuantityPatchComponent> {
+  openDialogPatchQuantity(product: Product): MatDialogRef<QuantityPatchComponent, boolean> {
     // the dialog reads the current stock itself: the table may be stale (or lack it), and starting from a
     // wrong number, 0 in particular, could wipe the real stock if saved without a look
     const data: QuantityPatchData = { productId: product.id!, name: product.name };

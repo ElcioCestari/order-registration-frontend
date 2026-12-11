@@ -4,12 +4,11 @@ import { UserSystem } from '../../../core/model/user-system';
 import { MatPaginator } from '@angular/material/paginator';
 import { Router } from '@angular/router';
 import { UserService } from '../../service/user.service';
-import { finalize, take } from 'rxjs';
+import { finalize, Observable, take } from 'rxjs';
 import { PendingActions } from '../../../core/pending-actions';
 import { SnackbarService } from '../../../core/services/snackbar.service';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { ConfirmDialogComponent } from '../../../core/components/confirm-dialog/confirm-dialog.component';
-import { Choice } from '../../../core/model/choice';
+import { MatDialog } from '@angular/material/dialog';
+import { confirmAction } from '../../../shared/ui/confirm-dialog.component';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { AuthService } from '../../../core/services/auth.service';
 import { isLastAdmin } from '../../admin-rules';
@@ -62,11 +61,10 @@ export class UserListComponent implements OnInit, AfterViewInit {
     if (!this.pending.start(userSystem.id!)) {
       return;
     }
-    this.openDialog(userSystem)
-      .afterClosed()
+    this.confirmDelete(userSystem)
       .pipe(take(1))
-      .subscribe(userChoice => {
-        if (userChoice === Choice.OK) {
+      .subscribe(confirmed => {
+        if (confirmed) {
           this.callServiceDelete(userSystem);
         } else {
           this.pending.end(userSystem.id!);
@@ -92,11 +90,15 @@ export class UserListComponent implements OnInit, AfterViewInit {
       });
   }
 
-  openDialog(userSystem: UserSystem): MatDialogRef<any> {
-    const value = this.isMe(userSystem)
-      ? `sua própria conta (${userSystem.username})? Você será desconectado e não poderá mais entrar com ela.`
-      : `${userSystem.username}?`;
-    return this.dialog.open(ConfirmDialogComponent, { width: '450px', data: { title: 'deletar', value } });
+  private confirmDelete(userSystem: UserSystem): Observable<boolean> {
+    return confirmAction(this.dialog, {
+      title: this.isMe(userSystem) ? 'Excluir sua própria conta?' : 'Excluir usuário?',
+      message: this.isMe(userSystem)
+        ? `Você será desconectado e não poderá mais entrar como ${userSystem.username}.`
+        : `${userSystem.username} não poderá mais entrar no sistema. Isso não pode ser desfeito.`,
+      confirmLabel: 'Excluir',
+      danger: true
+    });
   }
 
   private callServiceDelete(userSystem: UserSystem) {

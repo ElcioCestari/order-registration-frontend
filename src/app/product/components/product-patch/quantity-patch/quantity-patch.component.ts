@@ -1,6 +1,5 @@
 import { Component, Inject, OnInit } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { Choice } from '../../../../core/model/choice';
 import { InventoryService } from '../../../services/inventory.service';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
 import { take } from 'rxjs';
@@ -27,7 +26,7 @@ export class QuantityPatchComponent implements OnInit {
   saving = false;
 
   constructor(
-    public dialogRef: MatDialogRef<QuantityPatchComponent>,
+    public dialogRef: MatDialogRef<QuantityPatchComponent, boolean>,
     @Inject(MAT_DIALOG_DATA) public data: QuantityPatchData,
     private readonly inventory: InventoryService,
     private readonly snackBar: SnackbarService
@@ -58,7 +57,7 @@ export class QuantityPatchComponent implements OnInit {
   }
 
   cancel() {
-    this.dialogRef.close(Choice.CANCEL);
+    this.dialogRef.close(false);
   }
 
   update() {
@@ -75,7 +74,7 @@ export class QuantityPatchComponent implements OnInit {
       .subscribe({
         next: () => {
           this.snackBar.show('Estoque atualizado!');
-          this.dialogRef.close(Choice.OK);
+          this.dialogRef.close(true);
         },
         error: err => {
           this.saving = false;

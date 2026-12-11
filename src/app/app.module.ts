@@ -6,13 +6,12 @@ import {BrowserAnimationsModule} from '@angular/platform-browser/animations';
 import {NotFoundComponent} from './core/not-found/not-found.component';
 import {HTTP_INTERCEPTORS, HttpClientModule} from '@angular/common/http';
 import {FormsModule} from '@angular/forms';
-import {ConfirmDialogComponent} from './core/components/confirm-dialog/confirm-dialog.component';
 import {ShellComponent} from './core/layout/shell/shell.component';
 import {TopbarComponent} from './core/layout/topbar/topbar.component';
 import {SidebarComponent} from './core/layout/sidebar/sidebar.component';
 import {HomeComponent} from './home/home.component';
 import {AuthInterceptorService} from './core/services/auth-interceptor.service';
-import {MaterialModule} from "./material/material.module";
+import {SharedModule} from './shared/shared.module';
 import {ProductModule} from "./product/product.module";
 import {UserModule} from "./user/user.module";
 import {LOCALE_PROVIDERS} from './core/locale';
@@ -24,7 +23,6 @@ import {LOCALE_PROVIDERS} from './core/locale';
     TopbarComponent,
     SidebarComponent,
     NotFoundComponent,
-    ConfirmDialogComponent,
     HomeComponent
   ],
   imports: [
@@ -32,7 +30,7 @@ import {LOCALE_PROVIDERS} from './core/locale';
     HttpClientModule,
     AppRoutingModule,
     BrowserAnimationsModule,
-    MaterialModule,
+    SharedModule,
     FormsModule,
     ProductModule,
     UserModule

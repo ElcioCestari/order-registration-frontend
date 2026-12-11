@@ -1,7 +1,6 @@
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { of, Subject } from 'rxjs';
-import { Choice } from '../../core/model/choice';
 import { Role } from '../../core/model/role';
 import { UserSystem } from '../../core/model/user-system';
 import { AuthService } from '../../core/services/auth.service';
@@ -125,7 +124,7 @@ describe('UserUpdateComponent', () => {
         expect(dialog.open).toHaveBeenCalledTimes(1);
         expect(users.update).not.toHaveBeenCalled();
 
-        choice.next(Choice.OK);
+        choice.next(true);
         updated.next({});
         // the API's answer says which roles you have now
         refreshed.next({ ...ana, authorities: [Role.CUSTOMER] });
@@ -139,7 +138,7 @@ describe('UserUpdateComponent', () => {
 
         component.save();
         allUsers.next([ana, bia, caio]);
-        choice.next(Choice.CANCEL);
+        choice.next(false);
 
         expect(users.update).not.toHaveBeenCalled();
         expect(component.saving).toBeFalse();

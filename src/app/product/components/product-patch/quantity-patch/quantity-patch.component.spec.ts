@@ -1,6 +1,5 @@
 import { MatDialogRef } from '@angular/material/dialog';
 import { Subject } from 'rxjs';
-import { Choice } from '../../../../core/model/choice';
 import { Inventory } from '../../../../core/model/inventory';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
 import { InventoryService } from '../../../services/inventory.service';
@@ -77,7 +76,7 @@ describe('QuantityPatchComponent', () => {
       component.update();
       stockSet.next({} as Inventory);
 
-      expect(dialogRef.close).toHaveBeenCalledOnceWith(Choice.OK);
+      expect(dialogRef.close).toHaveBeenCalledOnceWith(true);
     });
 
     it('allows a new attempt, and dismissing, after the request fails', () => {

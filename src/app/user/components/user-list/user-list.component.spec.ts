@@ -1,8 +1,8 @@
+import { ConfirmData } from '../../../shared/ui/confirm-dialog.component';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
-import { Choice } from '../../../core/model/choice';
 import { Role } from '../../../core/model/role';
 import { UserSystem } from '../../../core/model/user-system';
 import { AuthService } from '../../../core/services/auth.service';
@@ -58,18 +58,18 @@ describe('UserListComponent', () => {
       component.delete(user);
       expect(dialog.open).toHaveBeenCalledTimes(1);
 
-      choice.next(Choice.OK);
+      choice.next(true);
       expect(users.delete).toHaveBeenCalledOnceWith(user);
     });
 
     it('frees the row when the request ends or the confirmation is cancelled', () => {
       component.delete(user);
-      choice.next(Choice.OK);
+      choice.next(true);
       deleted.error({ status: 500 });
       expect(component.pending.has('u1')).toBeFalse();
 
       component.delete(user);
-      choice.next(Choice.CANCEL);
+      choice.next(false);
       expect(component.pending.has('u1')).toBeFalse();
     });
   });
@@ -90,10 +90,11 @@ describe('UserListComponent', () => {
       component.list.data = [me, user, otherAdmin];
 
       component.delete(me);
-      const data = dialog.open.calls.mostRecent().args[1]?.data as { value: string };
-      expect(data.value).toContain('sua própria conta');
+      const data = dialog.open.calls.mostRecent().args[1]?.data as ConfirmData;
+      expect(data.title).toBe('Excluir sua própria conta?');
+      expect(data.message).toContain('desconectado');
 
-      choice.next(Choice.OK);
+      choice.next(true);
       deleted.next(null);
 
       // the stored credentials belong to a user that no longer exists
