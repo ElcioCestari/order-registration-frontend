@@ -7,7 +7,9 @@
   >
     <ng-container matColumnDef="username">
       <th mat-header-cell *matHeaderCellDef>Nome</th>
-      <td mat-cell *matCellDef="let element">{{ element.username }}</td>
+      <td mat-cell *matCellDef="let element">
+        {{ element.username }}<strong *ngIf="isMe(element)"> (você)</strong>
+      </td>
     </ng-container>
     <ng-container matColumnDef="authorities">
       <th mat-header-cell *matHeaderCellDef>Papéis</th>

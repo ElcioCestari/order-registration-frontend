@@ -3,52 +3,102 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { Choice } from '../../../core/model/choice';
+import { Role } from '../../../core/model/role';
 import { UserSystem } from '../../../core/model/user-system';
+import { AuthService } from '../../../core/services/auth.service';
 import { SnackbarService } from '../../../core/services/snackbar.service';
 import { UserService } from '../../service/user.service';
 import { UserListComponent } from './user-list.component';
 
-describe('UserListComponent deleting once', () => {
-  const user: UserSystem = { id: 'u1', username: 'bia', password: '', authorities: [] };
+describe('UserListComponent', () => {
+  const me: UserSystem = { id: 'u0', username: 'ana', password: '', authorities: [Role.ADMIN] };
+  const user: UserSystem = { id: 'u1', username: 'bia', password: '', authorities: [Role.CUSTOMER] };
+  const otherAdmin: UserSystem = { id: 'u2', username: 'caio', password: '', authorities: [Role.ADMIN] };
   let deleted: Subject<unknown>;
   let choice: Subject<unknown>;
   let users: jasmine.SpyObj<UserService>;
   let dialog: jasmine.SpyObj<MatDialog>;
+  let snackBar: jasmine.SpyObj<SnackbarService>;
+  let router: jasmine.SpyObj<Router>;
+  let auth: AuthService;
   let component: UserListComponent;
 
   beforeEach(() => {
+    sessionStorage.clear();
     deleted = new Subject<unknown>();
     choice = new Subject<unknown>();
     users = jasmine.createSpyObj<UserService>('UserService', { delete: deleted, read: new Subject<UserSystem[]>() });
     dialog = jasmine.createSpyObj<MatDialog>('MatDialog', {
       open: { afterClosed: () => choice } as unknown as MatDialogRef<unknown>
     });
+    snackBar = jasmine.createSpyObj<SnackbarService>('SnackbarService', ['show', 'showError']);
+    router = jasmine.createSpyObj<Router>('Router', ['navigate']);
+    auth = new AuthService();
+    auth.start({ username: 'ana', authorities: [Role.ADMIN], authHeader: 'Basic x' });
     component = new UserListComponent(
-      jasmine.createSpyObj<Router>('Router', ['navigate']),
+      router,
       users,
-      jasmine.createSpyObj<SnackbarService>('SnackbarService', ['show', 'showError']),
+      snackBar,
       dialog,
-      jasmine.createSpyObj<BreakpointObserver>('BreakpointObserver', ['observe'])
+      jasmine.createSpyObj<BreakpointObserver>('BreakpointObserver', ['observe']),
+      auth
     );
   });
 
-  it('opens one confirmation on a double click and deletes once', () => {
-    component.delete(user);
-    component.delete(user);
-    expect(dialog.open).toHaveBeenCalledTimes(1);
+  afterEach(() => sessionStorage.clear());
 
-    choice.next(Choice.OK);
-    expect(users.delete).toHaveBeenCalledOnceWith(user);
+  it('knows which row is the logged-in user', () => {
+    expect(component.isMe(me)).toBeTrue();
+    expect(component.isMe(user)).toBeFalse();
   });
 
-  it('frees the row when the request ends or the confirmation is cancelled', () => {
-    component.delete(user);
-    choice.next(Choice.OK);
-    deleted.error({ status: 500 });
-    expect(component.pending.has('u1')).toBeFalse();
+  describe('deleting once', () => {
+    it('opens one confirmation on a double click and deletes once', () => {
+      component.delete(user);
+      component.delete(user);
+      expect(dialog.open).toHaveBeenCalledTimes(1);
 
-    component.delete(user);
-    choice.next(Choice.CANCEL);
-    expect(component.pending.has('u1')).toBeFalse();
+      choice.next(Choice.OK);
+      expect(users.delete).toHaveBeenCalledOnceWith(user);
+    });
+
+    it('frees the row when the request ends or the confirmation is cancelled', () => {
+      component.delete(user);
+      choice.next(Choice.OK);
+      deleted.error({ status: 500 });
+      expect(component.pending.has('u1')).toBeFalse();
+
+      component.delete(user);
+      choice.next(Choice.CANCEL);
+      expect(component.pending.has('u1')).toBeFalse();
+    });
+  });
+
+  describe('deleting your own account (B2)', () => {
+    it('is refused for the only ADMIN: nobody could manage the system afterwards', () => {
+      component.list.data = [me, user];
+
+      component.delete(me);
+
+      expect(dialog.open).not.toHaveBeenCalled();
+      expect(users.delete).not.toHaveBeenCalled();
+      expect(snackBar.show).toHaveBeenCalledOnceWith(jasmine.stringContaining('único ADMIN'), false);
+      expect(component.pending.has('u0')).toBeFalse();
+    });
+
+    it('warns that you will be signed out, and signs you out once deleted', () => {
+      component.list.data = [me, user, otherAdmin];
+
+      component.delete(me);
+      const data = dialog.open.calls.mostRecent().args[1]?.data as { value: string };
+      expect(data.value).toContain('sua própria conta');
+
+      choice.next(Choice.OK);
+      deleted.next(null);
+
+      // the stored credentials belong to a user that no longer exists
+      expect(auth.session).toBeNull();
+      expect(router.navigate).toHaveBeenCalledOnceWith(['/']);
+    });
   });
 });

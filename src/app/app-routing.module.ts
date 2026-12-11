@@ -10,8 +10,9 @@ import { UserListComponent } from './user/components/user-list/user-list.compone
 import { UserUpdateComponent } from './user/user-update/user-update.component';
 import { RoleGuard } from './core/guards/role.guard';
 import { Role } from './core/model/role';
+import { NotFoundComponent } from './core/not-found/not-found.component';
 
-const routes: Routes = [
+export const routes: Routes = [
   {
     path: '',
     component: HomeComponent
@@ -20,6 +21,8 @@ const routes: Routes = [
     path: 'products',
     canActivateChild: [RoleGuard],
     children: [
+      // old links point to /products, which had no page of its own
+      { path: '', pathMatch: 'full', redirectTo: 'list' },
       { path: 'list', component: ProductListComponent, data: { roles: [Role.CUSTOMER, Role.ADMIN] } },
       { path: 'create', component: ProductCreateComponent, data: { roles: [Role.ADMIN] } },
       { path: 'update/:id', component: ProductUpdateComponent, data: { roles: [Role.ADMIN] } }
@@ -48,7 +51,9 @@ const routes: Routes = [
         component: UserUpdateComponent
       }
     ]
-  }
+  },
+  // last: the router tries routes in order, and '**' matches anything
+  { path: '**', component: NotFoundComponent }
 ];
 
 @NgModule({
