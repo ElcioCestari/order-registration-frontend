@@ -2,19 +2,19 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { of, Subject, throwError } from 'rxjs';
 import { Role } from '../../core/model/role';
-import { UserSystem } from '../../core/model/user-system';
+import { User } from '../../core/model/user';
 import { AuthService } from '../../core/services/auth.service';
 import { SnackbarService } from '../../core/services/snackbar.service';
 import { basicAuthHeader, UserService } from '../service/user.service';
 import { UserUpdateComponent } from './user-update.component';
 
 describe('UserUpdateComponent', () => {
-  const ana: UserSystem = { id: 'u0', username: 'ana', password: '', authorities: [Role.ADMIN] };
-  const bia: UserSystem = { id: 'u1', username: 'bia', password: '', authorities: [Role.CUSTOMER] };
-  const caio: UserSystem = { id: 'u2', username: 'caio', password: '', authorities: [Role.ADMIN] };
-  let updated: Subject<unknown>;
-  let refreshed: Subject<UserSystem>;
-  let allUsers: Subject<UserSystem[]>;
+  const ana: User = { id: 'u0', username: 'ana', authorities: [Role.ADMIN] };
+  const bia: User = { id: 'u1', username: 'bia', authorities: [Role.CUSTOMER] };
+  const caio: User = { id: 'u2', username: 'caio', authorities: [Role.ADMIN] };
+  let updated: Subject<User>;
+  let refreshed: Subject<User>;
+  let allUsers: Subject<User[]>;
   let choice: Subject<unknown>;
   let users: jasmine.SpyObj<UserService>;
   let dialog: jasmine.SpyObj<MatDialog>;
@@ -24,9 +24,9 @@ describe('UserUpdateComponent', () => {
 
   beforeEach(() => {
     sessionStorage.clear();
-    updated = new Subject<unknown>();
-    refreshed = new Subject<UserSystem>();
-    allUsers = new Subject<UserSystem[]>();
+    updated = new Subject<User>();
+    refreshed = new Subject<User>();
+    allUsers = new Subject<User[]>();
     choice = new Subject<unknown>();
     users = jasmine.createSpyObj<UserService>('UserService', ['readById', 'update', 'refreshSession', 'read']);
     users.update.and.returnValue(updated);
@@ -45,7 +45,7 @@ describe('UserUpdateComponent', () => {
   afterEach(() => sessionStorage.clear());
 
   /** Opens the edit screen of `user`, as the route /user/update/:id does. */
-  function editing(user: UserSystem): UserUpdateComponent {
+  function editing(user: User): UserUpdateComponent {
     users.readById.and.returnValue(of(user));
     const route = { snapshot: { paramMap: convertToParamMap({ id: user.id }) } } as unknown as ActivatedRoute;
     const component = new UserUpdateComponent(route, users, snackBar, router, auth, dialog);
@@ -84,7 +84,8 @@ describe('UserUpdateComponent', () => {
       component.user.password = 'new';
 
       component.save();
-      updated.next({});
+      expect(users.update).toHaveBeenCalledOnceWith('u1', { password: 'new', authorities: [Role.CUSTOMER] });
+      updated.next(bia);
 
       expect(users.refreshSession).not.toHaveBeenCalled();
       expect(router.navigate).toHaveBeenCalledOnceWith(['/user/list']);
@@ -97,7 +98,7 @@ describe('UserUpdateComponent', () => {
       component.user.password = 'new';
 
       component.save();
-      updated.next({});
+      updated.next(bia);
 
       expect(users.refreshSession).toHaveBeenCalledOnceWith(basicAuthHeader('ana', 'new'));
       refreshed.next({ ...ana });
@@ -109,7 +110,7 @@ describe('UserUpdateComponent', () => {
       component.user.authorities = [Role.ADMIN, Role.CUSTOMER];
 
       component.save();
-      updated.next({});
+      updated.next(bia);
 
       expect(users.refreshSession).toHaveBeenCalledOnceWith(undefined);
     });
@@ -119,7 +120,7 @@ describe('UserUpdateComponent', () => {
       component.user.password = 'new';
 
       component.save();
-      updated.next({});
+      updated.next(bia);
       refreshed.error({ status: 401 });
 
       expect(auth.session).toBeNull();
@@ -150,7 +151,7 @@ describe('UserUpdateComponent', () => {
         expect(users.update).not.toHaveBeenCalled();
 
         choice.next(true);
-        updated.next({});
+        updated.next(bia);
         // the API's answer says which roles you have now
         refreshed.next({ ...ana, authorities: [Role.CUSTOMER] });
 

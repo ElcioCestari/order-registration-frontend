@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
-import { UserSystem } from '../../core/model/user-system';
+import { User } from '../../core/model/user';
 import { map, Observable } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
-import { UserSystemUpdateDto } from '../user-update/user-system-update.dto';
+import { Credentials, UserCreateRequest, UserResponse, UserUpdateRequest } from '../api/user-api';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 
@@ -24,23 +24,23 @@ export class UserService {
     private readonly auth: AuthService
   ) {}
 
-  login(user: UserSystem): Observable<UserSystem> {
-    return this.signIn(basicAuthHeader(user.username, user.password));
+  login(credentials: Credentials): Observable<User> {
+    return this.signIn(basicAuthHeader(credentials.username, credentials.password));
   }
 
   /**
    * Signs in again so the session matches the account after the user changed it: with new credentials
    * after a password change (the old ones now get 401), or the current ones to read the roles again.
    */
-  refreshSession(authHeader?: string): Observable<UserSystem> {
+  refreshSession(authHeader?: string): Observable<User> {
     return this.signIn(authHeader ?? this.auth.session!.authHeader);
   }
 
-  private signIn(authHeader: string): Observable<UserSystem> {
+  private signIn(authHeader: string): Observable<User> {
     const headers = new HttpHeaders({ Authorization: authHeader });
     // The API reads the credentials from the header only; no body, so the password is not repeated
     // where logs, proxies and debugging tools would show it
-    return this.http.post<UserSystem>(`${this.baseUrl}/login`, null, { headers }).pipe(
+    return this.http.post<UserResponse>(`${this.baseUrl}/login`, null, { headers }).pipe(
       map(result => {
         this.auth.start({ username: result.username, authorities: result.authorities, authHeader });
         return result;
@@ -53,23 +53,23 @@ export class UserService {
     this.router.navigate(['/']);
   }
 
-  save(user: UserSystem): Observable<UserSystem> {
-    return this.http.post<UserSystem>(`${this.baseUrl}`, user);
+  save(request: UserCreateRequest): Observable<User> {
+    return this.http.post<UserResponse>(this.baseUrl, request);
   }
 
-  read(): Observable<UserSystem[]> {
-    return this.http.get<UserSystem[]>(`${this.baseUrl}`);
+  read(): Observable<User[]> {
+    return this.http.get<UserResponse[]>(this.baseUrl);
   }
 
-  delete(userSystem: UserSystem): Observable<any> {
-    return this.http.delete<any>(`${this.baseUrl}/${userSystem.id}`);
+  delete(user: User): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${user.id}`);
   }
 
-  update(userSystem: UserSystemUpdateDto): Observable<any> {
-    return this.http.put<any>(`${this.baseUrl}/${userSystem.id}`, userSystem);
+  update(id: string, request: UserUpdateRequest): Observable<User> {
+    return this.http.put<UserResponse>(`${this.baseUrl}/${id}`, request);
   }
 
-  readById(id: string): Observable<UserSystem> {
-    return this.http.get<UserSystem>(`${this.baseUrl}/${id}`);
+  readById(id: string): Observable<User> {
+    return this.http.get<UserResponse>(`${this.baseUrl}/${id}`);
   }
 }

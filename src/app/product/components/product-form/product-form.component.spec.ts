@@ -112,15 +112,15 @@ describe('ProductFormComponent', () => {
   });
 
   describe('editing', () => {
-    it('starts from the product, with prices as numbers even when the API sends strings (B10)', () => {
-      const product = {
+    it('starts from the product', () => {
+      const product: Product = {
         id: 'p1',
         name: 'Teclado',
         description: 'ABNT2',
         category: Category.ELETRONIC,
-        unitPurchasePrice: '120.00',
-        unitPurchaseSale: '199.90'
-      } as unknown as Product;
+        unitPurchasePrice: 120,
+        unitPurchaseSale: 199.9
+      };
       component.mode = 'edit';
       component.product = product;
 

@@ -2,20 +2,20 @@ import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { Role } from '../../../core/model/role';
-import { UserSystem } from '../../../core/model/user-system';
+import { User } from '../../../core/model/user';
 import { SnackbarService } from '../../../core/services/snackbar.service';
 import { UserService } from '../../service/user.service';
 import { UserCreateComponent } from './user-create.component';
 
 describe('UserCreateComponent', () => {
-  let saved: Subject<UserSystem>;
+  let saved: Subject<User>;
   let users: jasmine.SpyObj<UserService>;
   let snackBar: jasmine.SpyObj<SnackbarService>;
   let router: jasmine.SpyObj<Router>;
   let component: UserCreateComponent;
 
   beforeEach(() => {
-    saved = new Subject<UserSystem>();
+    saved = new Subject<User>();
     users = jasmine.createSpyObj<UserService>('UserService', { save: saved });
     snackBar = jasmine.createSpyObj<SnackbarService>('SnackbarService', ['show', 'showError']);
     router = jasmine.createSpyObj<Router>('Router', ['navigate']);
@@ -109,7 +109,7 @@ describe('UserCreateComponent', () => {
     it('goes back to the list once created', () => {
       fill();
       component.save();
-      saved.next({ username: 'ana', password: '', authorities: [Role.CUSTOMER] });
+      saved.next({ username: 'ana', authorities: [Role.CUSTOMER] });
 
       expect(router.navigate).toHaveBeenCalledOnceWith(['/user/list']);
     });

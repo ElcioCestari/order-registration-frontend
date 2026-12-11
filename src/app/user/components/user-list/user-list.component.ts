@@ -5,7 +5,7 @@ import { MatPaginator } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
 import { Router } from '@angular/router';
 import { finalize, map, Observable, take } from 'rxjs';
-import { UserSystem } from '../../../core/model/user-system';
+import { User } from '../../../core/model/user';
 import { PendingActions } from '../../../core/pending-actions';
 import { AuthService } from '../../../core/services/auth.service';
 import { SnackbarService } from '../../../core/services/snackbar.service';
@@ -20,7 +20,7 @@ import { UserService } from '../../service/user.service';
 })
 export class UserListComponent implements OnInit {
   readonly displayedColumns: string[] = ['username', 'name', 'email', 'authorities', 'actions'];
-  readonly list = new MatTableDataSource<UserSystem>([]);
+  readonly list = new MatTableDataSource<User>([]);
   /** Below 600 px: cards instead of the table, and "Novo usuário" as a floating button within thumb reach. */
   readonly isHandset$ = this.responsive.observe('(max-width: 599.98px)').pipe(map(state => state.matches));
   loading = false;
@@ -43,7 +43,7 @@ export class UserListComponent implements OnInit {
   ) {}
 
   /** The row of the logged-in user, marked "você": deleting it signs you out. */
-  isMe(user: UserSystem): boolean {
+  isMe(user: User): boolean {
     return user.username === this.auth.session?.username;
   }
 
@@ -55,7 +55,7 @@ export class UserListComponent implements OnInit {
     this.load();
   }
 
-  delete(userSystem: UserSystem) {
+  delete(userSystem: User) {
     // the list holds every user, so it can tell whether this is the last ADMIN (only you can be: you are one)
     if (this.isMe(userSystem) && isLastAdmin(this.list.data, userSystem.username)) {
       this.snackBar.show('Você é o único administrador: dê esse perfil a outro usuário antes de excluir sua conta', false);
@@ -76,7 +76,7 @@ export class UserListComponent implements OnInit {
       });
   }
 
-  edit(userSystem: UserSystem) {
+  edit(userSystem: User) {
     this.router.navigate([`/user/update/${userSystem.id}`]);
   }
 
@@ -99,7 +99,7 @@ export class UserListComponent implements OnInit {
       });
   }
 
-  private confirmDelete(userSystem: UserSystem): Observable<boolean> {
+  private confirmDelete(userSystem: User): Observable<boolean> {
     return confirmAction(this.dialog, {
       title: this.isMe(userSystem) ? 'Excluir sua própria conta?' : 'Excluir usuário?',
       message: this.isMe(userSystem)
@@ -110,7 +110,7 @@ export class UserListComponent implements OnInit {
     });
   }
 
-  private callServiceDelete(userSystem: UserSystem) {
+  private callServiceDelete(userSystem: User) {
     this.service
       .delete(userSystem)
       .pipe(
