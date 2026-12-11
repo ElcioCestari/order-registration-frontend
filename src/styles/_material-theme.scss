@@ -81,7 +81,7 @@ $accent: mat.define-palette($_blue, 600, 100, 700);
 $warn: mat.define-palette($_red, 600, 100, 700);
 
 $typography: mat.define-typography-config(
-  $font-family: 'Roboto, system-ui, -apple-system, "Segoe UI", sans-serif'
+  $font-family: 'Inter, system-ui, -apple-system, "Segoe UI", sans-serif'
 );
 
 $theme: mat.define-light-theme(

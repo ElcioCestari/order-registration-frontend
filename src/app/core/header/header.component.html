@@ -1,30 +1,30 @@
 <mat-toolbar class="header mat-elevation-z3">
   <span>
     <button class="home" matTooltip="home" mat-button routerLink="">
-      <em class="material-icons md-48"> home </em>
+      <em class="material-icons-outlined md-48"> home </em>
       <span>Início</span>
     </button>
   </span>
   <span class="toolbar-separator"></span>
 
   <button matTooltip="usuário" mat-button [matMenuTriggerFor]="menu">
-    <em class="material-icons md-36"> account_circle</em>
+    <em class="material-icons-outlined md-36"> account_circle</em>
   </button>
   <mat-menu #menu="matMenu">
     <div *ngIf="(isLoggedIn$ | async) === false; else logged">
       <button mat-menu-item routerLink="user/sign" color="primary">
-        <em class="material-icons md-24">login</em>
+        <em class="material-icons-outlined md-24">login</em>
         <span>login</span>
       </button>
     </div>
     <ng-template #logged>
       <!-- creating users requires ADMIN -->
       <button *ngIf="isAdmin$ | async" mat-menu-item routerLink="user/create">
-        <em class="material-icons md-24">person_add</em>
+        <em class="material-icons-outlined md-24">person_add</em>
         <span>criar usuário</span>
       </button>
       <button mat-menu-item (click)="logout()">
-        <em class="material-icons md-24">logout</em>
+        <em class="material-icons-outlined md-24">logout</em>
         <span>sair</span>
       </button>
     </ng-template>
