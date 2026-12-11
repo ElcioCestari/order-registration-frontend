@@ -3,13 +3,14 @@
     [title]="view.admin ? 'Produtos' : 'Catálogo'"
     [subtitle]="view.admin ? 'Gerencie o catálogo, os preços e o estoque' : 'Produtos disponíveis para pedido'"
   >
-    <button *ngIf="view.admin" mat-flat-button color="primary" (click)="newProduct()">
+    <!-- on a phone, the floating button below takes its place -->
+    <button *ngIf="view.admin && !view.handset" mat-flat-button color="primary" (click)="newProduct()">
       <mat-icon aria-hidden="true">add</mat-icon>
       Novo produto
     </button>
   </app-page-header>
 
-  <section class="card" aria-labelledby="product-count">
+  <section class="card" [class.has-fab]="view.admin && view.handset" aria-labelledby="product-count">
     <div class="toolbar">
       <span id="product-count" class="count">
         {{ totalElements }} {{ totalElements === 1 ? 'produto' : 'produtos' }}
@@ -118,6 +119,17 @@
       [pageSizeOptions]="[5, 10, 20]"
     ></mat-paginator>
   </section>
+
+  <button
+    *ngIf="view.admin && view.handset"
+    mat-fab
+    color="primary"
+    class="fab-mobile"
+    aria-label="Novo produto"
+    (click)="newProduct()"
+  >
+    <mat-icon aria-hidden="true">add</mat-icon>
+  </button>
 </ng-container>
 
 <ng-template #stockCell let-product>

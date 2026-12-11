@@ -101,3 +101,17 @@ a {
   color: var(--color-error-text);
   font: var(--text-small);
 }
+
+// "New" on a phone: a floating button in the lower right corner, where the thumb reaches. Lists show it
+// below 600 px only, and the page header's button above that, never both.
+.fab-mobile {
+  position: fixed;
+  right: var(--space-4);
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  z-index: 10;
+}
+
+// room for the floating button, so it never covers the last row or the paginator
+.has-fab {
+  margin-bottom: 88px; /* outside the card, so the card itself keeps its shape */
+}

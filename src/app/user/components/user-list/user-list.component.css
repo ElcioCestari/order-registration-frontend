@@ -1,9 +1,103 @@
-table {
+.card {
+  position: relative; /* the loading bar sits on its top edge */
+  overflow: hidden;
+  background-color: var(--color-surface);
+  border: var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+}
+
+.loading {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.table {
   width: 100%;
 }
 
-.list-actions {
+th {
+  background-color: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+  font: var(--text-small);
+  font-weight: 600;
+}
+
+td {
+  color: var(--color-text);
+  font: var(--text-body);
+}
+
+.name {
+  font: var(--text-body-strong);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+/* the logged-in user's own row: deleting it signs you out */
+.me {
+  margin-left: var(--space-2);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary-50);
+  color: var(--color-primary-700);
+  font: var(--text-small);
+  font-weight: 600;
+}
+
+.roles {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.role {
+  padding: 2px var(--space-2);
+  border: 1px solid var(--color-neutral-border);
+  border-radius: var(--radius-full);
+  background-color: var(--color-neutral-bg);
+  color: var(--color-neutral-text);
+  font: var(--text-small);
+}
+
+.actions {
+  width: 48px;
+  text-align: right;
+}
+
+.danger {
+  color: var(--color-error-text);
+}
+
+.cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.user-card {
   display: flex;
-  justify-content: flex-end;
-  margin-bottom: var(--space-4);
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border);
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+}
+
+.hidden {
+  display: none;
 }

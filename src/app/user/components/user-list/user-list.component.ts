@@ -1,30 +1,37 @@
-import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
-import { MatTableDataSource } from '@angular/material/table';
-import { UserSystem } from '../../../core/model/user-system';
-import { MatPaginator } from '@angular/material/paginator';
-import { Router } from '@angular/router';
-import { UserService } from '../../service/user.service';
-import { finalize, Observable, take } from 'rxjs';
-import { PendingActions } from '../../../core/pending-actions';
-import { SnackbarService } from '../../../core/services/snackbar.service';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { confirmAction } from '../../../shared/ui/confirm-dialog.component';
-import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
+import { MatPaginator } from '@angular/material/paginator';
+import { MatTableDataSource } from '@angular/material/table';
+import { Router } from '@angular/router';
+import { finalize, map, Observable, take } from 'rxjs';
+import { UserSystem } from '../../../core/model/user-system';
+import { PendingActions } from '../../../core/pending-actions';
 import { AuthService } from '../../../core/services/auth.service';
+import { SnackbarService } from '../../../core/services/snackbar.service';
+import { confirmAction } from '../../../shared/ui/confirm-dialog.component';
 import { isLastAdmin } from '../../admin-rules';
+import { UserService } from '../../service/user.service';
 
 @Component({
   selector: 'app-user-list',
   templateUrl: './user-list.component.html',
   styleUrls: ['./user-list.component.css']
 })
-export class UserListComponent implements OnInit, AfterViewInit {
-  displayedColumns: string[] = ['username', 'authorities', 'actions'];
-  list = new MatTableDataSource<UserSystem>([]);
-  isMobile = false;
-  /** Rows with the delete confirmation open or the request in flight; their delete button is disabled. */
+export class UserListComponent implements OnInit {
+  readonly displayedColumns: string[] = ['username', 'name', 'email', 'authorities', 'actions'];
+  readonly list = new MatTableDataSource<UserSystem>([]);
+  /** Below 600 px: cards instead of the table, and "Novo usuário" as a floating button within thumb reach. */
+  readonly isHandset$ = this.responsive.observe('(max-width: 599.98px)').pipe(map(state => state.matches));
+  loading = false;
+  loadError = false;
+  /** Rows with the delete confirmation open or the request in flight; their menu is disabled. */
   readonly pending = new PendingActions();
-  @ViewChild(MatPaginator) private paginator!: MatPaginator;
+
+  // a setter: the paginator sits under an *ngIf, so it appears (and may be recreated) after the first render
+  @ViewChild(MatPaginator) set paginator(paginator: MatPaginator | undefined) {
+    this.list.paginator = paginator ?? null;
+  }
 
   constructor(
     private readonly router: Router,
@@ -35,30 +42,27 @@ export class UserListComponent implements OnInit, AfterViewInit {
     private readonly auth: AuthService
   ) {}
 
-  /** The row of the logged-in user, marked "(você)": deleting it signs you out. */
+  /** The row of the logged-in user, marked "você": deleting it signs you out. */
   isMe(user: UserSystem): boolean {
     return user.username === this.auth.session?.username;
   }
 
   ngOnInit(): void {
     this.load();
-    this.responsive.observe(Breakpoints.HandsetPortrait).subscribe(result => {
-      this.isMobile = result.matches;
-    });
   }
 
-  ngAfterViewInit(): void {
-    this.list.paginator = this.paginator;
+  retry(): void {
+    this.load();
   }
 
   delete(userSystem: UserSystem) {
     // the list holds every user, so it can tell whether this is the last ADMIN (only you can be: you are one)
     if (this.isMe(userSystem) && isLastAdmin(this.list.data, userSystem.username)) {
-      this.snackBar.show('Você é o único ADMIN: dê o papel ADMIN a outro usuário antes de excluir sua conta', false);
+      this.snackBar.show('Você é o único administrador: dê esse perfil a outro usuário antes de excluir sua conta', false);
       return;
     }
     // a double click would open two confirmations, and the second delete would fail with 404
-    if (!this.pending.start(userSystem.id!)) {
+    if (!this.pending.start(userSystem.id ?? '')) {
       return;
     }
     this.confirmDelete(userSystem)
@@ -67,7 +71,7 @@ export class UserListComponent implements OnInit, AfterViewInit {
         if (confirmed) {
           this.callServiceDelete(userSystem);
         } else {
-          this.pending.end(userSystem.id!);
+          this.pending.end(userSystem.id ?? '');
         }
       });
   }
@@ -81,12 +85,17 @@ export class UserListComponent implements OnInit, AfterViewInit {
   }
 
   private load(): void {
+    this.loading = true;
+    this.loadError = false;
     this.service
       .read()
-      .pipe(take(1))
+      .pipe(
+        take(1),
+        finalize(() => (this.loading = false))
+      )
       .subscribe({
         next: list => (this.list.data = list),
-        error: err => this.snackBar.showError('Não foi possível carregar os usuários', err)
+        error: () => (this.loadError = true)
       });
   }
 
@@ -106,24 +115,21 @@ export class UserListComponent implements OnInit, AfterViewInit {
       .delete(userSystem)
       .pipe(
         take(1),
-        finalize(() => this.pending.end(userSystem.id!))
+        finalize(() => this.pending.end(userSystem.id ?? ''))
       )
       .subscribe({
         next: () => {
           if (this.isMe(userSystem)) {
             // the stored credentials belong to an account that no longer exists
             this.auth.end();
-            this.snackBar.show('sua conta foi excluída');
+            this.snackBar.show('Sua conta foi excluída');
             this.router.navigate(['/']);
             return;
           }
-          this.snackBar.show('usuário deletado');
+          this.snackBar.show('Usuário excluído');
           this.load();
         },
-        error: err => {
-          console.error(err);
-          this.snackBar.showError('algo deu errado', err);
-        }
+        error: err => this.snackBar.showError('Não foi possível excluir o usuário', err)
       });
   }
 }
