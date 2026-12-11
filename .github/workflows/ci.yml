@@ -23,3 +23,13 @@ jobs:
         run: npm run test:ci
       - name: Build
         run: npx ng build
+
+  # Builds the Docker image and checks what nginx serves: security headers on every route and the
+  # runtime config. nginx and its include files only exist inside the image, so this is the test for them.
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Smoke test the image
+        run: sh docker/smoke-test.sh

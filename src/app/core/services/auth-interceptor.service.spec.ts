@@ -73,6 +73,23 @@ describe('AuthInterceptorService', () => {
       req.flush(null);
     });
 
+    // Hosts that start with the same characters as the API URL but are other servers
+    const lookalikes = [
+      `${API}.evil.com/products`, // http://localhost:8080.evil.com: another domain
+      `${API}@evil.com/products` // http://localhost:8080@evil.com: "localhost:8080" is a user name, the host is evil.com
+    ];
+    lookalikes.forEach(url => {
+      it(`never sends the credentials to a host that only looks like the API (${url})`, () => {
+        auth.start(SESSION);
+
+        get(url);
+
+        const req = backend.expectOne(url);
+        expect(req.request.headers.has('Authorization')).toBeFalse();
+        req.flush(null);
+      });
+    });
+
     it('sends no credentials when logged out', () => {
       get(`${API}/products`);
 

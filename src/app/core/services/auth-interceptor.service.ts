@@ -9,6 +9,7 @@ import {
 import { Router } from '@angular/router';
 import { catchError, Observable, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { isApiUrl } from './api-url';
 import { AuthService } from './auth.service';
 import { SnackbarService } from './snackbar.service';
 
@@ -24,7 +25,7 @@ export class AuthInterceptorService implements HttpInterceptor {
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     // Credentials only go to our API, never to other hosts
-    const toApi = req.url.startsWith(environment.apiUrl);
+    const toApi = isApiUrl(req.url, environment.apiUrl);
     const session = this.auth.session;
     if (toApi && session && !req.headers.has('Authorization')) {
       req = req.clone({ setHeaders: { Authorization: session.authHeader } });
