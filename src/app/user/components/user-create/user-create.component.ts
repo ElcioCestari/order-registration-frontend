@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { UserSystem } from '../../../core/model/user-system';
 import { UserService } from '../../service/user.service';
 import { SnackbarService } from '../../../core/services/snackbar.service';
@@ -10,7 +10,7 @@ import { take } from 'rxjs';
   templateUrl: './user-create.component.html',
   styleUrls: ['./user-create.component.css']
 })
-export class UserCreateComponent implements OnInit {
+export class UserCreateComponent {
   user: UserSystem = {
     username: '',
     password: '',
@@ -24,7 +24,6 @@ export class UserCreateComponent implements OnInit {
     private readonly snackBar: SnackbarService,
     private readonly router: Router
   ) {}
-  ngOnInit(): void {}
 
   save() {
     // a second request would get 409 and say "already exists" about the user the first one just created

@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
@@ -6,11 +6,9 @@ import { AuthService } from '../../services/auth.service';
   templateUrl: './nav-mobile.component.html',
   styleUrls: ['./nav-mobile.component.css']
 })
-export class NavMobileComponent implements OnInit {
+export class NavMobileComponent {
   @Input() opened = false;
   readonly isAdmin$ = this.auth.isAdmin$;
 
   constructor(private readonly auth: AuthService) {}
-
-  ngOnInit(): void {}
 }

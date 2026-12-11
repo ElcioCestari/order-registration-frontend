@@ -22,7 +22,7 @@ import { isLastAdmin } from '../../admin-rules';
 export class UserListComponent implements OnInit, AfterViewInit {
   displayedColumns: string[] = ['username', 'authorities', 'actions'];
   list = new MatTableDataSource<UserSystem>([]);
-  isMobile: boolean = false;
+  isMobile = false;
   /** Rows with the delete confirmation open or the request in flight; their delete button is disabled. */
   readonly pending = new PendingActions();
   @ViewChild(MatPaginator) private paginator!: MatPaginator;

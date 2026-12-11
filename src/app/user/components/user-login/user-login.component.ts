@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { UserService } from '../../service/user.service';
 import { SnackbarService } from '../../../core/services/snackbar.service';
 import { UserSystem } from '../../../core/model/user-system';
@@ -10,7 +10,7 @@ import { take } from 'rxjs';
   templateUrl: './user-login.component.html',
   styleUrls: ['./user-login.component.css']
 })
-export class UserLoginComponent implements OnInit {
+export class UserLoginComponent {
   user: UserSystem = {
     username: '',
     password: '',
@@ -26,7 +26,6 @@ export class UserLoginComponent implements OnInit {
     private readonly snackBar: SnackbarService
   ) {}
 
-  ngOnInit(): void {}
 
   login() {
     if (this.loggingIn) {
