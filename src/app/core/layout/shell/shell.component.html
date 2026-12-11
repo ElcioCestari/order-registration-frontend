@@ -1,0 +1,25 @@
+<ng-container *ngIf="layout$ | async as layout">
+  <app-topbar
+    class="topbar"
+    [showMenuButton]="layout.narrow && layout.hasNav"
+    (menuClick)="drawer.toggle()"
+  ></app-topbar>
+
+  <mat-sidenav-container class="container">
+    <!-- side: always there next to the content; over: a drawer on top of it, closed by a click outside or Esc -->
+    <mat-sidenav
+      #drawer
+      class="sidenav"
+      [mode]="layout.narrow ? 'over' : 'side'"
+      [opened]="!layout.narrow && layout.hasNav"
+    >
+      <app-sidebar [groups]="layout.groups" (navigate)="layout.narrow && drawer.close()"></app-sidebar>
+    </mat-sidenav>
+
+    <mat-sidenav-content>
+      <main class="page">
+        <router-outlet></router-outlet>
+      </main>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+</ng-container>
