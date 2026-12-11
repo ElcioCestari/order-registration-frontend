@@ -19,7 +19,7 @@ printf '{"apiUrl": "%s"}\n' "${API_URL}" > /usr/share/nginx/html/assets/config.j
 # The CSP is Report-Only for now: violations show up in the browser console without blocking anything.
 # frame-ancestors is ignored in Report-Only, so X-Frame-Options enforces "no framing" meanwhile.
 cat > /etc/nginx/security-headers.conf <<EOF
-add_header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' ${API_ORIGIN}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
+add_header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' ${API_ORIGIN}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
 add_header X-Content-Type-Options "nosniff" always;
 add_header X-Frame-Options "DENY" always;
 add_header Referrer-Policy "same-origin" always;
