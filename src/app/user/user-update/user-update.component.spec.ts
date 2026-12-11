@@ -1,6 +1,6 @@
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
-import { of, Subject } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { Role } from '../../core/model/role';
 import { UserSystem } from '../../core/model/user-system';
 import { AuthService } from '../../core/services/auth.service';
@@ -52,6 +52,31 @@ describe('UserUpdateComponent', () => {
     component.ngOnInit();
     return component;
   }
+
+  describe('loading (B18)', () => {
+    it('shows the form once the user arrived', () => {
+      const component = editing(bia);
+
+      expect(component.loaded).toBeTrue();
+      expect(component.username).toBe('bia');
+      expect(component.user.authorities).toEqual([Role.CUSTOMER]);
+    });
+
+    it('shows an error with a retry instead of an empty form when the user cannot be loaded', () => {
+      users.readById.and.returnValue(throwError(() => ({ status: 404 })));
+      const route = { snapshot: { paramMap: convertToParamMap({ id: 'u9' }) } } as unknown as ActivatedRoute;
+      const component = new UserUpdateComponent(route, users, snackBar, router, auth, dialog);
+
+      component.ngOnInit();
+      expect(component.loaded).toBeFalse();
+      expect(component.loadError).toBeTrue();
+
+      users.readById.and.returnValue(of(bia));
+      component.retry();
+      expect(component.loadError).toBeFalse();
+      expect(component.loaded).toBeTrue();
+    });
+  });
 
   describe('another user', () => {
     it('saves and goes back to the list, leaving your session alone', () => {
@@ -111,7 +136,7 @@ describe('UserUpdateComponent', () => {
 
         expect(dialog.open).not.toHaveBeenCalled();
         expect(users.update).not.toHaveBeenCalled();
-        expect(snackBar.show).toHaveBeenCalledOnceWith(jasmine.stringContaining('único ADMIN'), false);
+        expect(snackBar.show).toHaveBeenCalledOnceWith(jasmine.stringContaining('único administrador'), false);
         expect(component.saving).toBeFalse();
       });
 

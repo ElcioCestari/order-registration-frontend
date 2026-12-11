@@ -10,19 +10,24 @@ import { AuthService } from '../../core/services/auth.service';
 import { confirmAction } from '../../shared/ui/confirm-dialog.component';
 import { UserSystem } from '../../core/model/user-system';
 import { isLastAdmin } from '../admin-rules';
+import { PASSWORD_MAX, PASSWORD_MIN } from '../../core/api/limits';
 
 @Component({
   selector: 'app-user-update',
-  templateUrl: './user-update.component.html',
-  styleUrls: ['./user-update.component.css']
+  templateUrl: './user-update.component.html'
 })
 export class UserUpdateComponent implements OnInit {
-  readonly roles: string[] = Object.values(Role);
   username = '';
   user: UserSystemUpdateDto = {
     password: '',
     authorities: []
   };
+  /** The form only shows once the user has loaded: an empty one could be saved over the account (B18). */
+  loaded = false;
+  loadError = false;
+  showPassword = false;
+  readonly PASSWORD_MIN = PASSWORD_MIN;
+  readonly PASSWORD_MAX = PASSWORD_MAX;
   /** True from "salvar" until it fails or is called off (on success the page is left). */
   saving = false;
   /** Whether the account had the ADMIN role when the screen opened. */
@@ -43,19 +48,26 @@ export class UserUpdateComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.load();
+  }
+
+  retry(): void {
+    this.load();
+  }
+
+  private load(): void {
+    this.loadError = false;
     this.service
-      .readById(this.activeRoute.snapshot.paramMap.get('id')!)
+      .readById(this.activeRoute.snapshot.paramMap.get('id') ?? '')
       .pipe(take(1))
       .subscribe({
         next: userSystem => {
           this.username = userSystem.username;
           this.wasAdmin = userSystem.authorities.includes(Role.ADMIN);
           this.user = { id: userSystem.id, password: '', authorities: userSystem.authorities };
+          this.loaded = true;
         },
-        error: err => {
-          console.error(err);
-          this.snackBar.showError(`usuário não encontrado`, err);
-        }
+        error: () => (this.loadError = true)
       });
   }
 
@@ -72,7 +84,7 @@ export class UserUpdateComponent implements OnInit {
   }
 
   cancel(): void {
-    this.router.navigate(['/user/list']).then(() => this.snackBar.show('Operação Cancelada!'));
+    this.router.navigate(['/user/list']);
   }
 
   /**
@@ -87,7 +99,7 @@ export class UserUpdateComponent implements OnInit {
         next: users => {
           if (isLastAdmin(users, this.username)) {
             this.saving = false;
-            this.snackBar.show('Você é o único ADMIN: dê o papel ADMIN a outro usuário antes de remover o seu', false);
+            this.snackBar.show('Você é o único administrador: dê esse perfil a outro usuário antes de remover o seu', false);
             return;
           }
           confirmAction(this.dialog, {
@@ -101,7 +113,7 @@ export class UserUpdateComponent implements OnInit {
         },
         error: err => {
           this.saving = false;
-          this.snackBar.showError('não foi possível verificar os administradores', err);
+          this.snackBar.showError('Não foi possível verificar os administradores', err);
         }
       });
   }
@@ -111,11 +123,11 @@ export class UserUpdateComponent implements OnInit {
       .update(this.user)
       .pipe(take(1))
       .subscribe({
-        next: () => (this.isSelf ? this.refreshOwnSession() : this.done('usuário atualizado', ['/user/list'])),
+        next: () => (this.isSelf ? this.refreshOwnSession() : this.done('Usuário atualizado!', ['/user/list'])),
         error: err => {
           this.saving = false;
-          console.error(err);
-          this.snackBar.showError('ocorreu um erro', err);
+
+          this.snackBar.showError('Não foi possível salvar o usuário', err);
         }
       });
   }
@@ -132,7 +144,7 @@ export class UserUpdateComponent implements OnInit {
       .subscribe({
         next: (account: UserSystem) =>
           // without ADMIN the user list is no longer yours to see
-          this.done('sua conta foi atualizada', account.authorities.includes(Role.ADMIN) ? ['/user/list'] : ['/']),
+          this.done('Sua conta foi atualizada!', account.authorities.includes(Role.ADMIN) ? ['/user/list'] : ['/']),
         error: () => {
           this.auth.end();
           this.snackBar.show('Sua conta foi atualizada; entre novamente', false);
