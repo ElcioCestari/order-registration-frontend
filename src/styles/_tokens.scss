@@ -49,8 +49,8 @@
   --color-neutral-border: #e4e7ec;
   --color-neutral-solid: #667085;
 
-  // ---- typography (size/line-height); Inter replaces Roboto in step 1.2 ----
-  --font-family: Roboto, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  // ---- typography (size/line-height); Inter is self-hosted (@fontsource/inter in angular.json) ----
+  --font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --text-display: 600 30px/38px var(--font-family);
   --text-title: 600 24px/32px var(--font-family);
   --text-heading: 600 18px/28px var(--font-family);

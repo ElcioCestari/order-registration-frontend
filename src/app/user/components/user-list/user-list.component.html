@@ -40,7 +40,7 @@
         </div>
         <div class="mobile" *ngIf="isMobile">
           <button mat-button [matMenuTriggerFor]="menu">
-            <i class="material-icons">more_vert</i>
+            <i class="material-icons-outlined">more_vert</i>
           </button>
           <mat-menu #menu="matMenu">
             <button class="btn-delete" mat-menu-item (click)="delete(element)" [disabled]="pending.has(element.id)">

@@ -63,6 +63,23 @@ else
   failures=$((failures + 1))
 fi
 
+# fonts and icons are self-hosted: nothing in the page, its CSS or the CSP points at Google
+page=$(curl -s "http://localhost:$PORT/")
+stylesheet=$(printf '%s' "$page" | grep -oE 'styles\.[a-z0-9]+\.css' | head -n 1)
+csp=$(curl -s -D - -o /dev/null "http://localhost:$PORT/" | tr -d '\r' | grep -i '^Content-Security-Policy')
+if printf '%s\n%s\n%s' "$page" "$(curl -s "http://localhost:$PORT/$stylesheet")" "$csp" | grep -qE 'googleapis|gstatic'; then
+  echo "FAIL a Google fonts URL is still referenced"
+  failures=$((failures + 1))
+else
+  echo "ok   no Google fonts URL in index.html, $stylesheet or the CSP"
+fi
+if curl -s "http://localhost:$PORT/$stylesheet" | grep -qE 'inter-latin-400-normal\.[a-z0-9]+\.woff2'; then
+  echo "ok   the stylesheet loads Inter from the app itself"
+else
+  echo "FAIL Inter is not served by the app"
+  failures=$((failures + 1))
+fi
+
 if [ "$failures" -ne 0 ]; then
   echo "$failures check(s) failed"
   exit 1
