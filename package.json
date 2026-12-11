@@ -8,7 +8,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "test:ci": "ng test --watch=false --browsers=ChromeHeadlessCI",
-    "lint": "eslint \"src/**/*.ts\" --max-warnings 21",
+    "lint": "eslint \"src/**/*.ts\" --max-warnings 17",
     "lint:fix": "eslint \"src/**/*.ts\" --fix",
     "format": "prettier \"src/**/*.{ts,html,css,scss}\" --write"
   },

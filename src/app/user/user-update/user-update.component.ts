@@ -4,13 +4,13 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { basicAuthHeader, UserService } from '../service/user.service';
 import { take } from 'rxjs';
 import { SnackbarService } from '../../core/services/snackbar.service';
-import { UserSystemUpdateDto } from './user-system-update.dto';
 import { Role } from '../../core/model/role';
 import { AuthService } from '../../core/services/auth.service';
 import { confirmAction } from '../../shared/ui/confirm-dialog.component';
-import { UserSystem } from '../../core/model/user-system';
+import { User } from '../../core/model/user';
 import { isLastAdmin } from '../admin-rules';
 import { PASSWORD_MAX, PASSWORD_MIN } from '../../core/api/limits';
+import { toUserUpdateRequest } from '../api/user-api';
 
 @Component({
   selector: 'app-user-update',
@@ -18,7 +18,8 @@ import { PASSWORD_MAX, PASSWORD_MIN } from '../../core/api/limits';
 })
 export class UserUpdateComponent implements OnInit {
   username = '';
-  user: UserSystemUpdateDto = {
+  /** What the form edits; the id goes in the URL. */
+  user: { id?: string; password: string; authorities: string[] } = {
     password: '',
     authorities: []
   };
@@ -120,7 +121,7 @@ export class UserUpdateComponent implements OnInit {
 
   private submit(): void {
     this.service
-      .update(this.user)
+      .update(this.user.id ?? '', toUserUpdateRequest(this.user.password, this.user.authorities))
       .pipe(take(1))
       .subscribe({
         next: () => (this.isSelf ? this.refreshOwnSession() : this.done('Usuário atualizado!', ['/user/list'])),
@@ -142,7 +143,7 @@ export class UserUpdateComponent implements OnInit {
       .refreshSession(newCredentials)
       .pipe(take(1))
       .subscribe({
-        next: (account: UserSystem) =>
+        next: (account: User) =>
           // without ADMIN the user list is no longer yours to see
           this.done('Sua conta foi atualizada!', account.authorities.includes(Role.ADMIN) ? ['/user/list'] : ['/']),
         error: () => {

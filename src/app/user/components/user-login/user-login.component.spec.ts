@@ -1,20 +1,20 @@
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { Role } from '../../../core/model/role';
-import { UserSystem } from '../../../core/model/user-system';
+import { User } from '../../../core/model/user';
 import { AuthService } from '../../../core/services/auth.service';
 import { UserService } from '../../service/user.service';
 import { UserLoginComponent } from './user-login.component';
 
 describe('UserLoginComponent', () => {
-  let answer: Subject<UserSystem>;
+  let answer: Subject<User>;
   let users: jasmine.SpyObj<UserService>;
   let router: jasmine.SpyObj<Router>;
   let auth: AuthService;
 
   beforeEach(() => {
     sessionStorage.clear();
-    answer = new Subject<UserSystem>();
+    answer = new Subject<User>();
     users = jasmine.createSpyObj<UserService>('UserService', { login: answer });
     router = jasmine.createSpyObj<Router>('Router', ['navigateByUrl']);
     auth = new AuthService();
@@ -45,7 +45,7 @@ describe('UserLoginComponent', () => {
     const component = create('/products/list');
 
     component.login();
-    answer.next({ username: 'ana', password: '', authorities: [Role.ADMIN] });
+    answer.next({ username: 'ana', authorities: [Role.ADMIN] });
 
     expect(router.navigateByUrl).toHaveBeenCalledOnceWith('/products/list');
   });

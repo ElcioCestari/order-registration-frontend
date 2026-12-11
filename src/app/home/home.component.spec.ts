@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Observable, of, Subject, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Role } from '../core/model/role';
-import { UserSystem } from '../core/model/user-system';
+import { User } from '../core/model/user';
 import { AuthService } from '../core/services/auth.service';
 import { ProductService } from '../product/services/product.service';
 import { UserService } from '../user/service/user.service';
@@ -20,7 +20,7 @@ describe('HomeComponent', () => {
     auth = new AuthService();
     products = jasmine.createSpyObj<ProductService>('ProductService', ['count']);
     products.count.and.callFake(status => of(status === 'ACTIVE' ? 12 : 3));
-    users = jasmine.createSpyObj<UserService>('UserService', { read: of([{} as UserSystem, {} as UserSystem]) });
+    users = jasmine.createSpyObj<UserService>('UserService', { read: of([{} as User, {} as User]) });
     component = new HomeComponent(auth, products, users);
   });
 
@@ -89,7 +89,7 @@ describe('HomeComponent', () => {
     expect(failed.map(item => item.value)).toEqual([12, 3, null]);
     expect(component.hasError(failed)).toBeTrue();
 
-    users.read.and.returnValue(of([{} as UserSystem]));
+    users.read.and.returnValue(of([{} as User]));
     component.retry();
 
     const retried = seen[seen.length - 1];
