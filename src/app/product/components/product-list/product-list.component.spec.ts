@@ -177,6 +177,79 @@ describe('ProductListComponent', () => {
     });
   });
 
+  describe('what the screen shows', () => {
+    it('is loading until the first page arrives, and is not "empty" meanwhile', () => {
+      component.ngOnInit();
+
+      expect(component.loading).toBeTrue();
+      expect(component.isEmpty).toBeFalse();
+
+      reads[0].next(page([product], 0));
+      stocks[0].next([]);
+
+      expect(component.loading).toBeFalse();
+    });
+
+    it('keeps the current rows while the next page loads, with the loading bar on top', () => {
+      component.ngOnInit();
+      reads[0].next(page([product], 0));
+      stocks[0].next([]);
+
+      component.pageNavigations({ pageIndex: 1, pageSize: 10, length: 30 });
+
+      expect(component.loading).toBeTrue();
+      expect(component.list.data).toEqual([product]);
+    });
+
+    it('says the list is empty only when the API answered with no products', () => {
+      component.ngOnInit();
+      reads[0].next(page([], 0, 0));
+
+      expect(component.isEmpty).toBeTrue();
+      expect(component.loadError).toBeFalse();
+    });
+
+    it('is not "empty" after a failure: the error state shows instead', () => {
+      component.ngOnInit();
+      reads[0].error(new Error('offline'));
+
+      expect(component.loadError).toBeTrue();
+      expect(component.isEmpty).toBeFalse();
+      expect(component.loading).toBeFalse();
+    });
+
+    it('marks low stock at 5 available or less', () => {
+      expect(component.isLowStock(stockOf('a', 0))).toBeTrue();
+      expect(component.isLowStock(stockOf('a', 5))).toBeTrue();
+      expect(component.isLowStock(stockOf('a', 6))).toBeFalse();
+    });
+
+    it('shows a customer no actions column, which would be empty for them (B12)', () => {
+      const customerView = new ProductListComponent(
+        jasmine.createSpyObj<Router>('Router', ['navigate']),
+        products,
+        inventory,
+        snackBar,
+        dialog,
+        jasmine.createSpyObj<BreakpointObserver>('BreakpointObserver', {
+          observe: of({ matches: false } as BreakpointState)
+        }),
+        { isAdmin$: of(false) } as AuthService
+      );
+
+      customerView.ngOnInit();
+
+      expect(customerView.displayedColumns).toEqual(['name', 'category', 'sell']);
+      customerView.ngOnDestroy();
+    });
+
+    it('shows the admin cost, stock, status and actions', () => {
+      component.ngOnInit();
+
+      expect(component.displayedColumns).toEqual(['name', 'category', 'buy', 'sell', 'available', 'status', 'actions']);
+    });
+  });
+
   describe('actions on a row', () => {
     it('reactivates once on a double click', () => {
       component.activate(product);
