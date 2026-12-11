@@ -1,0 +1,23 @@
+name: CI
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      # Angular 13 only supports Node 12/14/16 (same version as the Dockerfile)
+      - name: Install Node 16
+        uses: actions/setup-node@v6
+        with:
+          node-version: 16
+          cache: npm
+      # npm ci installs exactly what package-lock.json says and fails if it is out of sync with package.json
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Build
+        run: npx ng build
