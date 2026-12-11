@@ -3,6 +3,7 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { InventoryService } from '../../../services/inventory.service';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
 import { take } from 'rxjs';
+import { STOCK_MAX } from '../../../../core/api/limits';
 
 /** Which product's stock the dialog edits; the current numbers are read when it opens. */
 export interface QuantityPatchData {
@@ -20,6 +21,7 @@ export class QuantityPatchComponent implements OnInit {
   physical?: number;
   /** Units held for orders: the shelf cannot go below this (the API answers 409). */
   reserved = 0;
+  readonly STOCK_MAX = STOCK_MAX;
   /** The current stock could not be read: nothing to start from, so no saving. */
   loadError = false;
   /** True from "salvar" until the request fails (on success the dialog closes). */
