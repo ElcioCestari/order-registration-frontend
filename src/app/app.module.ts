@@ -5,7 +5,7 @@ import {AppComponent} from './app.component';
 import {BrowserAnimationsModule} from '@angular/platform-browser/animations';
 import {HeaderComponent} from './core/header/header.component';
 import {NavComponent} from './core/nav/nav.component';
-import {SectionComponent} from './section/section.component';
+import {NotFoundComponent} from './core/not-found/not-found.component';
 import {FooterComponent} from './core/footer/footer.component';
 import {HTTP_INTERCEPTORS, HttpClientModule} from '@angular/common/http';
 import {FormsModule} from '@angular/forms';
@@ -22,7 +22,7 @@ import {UserModule} from "./user/user.module";
     AppComponent,
     HeaderComponent,
     NavComponent,
-    SectionComponent,
+    NotFoundComponent,
     FooterComponent,
     ConfirmDialogComponent,
     NavMobileComponent,
