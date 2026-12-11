@@ -7,8 +7,7 @@ import { SnackbarService } from '../../core/services/snackbar.service';
 import { UserSystemUpdateDto } from './user-system-update.dto';
 import { Role } from '../../core/model/role';
 import { AuthService } from '../../core/services/auth.service';
-import { ConfirmDialogComponent } from '../../core/components/confirm-dialog/confirm-dialog.component';
-import { Choice } from '../../core/model/choice';
+import { confirmAction } from '../../shared/ui/confirm-dialog.component';
 import { UserSystem } from '../../core/model/user-system';
 import { isLastAdmin } from '../admin-rules';
 
@@ -91,17 +90,14 @@ export class UserUpdateComponent implements OnInit {
             this.snackBar.show('Você é o único ADMIN: dê o papel ADMIN a outro usuário antes de remover o seu', false);
             return;
           }
-          this.dialog
-            .open(ConfirmDialogComponent, {
-              width: '450px',
-              data: {
-                title: 'remover seu papel ADMIN',
-                value: 'da sua própria conta? Você perde o acesso às telas de administração assim que salvar.'
-              }
-            })
-            .afterClosed()
+          confirmAction(this.dialog, {
+            title: 'Remover seu papel de administrador?',
+            message: 'Você perde o acesso às telas de administração assim que salvar.',
+            confirmLabel: 'Remover',
+            danger: true
+          })
             .pipe(take(1))
-            .subscribe(choice => (choice === Choice.OK ? this.submit() : (this.saving = false)));
+            .subscribe(confirmed => (confirmed ? this.submit() : (this.saving = false)));
         },
         error: err => {
           this.saving = false;

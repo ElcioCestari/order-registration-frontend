@@ -7,7 +7,7 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { BehaviorSubject, map } from 'rxjs';
-import { MaterialModule } from '../../../material/material.module';
+import { SharedModule } from '../../../shared/shared.module';
 import { UserService } from '../../../user/service/user.service';
 import { Role } from '../../model/role';
 import { AuthService } from '../../services/auth.service';
@@ -30,7 +30,7 @@ describe('ShellComponent', () => {
     users = jasmine.createSpyObj<UserService>('UserService', ['logout']);
     TestBed.configureTestingModule({
       imports: [
-        MaterialModule,
+        SharedModule,
         NoopAnimationsModule,
         RouterTestingModule.withRoutes([
           { path: '', component: PageComponent },

@@ -2,7 +2,6 @@ import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { of, Subject } from 'rxjs';
-import { Choice } from '../../../core/model/choice';
 import { Inventory } from '../../../core/model/inventory';
 import { Page } from '../../../core/model/page';
 import { Product } from '../../../core/model/product';
@@ -201,13 +200,21 @@ describe('ProductListComponent', () => {
       component.deactivate(product);
       expect(dialog.open).toHaveBeenCalledTimes(1);
 
-      choice.next(Choice.OK);
+      choice.next(true);
       expect(products.deactivate).toHaveBeenCalledOnceWith('p1');
     });
 
     it('frees the row when the confirmation is cancelled', () => {
       component.deactivate(product);
-      choice.next(Choice.CANCEL);
+      choice.next(false);
+
+      expect(products.deactivate).not.toHaveBeenCalled();
+      expect(component.pending.has('p1')).toBeFalse();
+    });
+
+    it('takes closing the confirmation with Esc or a click outside as a no', () => {
+      component.deactivate(product);
+      choice.next(undefined);
 
       expect(products.deactivate).not.toHaveBeenCalled();
       expect(component.pending.has('p1')).toBeFalse();
