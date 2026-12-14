@@ -29,7 +29,8 @@ describe('UserListComponent', () => {
     choice = new Subject<unknown>();
     users = jasmine.createSpyObj<UserService>('UserService', { delete: deleted, read: new Subject<User[]>() });
     dialog = jasmine.createSpyObj<MatDialog>('MatDialog', {
-      open: { afterClosed: () => choice } as unknown as MatDialogRef<unknown>
+      open: { afterClosed: () => choice } as unknown as MatDialogRef<unknown>,
+      closeAll: undefined
     });
     snackBar = jasmine.createSpyObj<SnackbarService>('SnackbarService', ['show', 'showError']);
     router = jasmine.createSpyObj<Router>('Router', ['navigate']);
@@ -79,6 +80,41 @@ describe('UserListComponent', () => {
 
       expect(component.loadError).toBeFalse();
       expect(component.list.data).toEqual([me]);
+    });
+  });
+
+  describe('reading the list again', () => {
+    it('ignores a late answer to an older read: it could bring a deleted user back', () => {
+      const first = new Subject<User[]>();
+      const second = new Subject<User[]>();
+      users.read.and.returnValues(first, second);
+      component.ngOnInit();
+      component.retry();
+
+      expect(first.observed).toBeFalse();
+      expect(component.loading).toBeTrue();
+      second.next([me]);
+      first.next([me, user]);
+
+      expect(component.list.data).toEqual([me]);
+      expect(component.loading).toBeFalse();
+    });
+
+    it('stops when the page is left, also after a deletion still on its way', () => {
+      const answer = new Subject<User[]>();
+      users.read.and.returnValue(answer);
+      component.ngOnInit();
+      component.delete(user);
+      choice.next(true);
+
+      component.ngOnDestroy();
+      expect(answer.observed).toBeFalse();
+      expect(dialog.closeAll).toHaveBeenCalled();
+
+      deleted.next();
+      // the user still learns that it worked, but nobody reads the list
+      expect(snackBar.show).toHaveBeenCalledOnceWith('Usuário excluído');
+      expect(users.read).toHaveBeenCalledTimes(1);
     });
   });
 

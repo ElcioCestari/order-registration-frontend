@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { basicAuthHeader, UserService } from '../../../../core/api/user.service';
@@ -17,7 +17,7 @@ import { toUserUpdateRequest } from '../../../../core/api/user-api';
   selector: 'app-user-update',
   templateUrl: './user-update.component.html'
 })
-export class UserUpdateComponent implements OnInit {
+export class UserUpdateComponent implements OnInit, OnDestroy {
   username = '';
   /** What the form edits; the id goes in the URL. */
   user: { id?: string; password: string; authorities: string[] } = {
@@ -36,6 +36,11 @@ export class UserUpdateComponent implements OnInit {
   saving = false;
   /** Whether the account had the ADMIN role when the screen opened. */
   private wasAdmin = false;
+  /**
+   * The page was left with the save still on its way (the sidebar stays clickable). The save goes on, as
+   * cancelling would not undo it on the server, and its message still shows; only the navigation is off.
+   */
+  private left = false;
 
   constructor(
     private readonly activeRoute: ActivatedRoute,
@@ -53,6 +58,12 @@ export class UserUpdateComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
+  }
+
+  ngOnDestroy(): void {
+    this.left = true;
+    // the confirmation would stay open on top of the next page (see ProductListComponent)
+    this.dialog.closeAll();
   }
 
   retry(): void {
@@ -104,6 +115,10 @@ export class UserUpdateComponent implements OnInit {
       .pipe(take(1))
       .subscribe({
         next: users => {
+          // nothing was saved yet: no confirmation popping up on another page
+          if (this.left) {
+            return;
+          }
           if (isLastAdmin(users, this.username)) {
             this.saving = false;
             this.snackBar.show('Você é o único administrador: dê esse perfil a outro usuário antes de remover o seu', false);
@@ -130,7 +145,7 @@ export class UserUpdateComponent implements OnInit {
       .update(this.user.id ?? '', toUserUpdateRequest(this.user.password, this.user.authorities))
       .pipe(take(1))
       .subscribe({
-        next: () => (this.isSelf ? this.refreshOwnSession() : this.done('Usuário atualizado!', ['/admin/users'])),
+        next: () => (this.isSelf ? this.refreshOwnSession() : this.done('Usuário atualizado!')),
         error: err => {
           this.saving = false;
           this.snackBar.showError('Não foi possível salvar o usuário', err);
@@ -148,9 +163,15 @@ export class UserUpdateComponent implements OnInit {
       .refreshSession(newCredentials)
       .pipe(take(1))
       .subscribe({
-        next: (account: User) =>
-          // without ADMIN the user list is no longer yours to see
-          this.done('Sua conta foi atualizada!', account.authorities.includes(Role.ADMIN) ? ['/admin/users'] : ['/']),
+        next: (account: User) => {
+          if (account.authorities.includes(Role.ADMIN)) {
+            this.done('Sua conta foi atualizada!');
+            return;
+          }
+          // without ADMIN no admin page is yours to see: leave, even if it is another one by now
+          this.snackBar.show('Sua conta foi atualizada!');
+          this.router.navigate(['/']);
+        },
         error: () => {
           this.auth.end();
           this.snackBar.show('Sua conta foi atualizada; entre novamente', false);
@@ -159,8 +180,10 @@ export class UserUpdateComponent implements OnInit {
       });
   }
 
-  private done(message: string, route: string[]): void {
+  private done(message: string): void {
     this.snackBar.show(message);
-    this.router.navigate(route);
+    if (!this.left) {
+      this.router.navigate(['/admin/users']);
+    }
   }
 }

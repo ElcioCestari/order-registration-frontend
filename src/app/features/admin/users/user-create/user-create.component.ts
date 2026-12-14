@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { take } from 'rxjs';
@@ -14,7 +14,7 @@ import { UserService } from '../../../../core/api/user.service';
   selector: 'app-user-create',
   templateUrl: './user-create.component.html'
 })
-export class UserCreateComponent {
+export class UserCreateComponent implements OnDestroy {
   readonly USERNAME_MAX = USERNAME_MAX;
   readonly PASSWORD_MIN = PASSWORD_MIN;
   readonly PASSWORD_MAX = PASSWORD_MAX;
@@ -28,6 +28,11 @@ export class UserCreateComponent {
   showPassword = false;
   /** True from "salvar" until the request fails (on success the page is left). */
   saving = false;
+  /**
+   * The page was left with the save still on its way (the sidebar stays clickable). The save goes on, as
+   * cancelling would not undo it on the server, and its message still shows; only the navigation is off.
+   */
+  private left = false;
 
   constructor(
     private readonly fb: FormBuilder,
@@ -35,6 +40,10 @@ export class UserCreateComponent {
     private readonly snackBar: SnackbarService,
     private readonly router: Router
   ) {}
+
+  ngOnDestroy(): void {
+    this.left = true;
+  }
 
   cancel(): void {
     this.router.navigate(['/admin/users']);
@@ -57,12 +66,14 @@ export class UserCreateComponent {
       .subscribe({
         next: () => {
           this.snackBar.show('Usuário criado!');
-          this.router.navigate(['/admin/users']);
+          if (!this.left) {
+            this.router.navigate(['/admin/users']);
+          }
         },
         error: err => {
           this.saving = false;
           const { status, fieldErrors } = toApiError(err);
-          if (status === 409) {
+          if (status === 409 && !this.left) {
             // the API rejects duplicate usernames: said on the field that needs changing
             const field = this.form.get('username');
             field?.setErrors({ ...field.errors, taken: true });
@@ -70,7 +81,10 @@ export class UserCreateComponent {
             return;
           }
           showFieldErrors(this.form, fieldErrors);
-          this.snackBar.showError('Não foi possível criar o usuário', err);
+          this.snackBar.showError('Não foi possível criar o usuário', err, {
+            // only when the page was left: there is no field to say it on
+            409: 'Já existe um usuário com esse nome.'
+          });
         }
       });
   }

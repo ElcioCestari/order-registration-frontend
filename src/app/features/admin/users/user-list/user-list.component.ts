@@ -1,10 +1,10 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
 import { Router } from '@angular/router';
-import { finalize, map, Observable, take } from 'rxjs';
+import { finalize, map, Observable, Subscription, take } from 'rxjs';
 import { User } from '../../../../core/model/user';
 import { PendingActions } from '../../../../core/pending-actions';
 import { AuthService } from '../../../../core/services/auth.service';
@@ -19,7 +19,7 @@ import { UserService } from '../../../../core/api/user.service';
   templateUrl: './user-list.component.html',
   styleUrls: ['./user-list.component.css']
 })
-export class UserListComponent implements OnInit {
+export class UserListComponent implements OnInit, OnDestroy {
   readonly displayedColumns: string[] = ['username', 'name', 'email', 'authorities', 'actions'];
   readonly list = new MatTableDataSource<User>([]);
   /** Below 600 px: cards instead of the table, and "Novo usuário" as a floating button within thumb reach. */
@@ -30,6 +30,9 @@ export class UserListComponent implements OnInit {
   loadErrorReason = '';
   /** Rows with the delete confirmation open or the request in flight; their menu is disabled. */
   readonly pending = new PendingActions();
+  /** The read on its way, if any; see load. */
+  private reading?: Subscription;
+  private left = false;
 
   // a setter: the paginator sits under an *ngIf, so it appears (and may be recreated) after the first render
   @ViewChild(MatPaginator) set paginator(paginator: MatPaginator | undefined) {
@@ -52,6 +55,13 @@ export class UserListComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
+  }
+
+  ngOnDestroy(): void {
+    this.left = true;
+    this.reading?.unsubscribe();
+    // the confirmation would stay open on top of the next page (see ProductListComponent)
+    this.dialog.closeAll();
   }
 
   retry(): void {
@@ -88,9 +98,16 @@ export class UserListComponent implements OnInit {
   }
 
   private load(): void {
+    // Only the last read counts: after two quick deletions, a late answer to the first reload would bring
+    // the second user back to the list. Unsubscribing also cancels the request.
+    this.reading?.unsubscribe();
+    // e.g. a deletion that ended after the page was left
+    if (this.left) {
+      return;
+    }
     this.loading = true;
     this.loadError = false;
-    this.service
+    this.reading = this.service
       .read()
       .pipe(
         take(1),

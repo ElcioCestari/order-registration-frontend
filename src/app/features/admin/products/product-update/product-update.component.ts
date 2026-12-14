@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { take } from 'rxjs';
 import { Product } from '../../../../core/model/product';
@@ -11,7 +11,7 @@ import { ProductFormValue } from '../product-form/product-form.component';
   selector: 'app-product-update',
   templateUrl: './product-update.component.html'
 })
-export class ProductUpdateComponent implements OnInit {
+export class ProductUpdateComponent implements OnInit, OnDestroy {
   /**
    * The stored product; undefined while it loads. The form only appears once it is here: an empty form
    * shown meanwhile, or after a failed load, could be saved over the real product (B18).
@@ -25,6 +25,12 @@ export class ProductUpdateComponent implements OnInit {
   /** True from "salvar" until the request fails (on success the page is left). */
   saving = false;
 
+  /**
+   * The page was left with the save still on its way (the sidebar stays clickable). The save goes on, as
+   * cancelling would not undo it on the server, and its message still shows; only the navigation is off.
+   */
+  private left = false;
+
   // the route is admin/products/:id/edit, so the id is always there
   private readonly id = this.activeRoute.snapshot.paramMap.get('id') ?? '';
 
@@ -37,6 +43,10 @@ export class ProductUpdateComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
+  }
+
+  ngOnDestroy(): void {
+    this.left = true;
   }
 
   retry(): void {
@@ -68,7 +78,9 @@ export class ProductUpdateComponent implements OnInit {
       .subscribe({
         next: () => {
           this.snackBar.show('Produto salvo!');
-          this.router.navigate(['/admin/products']);
+          if (!this.left) {
+            this.router.navigate(['/admin/products']);
+          }
         },
         error: err => {
           this.saving = false;

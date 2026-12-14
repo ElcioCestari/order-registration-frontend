@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { take } from 'rxjs';
+import { Subject, take, takeUntil } from 'rxjs';
 import { errorMessage, errorReason, toApiError } from '../../../core/http/api-error';
 import { AuthService } from '../../../core/services/auth.service';
 import { UserService } from '../../../core/api/user.service';
@@ -10,7 +10,7 @@ import { UserService } from '../../../core/api/user.service';
   templateUrl: './user-login.component.html',
   styleUrls: ['./user-login.component.css']
 })
-export class UserLoginComponent {
+export class UserLoginComponent implements OnDestroy {
   username = '';
   password = '';
   showPassword = false;
@@ -23,6 +23,7 @@ export class UserLoginComponent {
    * form that would keep the old session until the new login worked.
    */
   signedInAs: string | null;
+  private readonly destroyed = new Subject<void>();
 
   constructor(
     private readonly service: UserService,
@@ -33,6 +34,11 @@ export class UserLoginComponent {
     this.signedInAs = auth.session?.username ?? null;
   }
 
+  ngOnDestroy(): void {
+    this.destroyed.next();
+    this.destroyed.complete();
+  }
+
   login(): void {
     if (this.loggingIn) {
       return;
@@ -41,7 +47,8 @@ export class UserLoginComponent {
     this.error = undefined;
     this.service
       .login({ username: this.username.trim(), password: this.password })
-      .pipe(take(1))
+      // leaving the page gives the login up; unlike a save, a login that is dropped changes nothing
+      .pipe(take(1), takeUntil(this.destroyed))
       .subscribe({
         next: () => this.goBack(),
         error: err => {

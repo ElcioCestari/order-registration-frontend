@@ -62,7 +62,8 @@ describe('ProductListComponent', () => {
       return stocks[stocks.length - 1];
     });
     dialog = jasmine.createSpyObj<MatDialog>('MatDialog', {
-      open: { afterClosed: () => choice } as unknown as MatDialogRef<unknown>
+      open: { afterClosed: () => choice } as unknown as MatDialogRef<unknown>,
+      closeAll: undefined
     });
     snackBar = jasmine.createSpyObj<SnackbarService>('SnackbarService', ['show', 'showError']);
     const responsive = jasmine.createSpyObj<BreakpointObserver>('BreakpointObserver', {
@@ -80,6 +81,12 @@ describe('ProductListComponent', () => {
   });
 
   afterEach(() => component.ngOnDestroy());
+
+  it('closes its dialogs when the page is left, so none stays open over the login', () => {
+    component.ngOnDestroy();
+
+    expect(dialog.closeAll).toHaveBeenCalled();
+  });
 
   describe('paging', () => {
     const page1 = [{ id: 'a', name: 'A' } as Product];

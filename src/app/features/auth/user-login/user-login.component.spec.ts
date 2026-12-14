@@ -50,6 +50,16 @@ describe('UserLoginComponent', () => {
     expect(router.navigateByUrl).toHaveBeenCalledOnceWith('/admin/products');
   });
 
+  it('gives the login up when the page is left, instead of navigating later', () => {
+    const component = create('/admin/products');
+
+    component.login();
+    component.ngOnDestroy();
+
+    expect(answer.observed).toBeFalse();
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
+  });
+
   it('says on the card what went wrong, and lets you try again', () => {
     const component = create();
 
