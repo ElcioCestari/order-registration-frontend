@@ -11,6 +11,13 @@ export const STOCK_MAX = 1_000_000;
 // (CustomerSignUpRequestDTO) has these, and the plan asks for one rule on both screens.
 /** @Size(max = 50) on username. */
 export const USERNAME_MAX = 50;
-/** @Size(min = 8, max = 72) on password; 72 is where bcrypt stops reading. */
+/** @Size(max = 100) on name. */
+export const NAME_MAX = 100;
+/** @Size(max = 254) on email. */
+export const EMAIL_MAX = 254;
+/**
+ * @Size(min = 8, max = 72) on password. The DTO counts characters, but BCrypt refuses more than 72 bytes
+ * and the API then answers 500, so the forms count bytes (see maxBytes): "ç" is two, an emoji four.
+ */
 export const PASSWORD_MIN = 8;
 export const PASSWORD_MAX = 72;

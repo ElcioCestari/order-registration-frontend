@@ -1,8 +1,21 @@
 import { FormControl } from '@angular/forms';
-import { integer, maxDecimals, notBlank } from './validators';
+import { integer, maxBytes, maxDecimals, noColon, notBlank } from './validators';
 
 describe('validators', () => {
   const errorsOf = (validator: (control: FormControl) => unknown, value: unknown) => validator(new FormControl(value));
+
+  it('maxBytes counts bytes, not characters', () => {
+    expect(errorsOf(maxBytes(4), 'abcd')).toBeNull();
+    expect(errorsOf(maxBytes(4), 'çç')).toBeNull();
+    expect(errorsOf(maxBytes(4), 'ççç')).toEqual({ maxBytes: { max: 4 } });
+    expect(errorsOf(maxBytes(4), '')).toBeNull();
+  });
+
+  it('noColon refuses the character that separates username and password in HTTP Basic', () => {
+    expect(errorsOf(noColon, 'ana:maria')).toEqual({ colon: true });
+    expect(errorsOf(noColon, 'ana.maria')).toBeNull();
+    expect(errorsOf(noColon, null)).toBeNull();
+  });
 
   describe('notBlank', () => {
     it("refuses a value made only of spaces, which the backend's @NotEmpty would take", () => {

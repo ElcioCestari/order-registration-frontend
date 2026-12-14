@@ -42,7 +42,7 @@ describe('UserCreateComponent', () => {
       expect(errorsOf('password')).toEqual(jasmine.objectContaining({ minlength: jasmine.anything() }));
 
       fill({ password: 'x'.repeat(73) });
-      expect(errorsOf('password')).toEqual(jasmine.objectContaining({ maxlength: jasmine.anything() }));
+      expect(errorsOf('password')).toEqual({ maxBytes: { max: 72 } });
     });
 
     it('wants a username of at most 50 characters, not only spaces', () => {
@@ -51,6 +51,12 @@ describe('UserCreateComponent', () => {
 
       fill({ username: '   ' });
       expect(errorsOf('username')).toEqual({ blank: true });
+    });
+
+    it('refuses ":" in the username: that account could never sign in', () => {
+      fill({ username: 'ana:maria' });
+
+      expect(errorsOf('username')).toEqual({ colon: true });
     });
 
     it('wants at least one role', () => {

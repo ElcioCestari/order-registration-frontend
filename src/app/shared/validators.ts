@@ -12,6 +12,19 @@ export const notBlank: ValidatorFn = (control: AbstractControl): ValidationError
     ? { blank: true }
     : null;
 
+/** At most `max` bytes in UTF-8, where "ç" takes two: for a limit the server applies to bytes. */
+export function maxBytes(max: number): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null =>
+    isEmpty(control.value) || new TextEncoder().encode(control.value).length <= max ? null : { maxBytes: { max } };
+}
+
+/**
+ * No ":" in a username. HTTP Basic sends "username:password" and the server splits at the first one, so an
+ * account with it could be created but never sign in.
+ */
+export const noColon: ValidatorFn = (control: AbstractControl): ValidationErrors | null =>
+  typeof control.value === 'string' && control.value.includes(':') ? { colon: true } : null;
+
 /** At most `max` decimal places: prices are in cents. */
 export function maxDecimals(max: number): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
