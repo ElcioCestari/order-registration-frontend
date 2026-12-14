@@ -8,6 +8,7 @@ import { finalize, map, Observable, take } from 'rxjs';
 import { User } from '../../../core/model/user';
 import { PendingActions } from '../../../core/pending-actions';
 import { AuthService } from '../../../core/services/auth.service';
+import { errorReason } from '../../../core/http/api-error';
 import { SnackbarService } from '../../../core/services/snackbar.service';
 import { confirmAction } from '../../../shared/ui/confirm-dialog.component';
 import { isLastAdmin } from '../../admin-rules';
@@ -25,6 +26,8 @@ export class UserListComponent implements OnInit {
   readonly isHandset$ = this.responsive.observe('(max-width: 599.98px)').pipe(map(state => state.matches));
   loading = false;
   loadError = false;
+  /** Why it did not load. */
+  loadErrorReason = '';
   /** Rows with the delete confirmation open or the request in flight; their menu is disabled. */
   readonly pending = new PendingActions();
 
@@ -95,7 +98,10 @@ export class UserListComponent implements OnInit {
       )
       .subscribe({
         next: list => (this.list.data = list),
-        error: () => (this.loadError = true)
+        error: err => {
+          this.loadError = true;
+          this.loadErrorReason = errorReason(err);
+        }
       });
   }
 

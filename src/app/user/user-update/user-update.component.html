@@ -55,7 +55,7 @@
   <app-error-state
     *ngIf="loadError; else loading"
     title="Não foi possível carregar o usuário"
-    message="Ele pode ter sido excluído, ou a conexão falhou."
+    [message]="loadErrorReason"
     (retry)="retry()"
   ></app-error-state>
   <ng-template #loading><app-loading label="Carregando o usuário"></app-loading></ng-template>

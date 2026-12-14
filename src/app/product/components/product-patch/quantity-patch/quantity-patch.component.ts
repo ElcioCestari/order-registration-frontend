@@ -81,12 +81,9 @@ export class QuantityPatchComponent implements OnInit {
         error: err => {
           this.saving = false;
           this.dialogRef.disableClose = false;
-          this.snackBar.showError(
-            err?.status === 409
-              ? 'A quantidade não pode ficar abaixo do que está reservado para pedidos.'
-              : 'Algo deu errado!',
-            err
-          );
+          this.snackBar.showError('Não foi possível atualizar o estoque', err, {
+            409: 'A quantidade não pode ficar abaixo do que está reservado para pedidos.'
+          });
         }
       });
   }

@@ -3,6 +3,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { basicAuthHeader, UserService } from '../service/user.service';
 import { take } from 'rxjs';
+import { errorReason } from '../../core/http/api-error';
 import { SnackbarService } from '../../core/services/snackbar.service';
 import { Role } from '../../core/model/role';
 import { AuthService } from '../../core/services/auth.service';
@@ -26,6 +27,8 @@ export class UserUpdateComponent implements OnInit {
   /** The form only shows once the user has loaded: an empty one could be saved over the account (B18). */
   loaded = false;
   loadError = false;
+  /** Why it did not load. */
+  loadErrorReason = '';
   showPassword = false;
   readonly PASSWORD_MIN = PASSWORD_MIN;
   readonly PASSWORD_MAX = PASSWORD_MAX;
@@ -68,7 +71,10 @@ export class UserUpdateComponent implements OnInit {
           this.user = { id: userSystem.id, password: '', authorities: userSystem.authorities };
           this.loaded = true;
         },
-        error: () => (this.loadError = true)
+        error: err => {
+          this.loadError = true;
+          this.loadErrorReason = errorReason(err, { 404: 'Ele não existe mais: pode ter sido excluído.' });
+        }
       });
   }
 
@@ -127,7 +133,6 @@ export class UserUpdateComponent implements OnInit {
         next: () => (this.isSelf ? this.refreshOwnSession() : this.done('Usuário atualizado!', ['/user/list'])),
         error: err => {
           this.saving = false;
-
           this.snackBar.showError('Não foi possível salvar o usuário', err);
         }
       });
