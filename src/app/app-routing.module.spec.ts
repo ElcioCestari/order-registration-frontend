@@ -12,6 +12,7 @@ import { ProductListComponent } from './features/admin/products/product-list/pro
 import { ProductUpdateComponent } from './features/admin/products/product-update/product-update.component';
 import { SignUpComponent } from './features/auth/sign-up/sign-up.component';
 import { UserLoginComponent } from './features/auth/user-login/user-login.component';
+import { CartComponent } from './features/cart/cart/cart.component';
 import { CatalogComponent } from './features/catalog/catalog/catalog.component';
 import { UserUpdateComponent } from './features/admin/users/user-update/user-update.component';
 
@@ -122,6 +123,17 @@ describe('App routes', () => {
       await router.navigateByUrl('/sign-up?returnUrl=%2Fcatalog');
 
       expect(router.url).toBe('/login?returnUrl=%2Fcatalog');
+    });
+
+    it('opens the cart for a customer only: an ADMIN does not buy', async () => {
+      signIn(Role.CUSTOMER);
+      await router.navigateByUrl('/cart');
+      expect(page().component).toBe(CartComponent);
+
+      await router.navigateByUrl('/login');
+      signIn(Role.ADMIN);
+      await router.navigateByUrl('/cart');
+      expect(router.url).toBe('/');
     });
 
     it('keeps a customer out of the admin', async () => {

@@ -33,6 +33,27 @@
   flex: 1;
 }
 
+.cart {
+  position: relative;
+  flex: none;
+  color: var(--color-text-secondary);
+}
+
+.units {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary-600);
+  color: var(--color-text-on-primary);
+  font: var(--text-small);
+  font-weight: 600;
+  text-align: center;
+  box-sizing: border-box;
+}
+
 .user-button {
   display: flex;
   align-items: center;
@@ -86,8 +107,17 @@
     padding: 0 var(--space-2);
   }
 
+  /* on one line, beside the menu, the cart and the account */
+  .brand {
+    gap: var(--space-2);
+    font: var(--text-body-strong);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
   /* the avatar is enough on a phone */
-  .user-name {
+  .user-name,
+  .user-button mat-icon {
     display: none;
   }
 }

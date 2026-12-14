@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { map } from 'rxjs';
 import { UserService } from '../../api/user.service';
+import { CartStore } from '../../cart/cart.store';
+import { Role } from '../../model/role';
 import { AuthService } from '../../services/auth.service';
 import { initials, roleLabel } from '../user-display';
 
@@ -23,7 +25,15 @@ export class TopbarComponent {
     )
   );
 
-  constructor(private readonly auth: AuthService, private readonly users: UserService) {}
+  /** Only a customer has a cart. */
+  readonly isCustomer$ = this.auth.current$.pipe(map(session => !!session?.authorities.includes(Role.CUSTOMER)));
+  readonly units$ = this.cart.units$;
+
+  constructor(
+    private readonly auth: AuthService,
+    private readonly users: UserService,
+    private readonly cart: CartStore
+  ) {}
 
   logout(): void {
     this.users.logout();

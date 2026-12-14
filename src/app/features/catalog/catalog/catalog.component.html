@@ -36,7 +36,22 @@
         <span class="category">{{ product.category | categoryLabel }}</span>
         <h2 class="name">{{ product.name }}</h2>
         <p *ngIf="product.description" class="description">{{ product.description }}</p>
-        <span class="price">{{ product.unitPurchaseSale | currency }}</span>
+        <div class="buy">
+          <span class="price">{{ product.unitPurchaseSale | currency }}</span>
+          <ng-container *ngIf="canBuy">
+            <span *ngIf="(inCart$ | async)?.get(product.id) as units" class="in-cart">{{ units }} no carrinho</span>
+            <button
+              type="button"
+              mat-stroked-button
+              color="primary"
+              class="add"
+              [attr.aria-label]="'Adicionar ' + product.name + ' ao carrinho'"
+              (click)="addToCart(product)"
+            >
+              Adicionar
+            </button>
+          </ng-container>
+        </div>
       </div>
     </li>
   </ul>
