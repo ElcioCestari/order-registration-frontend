@@ -125,7 +125,7 @@ export class ProductListComponent implements OnInit, OnDestroy {
       switchMap(page =>
         !this.manage || page.content.length === 0
           ? of<PageResult>({ request, page, stock: [] })
-          : this.inventory.findByProductIds(page.content.map(p => p.id!)).pipe(
+          : this.inventory.findByProductIds(page.content.map(p => p.id)).pipe(
               map((stock): PageResult => ({ request, page, stock })),
               // the products are still worth showing; the stock column shows "-"
               catchError(stockError => of<PageResult>({ request, page, stock: [], stockError }))
@@ -156,7 +156,7 @@ export class ProductListComponent implements OnInit, OnDestroy {
     this.loadError = false;
     this.list.data = result.page.content;
     this.totalElements = result.page.totalElements;
-    this.stock = new Map(result.stock!.map(item => [item.productId, item]));
+    this.stock = new Map((result.stock ?? []).map(item => [item.productId, item]));
     if (result.stockError) {
       this.snackBar.showError('Não foi possível carregar o estoque', result.stockError);
     }
@@ -189,14 +189,14 @@ export class ProductListComponent implements OnInit, OnDestroy {
 
   patchProduct(product: Product): void {
     // one stock dialog per product: a double click would open two, one on top of the other
-    if (!this.pending.start(product.id!)) {
+    if (!this.pending.start(product.id)) {
       return;
     }
     this.openDialogPatchQuantity(product)
       .afterClosed()
       .pipe(take(1))
       .subscribe(saved => {
-        this.pending.end(product.id!);
+        this.pending.end(product.id);
         if (saved === true) {
           this.load();
         }
@@ -205,29 +205,29 @@ export class ProductListComponent implements OnInit, OnDestroy {
 
   /** Asks first: an inactive product leaves the catalog and can no longer be ordered. */
   deactivate(product: Product): void {
-    if (!this.pending.start(product.id!)) {
+    if (!this.pending.start(product.id)) {
       return;
     }
     this.confirmDeactivate(product)
       .pipe(take(1))
       .subscribe(confirmed => {
         if (confirmed) {
-          this.changeStatus(product, this.service.deactivate(product.id!), {
+          this.changeStatus(product, this.service.deactivate(product.id), {
             done: 'Produto inativado!',
             failed: 'Não foi possível inativar o produto'
           });
         } else {
-          this.pending.end(product.id!);
+          this.pending.end(product.id);
         }
       });
   }
 
   /** No confirmation: reactivating is the undo of a deactivation. */
   activate(product: Product): void {
-    if (!this.pending.start(product.id!)) {
+    if (!this.pending.start(product.id)) {
       return;
     }
-    this.changeStatus(product, this.service.activate(product.id!), {
+    this.changeStatus(product, this.service.activate(product.id), {
       done: 'Produto reativado!',
       failed: 'Não foi possível reativar o produto'
     });
@@ -242,7 +242,7 @@ export class ProductListComponent implements OnInit, OnDestroy {
     request
       .pipe(
         take(1),
-        finalize(() => this.pending.end(product.id!))
+        finalize(() => this.pending.end(product.id))
       )
       .subscribe({
         next: () => {
@@ -265,7 +265,7 @@ export class ProductListComponent implements OnInit, OnDestroy {
   openDialogPatchQuantity(product: Product): MatDialogRef<QuantityPatchComponent, boolean> {
     // the dialog reads the current stock itself: the table may be stale (or lack it), and starting from a
     // wrong number, 0 in particular, could wipe the real stock if saved without a look
-    const data: QuantityPatchData = { productId: product.id!, name: product.name };
+    const data: QuantityPatchData = { productId: product.id, name: product.name };
     return this.dialog.open(QuantityPatchComponent, { width: '450px', data });
   }
 }

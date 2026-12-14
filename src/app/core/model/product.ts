@@ -8,7 +8,7 @@ export type ProductStatus = 'ACTIVE' | 'INACTIVE';
  * core/api/product-api.ts converts. Its stock is not here: see Inventory.
  */
 export interface Product {
-  id?: string;
+  id: string;
   name: string;
   description?: string;
   /** Cost price: only the ADMIN view (/admin/products) has it. */
@@ -18,3 +18,6 @@ export interface Product {
   /** Only the ADMIN view (/admin/products) has it. */
   status?: ProductStatus;
 }
+
+/** A product still to be created: the API gives it the id and the status. */
+export type NewProduct = Omit<Product, 'id' | 'status'>;

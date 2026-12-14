@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Page } from '../model/page';
-import { Product, ProductStatus } from '../model/product';
+import { NewProduct, Product, ProductStatus } from '../model/product';
 import { CatalogProductResponse, ProductResponse, toProduct, toProductRequest } from './product-api';
 
 /**
@@ -19,7 +19,7 @@ export class ProductService {
   private adminUrl = `${environment.apiUrl}/admin/products`;
   constructor(private readonly http: HttpClient) {}
 
-  save(product: Product): Observable<Product> {
+  save(product: NewProduct): Observable<Product> {
     return this.http.post<ProductResponse>(this.adminUrl, toProductRequest(product)).pipe(map(toProduct));
   }
 

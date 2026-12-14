@@ -70,7 +70,8 @@ export class QuantityPatchComponent implements OnInit, OnDestroy {
   }
 
   update() {
-    if (!this.canSave) {
+    const physical = this.physical;
+    if (physical === undefined || this.saving) {
       return;
     }
     this.saving = true;
@@ -78,7 +79,7 @@ export class QuantityPatchComponent implements OnInit, OnDestroy {
     // list would not reload to show it
     this.dialogRef.disableClose = true;
     this.inventory
-      .setPhysical(this.data.productId, this.physical!)
+      .setPhysical(this.data.productId, physical)
       .pipe(take(1))
       .subscribe({
         next: () => {

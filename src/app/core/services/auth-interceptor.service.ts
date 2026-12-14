@@ -17,7 +17,7 @@ export class AuthInterceptorService implements HttpInterceptor {
     private readonly snackBar: SnackbarService
   ) {}
 
-  intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+  intercept(req: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
     // Credentials only go to our API, never to other hosts
     const toApi = isApiUrl(req.url, environment.apiUrl);
     const session = this.auth.session;
@@ -34,7 +34,7 @@ export class AuthInterceptorService implements HttpInterceptor {
     );
   }
 
-  private handleAuthError(error: HttpErrorResponse, req: HttpRequest<any>): void {
+  private handleAuthError(error: HttpErrorResponse, req: HttpRequest<unknown>): void {
     if (error.status === 401 && !req.url.endsWith('/users/login')) {
       // Only if the refused credentials are still the session's (B16). When requests fail together, the
       // first 401 ends the session and the others find nothing to end: one message, one navigation. And a
