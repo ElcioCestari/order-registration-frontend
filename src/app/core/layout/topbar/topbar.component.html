@@ -17,6 +17,21 @@
 
   <span class="spacer"></span>
 
+  <ng-container *ngIf="isCustomer$ | async">
+    <!-- in an object because *ngIf would hide the link at 0 -->
+    <a
+      *ngIf="{ units: (units$ | async) || 0 } as cart"
+      mat-icon-button
+      class="cart"
+      routerLink="/cart"
+      [attr.aria-label]="cart.units === 1 ? 'Carrinho, 1 unidade' : 'Carrinho, ' + cart.units + ' unidades'"
+    >
+      <mat-icon aria-hidden="true">shopping_cart</mat-icon>
+      <!-- not matBadge: its circle has a fixed size, and cut "99+" to "9…" -->
+      <span *ngIf="cart.units > 0" class="units" aria-hidden="true">{{ cart.units > 99 ? '99+' : cart.units }}</span>
+    </a>
+  </ng-container>
+
   <ng-container *ngIf="user$ | async as user; else visitor">
     <button
       type="button"

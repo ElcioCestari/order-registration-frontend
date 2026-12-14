@@ -1,9 +1,13 @@
+import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { ElementRef } from '@angular/core';
 import { ActivatedRoute, convertToParamMap, ParamMap, Params, Router } from '@angular/router';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, firstValueFrom, of, Subject } from 'rxjs';
 import { ProductService } from '../../../core/api/product.service';
+import { AddResult, CartStore } from '../../../core/cart/cart.store';
 import { Page } from '../../../core/model/page';
 import { Product } from '../../../core/model/product';
+import { AuthService } from '../../../core/services/auth.service';
+import { SnackbarService } from '../../../core/services/snackbar.service';
 import { CatalogComponent } from './catalog.component';
 
 /** A page of the API; the catalog asks for 12 at a time. */
@@ -27,6 +31,9 @@ describe('CatalogComponent', () => {
   let address: BehaviorSubject<ParamMap>;
   let router: jasmine.SpyObj<Router>;
   let host: jasmine.SpyObj<HTMLElement>;
+  let cart: jasmine.SpyObj<CartStore>;
+  let snackBar: jasmine.SpyObj<SnackbarService>;
+  let announcer: jasmine.SpyObj<LiveAnnouncer>;
   let component: CatalogComponent;
 
   const open = (params: Params) => address.next(convertToParamMap(params));
@@ -43,7 +50,13 @@ describe('CatalogComponent', () => {
     router = jasmine.createSpyObj<Router>('Router', ['navigate']);
     host = jasmine.createSpyObj<HTMLElement>('HTMLElement', ['scrollIntoView']);
     const route = { queryParamMap: address } as unknown as ActivatedRoute;
-    component = new CatalogComponent(products, route, router, new ElementRef(host));
+    const auth = jasmine.createSpyObj<AuthService>('AuthService', { hasAnyRole: true });
+    cart = jasmine.createSpyObj<CartStore>('CartStore', ['add'], {
+      lines$: of([{ productId: 'A', name: 'A', unitPrice: 10, quantity: 2 }])
+    });
+    snackBar = jasmine.createSpyObj<SnackbarService>('SnackbarService', ['show']);
+    announcer = jasmine.createSpyObj<LiveAnnouncer>('LiveAnnouncer', ['announce']);
+    component = new CatalogComponent(products, route, router, new ElementRef(host), auth, cart, snackBar, announcer);
   });
 
   afterEach(() => component.ngOnDestroy());
@@ -175,6 +188,37 @@ describe('CatalogComponent', () => {
     open({ page: '2', sort: 'price-asc' });
     reads[2].next(page(['C'], 1));
     expect(host.scrollIntoView).toHaveBeenCalledTimes(1);
+  });
+
+  describe('the cart', () => {
+    const product = { id: 'A', name: 'Mouse' } as Product;
+
+    it('says how many units it has of each product', async () => {
+      expect([...(await firstValueFrom(component.inCart$))]).toEqual([['A', 2]]);
+    });
+
+    it('takes a product, and says so to who cannot see the number change', () => {
+      cart.add.and.returnValue('added');
+      component.addToCart(product);
+
+      expect(cart.add).toHaveBeenCalledOnceWith(product);
+      expect(announcer.announce).toHaveBeenCalledOnceWith('Mouse adicionado ao carrinho');
+      expect(snackBar.show).not.toHaveBeenCalled();
+    });
+
+    const refusals: [AddResult, string][] = [
+      ['too-many-products', 'O carrinho aceita até 50 produtos diferentes'],
+      ['too-many-units', 'O carrinho aceita até 999 unidades de cada produto']
+    ];
+    refusals.forEach(([result, message]) => {
+      it(`explains a refusal: ${result}`, () => {
+        cart.add.and.returnValue(result);
+        component.addToCart(product);
+
+        expect(snackBar.show).toHaveBeenCalledOnceWith(message, false);
+        expect(announcer.announce).not.toHaveBeenCalled();
+      });
+    });
   });
 
   it('gives up the request when the page is left', () => {

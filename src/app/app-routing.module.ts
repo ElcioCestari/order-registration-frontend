@@ -52,6 +52,13 @@ export const routes: Routes = [
     data: { roles: [Role.CUSTOMER, Role.ADMIN] }
   },
   {
+    path: 'cart',
+    loadChildren: () => import('./features/cart/cart.module').then(m => m.CartModule),
+    canActivate: [RoleGuard],
+    // an ADMIN sees the catalog but does not buy: POST /orders is the customer's
+    data: { roles: [Role.CUSTOMER] }
+  },
+  {
     path: 'admin',
     loadChildren: () => import('./features/admin/admin.module').then(m => m.AdminModule),
     // canLoad refuses before the download, but is not asked again once the module is here;

@@ -13,6 +13,8 @@ import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { BehaviorSubject, map } from 'rxjs';
 import { UserService } from '../../api/user.service';
+import { CartStore } from '../../cart/cart.store';
+import { Category } from '../../model/category';
 import { Role } from '../../model/role';
 import { AuthService } from '../../services/auth.service';
 import { SidebarComponent } from '../sidebar/sidebar.component';
@@ -114,7 +116,34 @@ describe('ShellComponent', () => {
 
       expect(text('.avatar')).toEqual(['ET']);
       expect(text('.user-name')).toEqual(['elcio.taira']);
-      expect(text('.item span')).toEqual(['Catálogo']);
+      expect(text('.item span')).toEqual(['Catálogo', 'Carrinho']);
+    });
+
+    it('counts the units in the cart of a customer, up to 99', () => {
+      loginAs(Role.CUSTOMER);
+      render();
+      const cart = TestBed.inject(CartStore);
+      const link = () => fixture.debugElement.query(By.css('.cart')).nativeElement as HTMLElement;
+      const badge = () => link().querySelector('.units')?.textContent?.trim();
+      expect(link().getAttribute('aria-label')).toBe('Carrinho, 0 unidades');
+      expect(badge()).toBeUndefined();
+
+      cart.add({ id: 'p1', name: 'Mouse', unitPurchaseSale: 50, category: Category.ELETRONIC });
+      fixture.detectChanges();
+      expect(link().getAttribute('aria-label')).toBe('Carrinho, 1 unidade');
+      expect(badge()).toBe('1');
+
+      cart.setQuantity('p1', 100);
+      fixture.detectChanges();
+      expect(badge()).toBe('99+');
+      expect(link().getAttribute('aria-label')).toBe('Carrinho, 100 unidades');
+    });
+
+    it('has no cart for an ADMIN, who does not buy', () => {
+      loginAs(Role.ADMIN);
+      render();
+
+      expect(fixture.debugElement.query(By.css('.cart'))).toBeNull();
     });
 
     it('follows login and logout without a reload', () => {

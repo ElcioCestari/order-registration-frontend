@@ -1,11 +1,17 @@
+import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Component, ElementRef, OnDestroy, OnInit } from '@angular/core';
 import { PageEvent } from '@angular/material/paginator';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { catchError, combineLatest, map, Observable, of, startWith, Subject, switchMap, takeUntil, tap } from 'rxjs';
+import { ORDER_PRODUCTS_MAX, ORDER_UNITS_MAX } from '../../../core/api/limits';
 import { ProductService } from '../../../core/api/product.service';
+import { CartStore } from '../../../core/cart/cart.store';
 import { errorReason } from '../../../core/http/api-error';
 import { Page } from '../../../core/model/page';
 import { Product } from '../../../core/model/product';
+import { Role } from '../../../core/model/role';
+import { AuthService } from '../../../core/services/auth.service';
+import { SnackbarService } from '../../../core/services/snackbar.service';
 
 /** Fills the last row whether the grid has 1, 2, 3 or 4 columns. */
 export const PAGE_SIZE = 12;
@@ -56,6 +62,13 @@ export class CatalogComponent implements OnInit, OnDestroy {
   /** Why the page did not load. */
   loadError?: string;
 
+  /** An ADMIN sees the catalog, but only a customer buys. */
+  readonly canBuy = this.auth.hasAnyRole([Role.CUSTOMER]);
+  /** Units in the cart, by product. */
+  readonly inCart$ = this.cart.lines$.pipe(
+    map(lines => new Map(lines.map(({ productId, quantity }) => [productId, quantity])))
+  );
+
   /** The page of the products on screen, to know when they changed for another one. */
   private shownPage?: number;
   private readonly retries = new Subject<void>();
@@ -65,7 +78,11 @@ export class CatalogComponent implements OnInit, OnDestroy {
     private readonly service: ProductService,
     private readonly route: ActivatedRoute,
     private readonly router: Router,
-    private readonly host: ElementRef<HTMLElement>
+    private readonly host: ElementRef<HTMLElement>,
+    private readonly auth: AuthService,
+    private readonly cart: CartStore,
+    private readonly snackBar: SnackbarService,
+    private readonly announcer: LiveAnnouncer
   ) {}
 
   ngOnInit(): void {
@@ -108,6 +125,22 @@ export class CatalogComponent implements OnInit, OnDestroy {
   /** From the first page: page 3 of one order has nothing to do with page 3 of another. */
   sortBy(sort: Sort): void {
     this.navigate({ page: 0, sort });
+  }
+
+  /** One unit at a time; the quantity is changed in the cart. */
+  addToCart(product: Product): void {
+    switch (this.cart.add(product)) {
+      case 'added':
+        // the numbers on the card and on the topbar show it; a snackbar would cover the topbar's
+        this.announcer.announce(`${product.name} adicionado ao carrinho`);
+        break;
+      case 'too-many-products':
+        this.snackBar.show(`O carrinho aceita até ${ORDER_PRODUCTS_MAX} produtos diferentes`, false);
+        break;
+      case 'too-many-units':
+        this.snackBar.show(`O carrinho aceita até ${ORDER_UNITS_MAX} unidades de cada produto`, false);
+        break;
+    }
   }
 
   retry(): void {

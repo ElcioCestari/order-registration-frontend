@@ -35,6 +35,11 @@ export class ProductService {
       .pipe(map(toProductPage));
   }
 
+  /** One product as it is for sale now; 404 when it is not, even if the ADMIN still sees it. */
+  readFromCatalog(id: string): Observable<Product> {
+    return this.http.get<CatalogProductResponse>(`${this.catalogUrl}/${id}`).pipe(map(toProduct));
+  }
+
   /**
    * The management view, with the cost price and the inactive products (ADMIN only).
    *

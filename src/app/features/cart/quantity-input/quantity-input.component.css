@@ -1,0 +1,51 @@
+.quantity {
+  display: inline-flex;
+  align-items: stretch;
+  height: 44px; /* touch target */
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  box-sizing: border-box;
+}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-primary-600);
+  cursor: pointer;
+}
+
+.step:hover:not(:disabled) {
+  background-color: var(--color-primary-50);
+}
+
+.step:disabled {
+  color: var(--color-text-disabled);
+  cursor: default;
+}
+
+.field {
+  width: 44px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text);
+  font: var(--text-body-strong);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  appearance: textfield;
+}
+
+/* the browser's own arrows, beside buttons that do the same */
+.field::-webkit-inner-spin-button,
+.field::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}

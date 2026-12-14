@@ -95,9 +95,27 @@
 }
 
 /* at the bottom, so the prices of a row line up whatever the descriptions */
-.price {
+.buy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-2);
   margin-top: auto;
   padding-top: var(--space-2);
+}
+
+.in-cart {
+  color: var(--color-text-secondary);
+  font: var(--text-small);
+}
+
+.add {
+  flex: 1 0 100%;
+  margin-top: var(--space-2);
+}
+
+.price {
   color: var(--color-text);
   font: var(--text-price);
   font-variant-numeric: tabular-nums;

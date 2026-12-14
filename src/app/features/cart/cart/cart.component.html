@@ -1,0 +1,75 @@
+<app-page-header title="Carrinho" [subtitle]="lines.length > 0 ? 'Confira antes de fazer o pedido' : undefined">
+</app-page-header>
+
+<app-empty-state
+  *ngIf="lines.length === 0; else filled"
+  class="card"
+  icon="shopping_cart"
+  title="Seu carrinho está vazio"
+  message="Os produtos que você adicionar no catálogo aparecem aqui."
+>
+  <a mat-flat-button color="primary" routerLink="/catalog">Ver o catálogo</a>
+</app-empty-state>
+
+<ng-template #filled>
+  <p *ngIf="checkError" class="notice warning" role="alert">
+    <span>Não foi possível conferir todos os preços. {{ checkError }}</span>
+    <button type="button" mat-button color="primary" [disabled]="checking" (click)="retry()">Tentar de novo</button>
+  </p>
+  <p *ngIf="hasUnavailable" class="notice error" role="alert">
+    Há produtos que saíram do catálogo. Eles não entram no total nem podem ser pedidos.
+  </p>
+
+  <div class="columns">
+    <section class="card products" aria-label="Produtos no carrinho" [attr.aria-busy]="checking">
+      <app-loading *ngIf="checking" class="checking" label="Conferindo preços"></app-loading>
+      <ul class="lines">
+        <li *ngFor="let line of lines; trackBy: byProduct" class="line" [class.unavailable]="isUnavailable(line)">
+          <div class="about">
+            <h2 class="name">{{ line.name }}</h2>
+            <span *ngIf="isUnavailable(line); else price" class="gone">Não está mais à venda</span>
+            <ng-template #price>
+              <span class="unit-price">{{ line.unitPrice | currency }} cada</span>
+              <span *ngIf="oldPrice(line) as old" class="changed">O preço mudou: era {{ old | currency }}</span>
+            </ng-template>
+          </div>
+          <app-quantity-input
+            *ngIf="!isUnavailable(line)"
+            class="quantity"
+            [value]="line.quantity"
+            [max]="UNITS_MAX"
+            [product]="line.name"
+            (valueChange)="setQuantity(line, $event)"
+          ></app-quantity-input>
+          <span *ngIf="!isUnavailable(line)" class="subtotal">{{ subtotal(line) | currency }}</span>
+          <button
+            type="button"
+            mat-icon-button
+            class="remove"
+            [attr.aria-label]="'Remover ' + line.name"
+            matTooltip="Remover"
+            (click)="remove(line)"
+          >
+            <mat-icon aria-hidden="true">delete</mat-icon>
+          </button>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card summary" aria-labelledby="summary-title">
+      <h2 id="summary-title" class="summary-title">Resumo</h2>
+      <dl class="figures">
+        <div class="figure">
+          <dt>Unidades</dt>
+          <dd>{{ units | number }}</dd>
+        </div>
+        <div class="figure total">
+          <dt>Total estimado</dt>
+          <dd>{{ total | currency }}</dd>
+        </div>
+      </dl>
+      <p class="hint">Os preços e o estoque são confirmados ao fazer o pedido.</p>
+      <a mat-stroked-button color="primary" routerLink="/catalog">Continuar comprando</a>
+    </section>
+  </div>
+</ng-template>
