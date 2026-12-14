@@ -99,6 +99,15 @@ describe('ProductUpdateComponent', () => {
     expect(component.saving).toBeFalse();
   });
 
+  it('does not pull the user back to the list when they left while it saved', () => {
+    reads[0].next(stored);
+    component.update(edited);
+    component.ngOnDestroy();
+    updated.next(stored);
+
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+
   it('goes back to the list once saved', () => {
     reads[0].next(stored);
     component.update(edited);

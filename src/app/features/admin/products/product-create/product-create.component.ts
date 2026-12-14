@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { Product } from '../../../../core/model/product';
 import { Router } from '@angular/router';
 import { ProductService } from '../../../../core/api/product.service';
@@ -23,7 +23,7 @@ function toProduct(value: ProductFormValue): Product {
   selector: 'app-product-create',
   templateUrl: './product-create.component.html'
 })
-export class ProductCreateComponent {
+export class ProductCreateComponent implements OnDestroy {
   /**
    * True from the first "salvar" on. It goes back to false only if the product could not be created: once
    * it exists the page is left, and a second save would create a duplicate (products have no unique key).
@@ -31,6 +31,11 @@ export class ProductCreateComponent {
   saving = false;
   /** Fields the API refused in the last attempt. */
   fieldErrors: FieldErrors = {};
+  /**
+   * The page was left with the save still on its way (the sidebar stays clickable). The save goes on, as
+   * cancelling would not undo it on the server, and its message still shows; only the navigation is off.
+   */
+  private left = false;
 
   constructor(
     private readonly router: Router,
@@ -38,6 +43,10 @@ export class ProductCreateComponent {
     private readonly inventory: InventoryService,
     private readonly snackBar: SnackbarService
   ) {}
+
+  ngOnDestroy(): void {
+    this.left = true;
+  }
 
   cancel(): void {
     this.router.navigate(['/admin/products']);
@@ -79,13 +88,19 @@ export class ProductCreateComponent {
         next: () => this.done('Produto salvo!'),
         error: err => {
           this.snackBar.showError('Produto salvo, mas o estoque não: ajuste a quantidade pela lista', err);
-          this.router.navigate(['/admin/products']);
+          this.backToList();
         }
       });
   }
 
   private done(message: string): void {
     this.snackBar.show(message);
-    this.router.navigate(['/admin/products']);
+    this.backToList();
+  }
+
+  private backToList(): void {
+    if (!this.left) {
+      this.router.navigate(['/admin/products']);
+    }
   }
 }

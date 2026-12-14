@@ -85,6 +85,28 @@ describe('ProductCreateComponent submitting once', () => {
   });
 });
 
+describe('ProductCreateComponent left while saving', () => {
+  it('still saves the initial stock and says so, without pulling the user back to the list', () => {
+    const saved = new Subject<Product>();
+    const stockSet = new Subject<Inventory>();
+    const products = jasmine.createSpyObj<ProductService>('ProductService', { save: saved });
+    const inventory = jasmine.createSpyObj<InventoryService>('InventoryService', { setPhysical: stockSet });
+    const router = jasmine.createSpyObj<Router>('Router', ['navigate']);
+    const snackBar = jasmine.createSpyObj<SnackbarService>('SnackbarService', ['show', 'showError']);
+    const component = new ProductCreateComponent(router, products, inventory, snackBar);
+
+    component.save(withStock);
+    component.ngOnDestroy();
+    saved.next({ id: 'p1' } as Product);
+    stockSet.next({} as Inventory);
+
+    // cancelling the first request on leaving would have left the product without its stock
+    expect(inventory.setPhysical).toHaveBeenCalledOnceWith('p1', 5);
+    expect(snackBar.show).toHaveBeenCalledOnceWith('Produto salvo!');
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+});
+
 describe('ProductCreateComponent saving', () => {
   it('sends only the product fields: the initial stock goes to the inventory afterwards', () => {
     const products = jasmine.createSpyObj<ProductService>('ProductService', { save: new Subject<Product>() });

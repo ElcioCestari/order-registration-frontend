@@ -115,6 +115,25 @@ describe('UserCreateComponent', () => {
       expect(users.save).toHaveBeenCalledTimes(2);
     });
 
+    it('does not pull the user back to the list when they left while it saved', () => {
+      fill();
+      component.save();
+      component.ngOnDestroy();
+      saved.next({ username: 'ana', authorities: [Role.CUSTOMER] });
+
+      expect(snackBar.show).toHaveBeenCalledOnceWith('Usuário criado!');
+      expect(router.navigate).not.toHaveBeenCalled();
+    });
+
+    it('says the username is taken in a message when the page with the field was left', () => {
+      fill();
+      component.save();
+      component.ngOnDestroy();
+      saved.error({ status: 409 });
+
+      expect(snackBar.showError).toHaveBeenCalledTimes(1);
+    });
+
     it('goes back to the list once created', () => {
       fill();
       component.save();

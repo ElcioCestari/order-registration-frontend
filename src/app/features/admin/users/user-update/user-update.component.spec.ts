@@ -33,7 +33,8 @@ describe('UserUpdateComponent', () => {
     users.refreshSession.and.returnValue(refreshed);
     users.read.and.returnValue(allUsers);
     dialog = jasmine.createSpyObj<MatDialog>('MatDialog', {
-      open: { afterClosed: () => choice } as unknown as MatDialogRef<unknown>
+      open: { afterClosed: () => choice } as unknown as MatDialogRef<unknown>,
+      closeAll: undefined
     });
     snackBar = jasmine.createSpyObj<SnackbarService>('SnackbarService', ['show', 'showError']);
     router = jasmine.createSpyObj<Router>('Router', ['navigate']);
@@ -89,6 +90,41 @@ describe('UserUpdateComponent', () => {
 
       expect(users.refreshSession).not.toHaveBeenCalled();
       expect(router.navigate).toHaveBeenCalledOnceWith(['/admin/users']);
+    });
+  });
+
+  describe('leaving the page while it saves', () => {
+    it('does not pull the user back to the list', () => {
+      const component = editing(bia);
+      component.save();
+      component.ngOnDestroy();
+      updated.next(bia);
+
+      expect(snackBar.show).toHaveBeenCalledOnceWith('Usuário atualizado!');
+      expect(router.navigate).not.toHaveBeenCalled();
+    });
+
+    it('still renews your own session: the old password is already refused', () => {
+      const component = editing(ana);
+      component.user.password = 'new';
+      component.save();
+      component.ngOnDestroy();
+      updated.next(ana);
+
+      expect(users.refreshSession).toHaveBeenCalledOnceWith(basicAuthHeader('ana', 'new'));
+      refreshed.next({ ...ana });
+      expect(router.navigate).not.toHaveBeenCalled();
+    });
+
+    it('opens no confirmation on the next page, and saves nothing', () => {
+      const component = editing(ana);
+      component.user.authorities = [Role.CUSTOMER];
+      component.save();
+      component.ngOnDestroy();
+      allUsers.next([ana, bia, caio]);
+
+      expect(dialog.open).not.toHaveBeenCalled();
+      expect(users.update).not.toHaveBeenCalled();
     });
   });
 
