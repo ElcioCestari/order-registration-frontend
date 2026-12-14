@@ -1,5 +1,5 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { combineLatest, filter, map, startWith } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
@@ -17,11 +17,15 @@ export interface ShellRouteData {
   bare?: boolean;
 }
 
+/**
+ * Not OnPush, on purpose: every page lives inside its router-outlet, and Angular skips all that is below an
+ * OnPush component that has nothing new. An answer from the API would change the page's state and not the
+ * screen: the login stayed at "Entrando…" after a wrong password.
+ */
 @Component({
   selector: 'app-shell',
   templateUrl: './shell.component.html',
-  styleUrls: ['./shell.component.css'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrls: ['./shell.component.css']
 })
 export class ShellComponent {
   // read again after every navigation: the deepest route decides, since that is the page on screen

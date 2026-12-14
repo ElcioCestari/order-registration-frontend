@@ -19,8 +19,10 @@ import { SidebarComponent } from '../sidebar/sidebar.component';
 import { TopbarComponent } from '../topbar/topbar.component';
 import { NARROW_SCREEN, ShellComponent } from './shell.component';
 
-@Component({ template: 'page' })
-class PageComponent {}
+@Component({ template: '{{ text }}' })
+class PageComponent {
+  text = 'page';
+}
 
 describe('ShellComponent', () => {
   let narrow: BehaviorSubject<boolean>;
@@ -192,4 +194,18 @@ describe('ShellComponent', () => {
       expect(sidenav().opened).toBeTrue();
     });
   });
+
+  it('redraws the page when something arrives for it, such as an answer from the API', fakeAsync(() => {
+    render();
+    TestBed.inject(Router).navigateByUrl('/admin/users');
+    flush();
+    fixture.detectChanges();
+    const page = fixture.debugElement.query(By.directive(PageComponent));
+
+    // no click and nothing of the shell's own changed: only the page's state
+    page.componentInstance.text = 'answered';
+    fixture.detectChanges();
+
+    expect(page.nativeElement.textContent).toBe('answered');
+  }));
 });
