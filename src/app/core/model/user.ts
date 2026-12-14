@@ -1,5 +1,5 @@
 /**
- * A user as the app shows it: what UserResponse (user/api/user-api.ts) brings, without the account flags
+ * A user as the app shows it: what UserResponse (core/api/user-api.ts) brings, without the account flags
  * no screen uses. It has no password: the API never sends one back.
  */
 export interface User {

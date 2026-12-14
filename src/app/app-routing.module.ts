@@ -4,7 +4,7 @@ import { ProductsRedirectGuard } from './core/guards/products-redirect.guard';
 import { RoleGuard } from './core/guards/role.guard';
 import { Role } from './core/model/role';
 import { NotFoundComponent } from './core/not-found/not-found.component';
-import { HomeComponent } from './home/home.component';
+import { HomeComponent } from './features/home/home.component';
 
 /**
  * The addresses used before the pages were split by profile: bookmarks and links already sent keep
@@ -34,19 +34,19 @@ export const routes: Routes = [
   { path: '', pathMatch: 'full', component: HomeComponent },
   {
     path: 'login',
-    loadChildren: () => import('./user/login.module').then(m => m.LoginModule),
+    loadChildren: () => import('./features/auth/login.module').then(m => m.LoginModule),
     // a page of its own: no topbar or sidebar around the login card
     data: { bare: true }
   },
   {
     path: 'catalog',
-    loadChildren: () => import('./product/catalog.module').then(m => m.CatalogModule),
+    loadChildren: () => import('./features/catalog/catalog.module').then(m => m.CatalogModule),
     canActivate: [RoleGuard],
     data: { roles: [Role.CUSTOMER, Role.ADMIN] }
   },
   {
     path: 'admin',
-    loadChildren: () => import('./admin/admin.module').then(m => m.AdminModule),
+    loadChildren: () => import('./features/admin/admin.module').then(m => m.AdminModule),
     // canLoad refuses before the download, but is not asked again once the module is here;
     // canActivateChild is asked on every navigation, e.g. after signing in as someone else
     canLoad: [RoleGuard],

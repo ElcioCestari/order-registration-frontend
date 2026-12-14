@@ -12,7 +12,7 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { BehaviorSubject, map } from 'rxjs';
-import { UserService } from '../../../user/service/user.service';
+import { UserService } from '../../api/user.service';
 import { Role } from '../../model/role';
 import { AuthService } from '../../services/auth.service';
 import { SidebarComponent } from '../sidebar/sidebar.component';
