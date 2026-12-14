@@ -22,7 +22,7 @@ jobs:
       # fails when a file is not as "npm run format" leaves it
       - name: Format
         run: npm run format:check
-      # TypeScript only for now; template rules (@angular-eslint) come with step 2.5
+      # TypeScript and templates, accessibility included; a warning fails too
       - name: Lint
         run: npm run lint
       - name: Test

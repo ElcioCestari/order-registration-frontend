@@ -83,7 +83,15 @@
     ></mat-paginator>
   </section>
 
-  <button *ngIf="view.handset" mat-fab color="primary" class="fab-mobile" aria-label="Novo usuário" (click)="newUser()">
+  <button
+    type="button"
+    *ngIf="view.handset"
+    mat-fab
+    color="primary"
+    class="fab-mobile"
+    aria-label="Novo usuário"
+    (click)="newUser()"
+  >
     <mat-icon aria-hidden="true">person_add</mat-icon>
   </button>
 </ng-container>
@@ -96,6 +104,7 @@
 
 <ng-template #actionsMenu let-user>
   <button
+    type="button"
     mat-icon-button
     [matMenuTriggerFor]="menu"
     [attr.aria-label]="'Ações para ' + user.username"
@@ -104,11 +113,11 @@
     <mat-icon aria-hidden="true">more_vert</mat-icon>
   </button>
   <mat-menu #menu="matMenu" xPosition="before">
-    <button mat-menu-item (click)="edit(user)">
+    <button type="button" mat-menu-item (click)="edit(user)">
       <mat-icon aria-hidden="true">edit</mat-icon>
       <span>Editar</span>
     </button>
-    <button mat-menu-item class="danger" (click)="delete(user)">
+    <button type="button" mat-menu-item class="danger" (click)="delete(user)">
       <mat-icon aria-hidden="true">delete</mat-icon>
       <span>Excluir</span>
     </button>

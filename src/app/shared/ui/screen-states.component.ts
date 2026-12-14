@@ -76,7 +76,7 @@ export class EmptyStateComponent {
     <h2 class="title">{{ title }}</h2>
     <p class="message">{{ message }}</p>
     <div class="actions">
-      <button mat-stroked-button color="primary" (click)="retry.emit()">
+      <button type="button" mat-stroked-button color="primary" (click)="retry.emit()">
         <mat-icon aria-hidden="true">refresh</mat-icon>
         Tentar novamente
       </button>

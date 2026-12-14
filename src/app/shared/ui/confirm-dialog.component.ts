@@ -36,8 +36,8 @@ export function confirmAction(dialog: MatDialog, data: ConfirmData): Observable<
     </div>
     <div mat-dialog-actions class="actions">
       <!-- focus starts on Cancelar: Enter right after opening must not confirm a destructive action -->
-      <button mat-button cdkFocusInitial (click)="answer(false)">Cancelar</button>
-      <button mat-flat-button [color]="data.danger ? 'warn' : 'primary'" (click)="answer(true)">
+      <button type="button" mat-button cdkFocusInitial (click)="answer(false)">Cancelar</button>
+      <button type="button" mat-flat-button [color]="data.danger ? 'warn' : 'primary'" (click)="answer(true)">
         {{ data.confirmLabel }}
       </button>
     </div>
