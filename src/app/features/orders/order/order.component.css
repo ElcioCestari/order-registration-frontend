@@ -1,0 +1,69 @@
+:host {
+  display: block;
+}
+
+.notice {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-info-text);
+  background-color: var(--color-info-bg);
+  border: 1px solid var(--color-info-border);
+  border-radius: var(--radius-md);
+  font: var(--text-body);
+}
+
+.card {
+  background-color: var(--color-surface);
+  border: var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+}
+
+.items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item,
+.total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin: 0;
+  padding: var(--space-4);
+  font: var(--text-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.item {
+  border-bottom: var(--border);
+}
+
+.name {
+  margin: 0;
+  font: var(--text-body-strong);
+  overflow-wrap: anywhere;
+}
+
+.units {
+  color: var(--color-text-secondary);
+  font: var(--text-small);
+}
+
+.subtotal {
+  font: var(--text-body-strong);
+  white-space: nowrap;
+}
+
+.amount {
+  font: var(--text-price);
+}
+
+.id {
+  margin: var(--space-4) 0 0;
+  color: var(--color-text-muted);
+  font: var(--text-small);
+  overflow-wrap: anywhere;
+}

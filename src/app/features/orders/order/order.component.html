@@ -1,0 +1,37 @@
+<app-page-header title="Pedido" [subtitle]="order ? 'Feito em ' + (order.createdAt | date: 'short') : undefined">
+  <app-status-badge *ngIf="order" kind="order" [value]="order.status"></app-status-badge>
+</app-page-header>
+
+<ng-container *ngIf="order; else notLoaded">
+  <p *ngIf="order.status === 'PENDING_PAYMENT'" class="notice">
+    Recebemos o seu pedido. Os produtos ficam reservados por cerca de 15 minutos, à espera do pagamento.
+  </p>
+
+  <section class="card" aria-label="Produtos do pedido">
+    <ul class="items">
+      <li *ngFor="let item of order.items" class="item">
+        <div>
+          <h2 class="name">{{ item.productName }}</h2>
+          <span class="units">{{ item.quantity | number }} × {{ item.unitPrice | currency }}</span>
+        </div>
+        <span class="subtotal">{{ item.subtotal | currency }}</span>
+      </li>
+    </ul>
+    <p class="total">
+      <span>Total</span>
+      <strong class="amount">{{ order.total | currency }}</strong>
+    </p>
+  </section>
+
+  <p class="id">Número do pedido: {{ order.id }}</p>
+</ng-container>
+
+<ng-template #notLoaded>
+  <app-error-state
+    *ngIf="loadError; else loading"
+    title="Não foi possível carregar o pedido"
+    [message]="loadError"
+    (retry)="load()"
+  ></app-error-state>
+  <ng-template #loading><app-loading label="Carregando o pedido"></app-loading></ng-template>
+</ng-template>
