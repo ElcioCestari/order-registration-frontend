@@ -93,7 +93,7 @@ describe('product API', () => {
 
     it('converts every product of a page', () => {
       let page: Page<Product> | undefined;
-      service.read(10, 0, true).subscribe(result => (page = result));
+      service.read(10, 0).subscribe(result => (page = result));
 
       http
         .expectOne(req => req.url === `${environment.apiUrl}/admin/products`)
@@ -101,6 +101,17 @@ describe('product API', () => {
 
       expect(page?.content[0].unitPurchaseSale).toBe(199.9);
       expect(page?.totalElements).toBe(1);
+    });
+
+    it('reads the catalog in the order asked for', () => {
+      let page: Page<Product> | undefined;
+      service.readCatalog(12, 1, 'unitPurchaseSale,desc,name').subscribe(result => (page = result));
+
+      const request = http.expectOne(req => req.url === `${environment.apiUrl}/products`);
+      expect(request.request.params.toString()).toBe('size=12&page=1&sort=unitPurchaseSale,desc,name');
+      request.flush({ content: [{ ...adminResponse, unitPurchaseSale: '10.00' }], totalElements: 13 });
+
+      expect(page?.content[0].unitPurchaseSale).toBe(10);
     });
 
     it('converts the product a write returns, and sends the request shape', () => {

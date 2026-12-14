@@ -12,6 +12,7 @@ import { ProductListComponent } from './features/admin/products/product-list/pro
 import { ProductUpdateComponent } from './features/admin/products/product-update/product-update.component';
 import { SignUpComponent } from './features/auth/sign-up/sign-up.component';
 import { UserLoginComponent } from './features/auth/user-login/user-login.component';
+import { CatalogComponent } from './features/catalog/catalog/catalog.component';
 import { UserUpdateComponent } from './features/admin/users/user-update/user-update.component';
 
 describe('App routes', () => {
@@ -70,16 +71,14 @@ describe('App routes', () => {
       expect(page().queryParamMap.get('returnUrl')).toBe('/catalog');
     });
 
-    it('shows the same list as a catalog and as the management', async () => {
+    it('shows the catalog and the management as pages of their own, both to an ADMIN', async () => {
       signIn(Role.ADMIN);
 
       await router.navigateByUrl('/catalog');
-      expect(page().component).toBe(ProductListComponent);
-      expect(page().data['manage']).toBeUndefined();
+      expect(page().component).toBe(CatalogComponent);
 
       await router.navigateByUrl('/admin/products');
       expect(page().component).toBe(ProductListComponent);
-      expect(page().data['manage']).toBeTrue();
     });
 
     it('opens the edit pages with the id', async () => {

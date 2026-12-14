@@ -1,16 +1,13 @@
 <ng-container *ngIf="{ handset: isHandset$ | async } as view">
-  <app-page-header
-    [title]="manage ? 'Produtos' : 'Catálogo'"
-    [subtitle]="manage ? 'Gerencie o catálogo, os preços e o estoque' : 'Produtos disponíveis para pedido'"
-  >
+  <app-page-header title="Produtos" subtitle="Gerencie o catálogo, os preços e o estoque">
     <!-- on a phone, the floating button below takes its place -->
-    <button type="button" *ngIf="manage && !view.handset" mat-flat-button color="primary" (click)="newProduct()">
+    <button type="button" *ngIf="!view.handset" mat-flat-button color="primary" (click)="newProduct()">
       <mat-icon aria-hidden="true">add</mat-icon>
       Novo produto
     </button>
   </app-page-header>
 
-  <section class="card" [class.has-fab]="manage && view.handset" aria-labelledby="product-count">
+  <section class="card" [class.has-fab]="view.handset" aria-labelledby="product-count">
     <div class="toolbar">
       <span id="product-count" class="count">
         {{ totalElements }} {{ totalElements === 1 ? 'produto' : 'produtos' }}
@@ -30,12 +27,10 @@
     <app-empty-state
       *ngIf="isEmpty"
       icon="inventory_2"
-      [title]="manage ? 'Nenhum produto cadastrado' : 'Nenhum produto disponível'"
-      [message]="manage ? 'Cadastre o primeiro produto para ele aparecer no catálogo.' : 'Volte mais tarde.'"
+      title="Nenhum produto cadastrado"
+      message="Cadastre o primeiro produto para ele aparecer no catálogo."
     >
-      <button type="button" *ngIf="manage" mat-stroked-button color="primary" (click)="newProduct()">
-        Novo produto
-      </button>
+      <button type="button" mat-stroked-button color="primary" (click)="newProduct()">Novo produto</button>
     </app-empty-state>
 
     <ng-container *ngIf="list.data.length > 0">
@@ -58,9 +53,7 @@
           </ng-container>
 
           <ng-container matColumnDef="sell">
-            <th mat-header-cell *matHeaderCellDef scope="col" class="numeric">
-              {{ manage ? 'Venda' : 'Preço' }}
-            </th>
+            <th mat-header-cell *matHeaderCellDef scope="col" class="numeric">Venda</th>
             <td mat-cell *matCellDef="let product" class="numeric">{{ product.unitPurchaseSale | currency }}</td>
           </ng-container>
 
@@ -96,17 +89,13 @@
         <li *ngFor="let product of list.data" class="product-card">
           <div class="card-top">
             <span class="name">{{ product.name }}</span>
-            <ng-container *ngIf="manage">
-              <ng-container *ngTemplateOutlet="actionsMenu; context: { $implicit: product }"></ng-container>
-            </ng-container>
+            <ng-container *ngTemplateOutlet="actionsMenu; context: { $implicit: product }"></ng-container>
           </div>
           <span class="meta">{{ product.category | categoryLabel }}</span>
           <div class="card-bottom">
             <span class="price">{{ product.unitPurchaseSale | currency }}</span>
-            <ng-container *ngIf="manage">
-              <ng-container *ngTemplateOutlet="stockCell; context: { $implicit: product }"></ng-container>
-              <app-status-badge kind="product" [value]="product.status || 'ACTIVE'"></app-status-badge>
-            </ng-container>
+            <ng-container *ngTemplateOutlet="stockCell; context: { $implicit: product }"></ng-container>
+            <app-status-badge kind="product" [value]="product.status || 'ACTIVE'"></app-status-badge>
           </div>
         </li>
       </ul>
@@ -125,7 +114,7 @@
 
   <button
     type="button"
-    *ngIf="manage && view.handset"
+    *ngIf="view.handset"
     mat-fab
     color="primary"
     class="fab-mobile"

@@ -12,7 +12,7 @@ import { UserModule } from './users/user.module';
 // Flat on purpose: the parent's canActivateChild runs once per level, so nesting would repeat it
 const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'products' },
-  { path: 'products', component: ProductListComponent, data: { manage: true } },
+  { path: 'products', component: ProductListComponent },
   { path: 'products/new', component: ProductCreateComponent },
   { path: 'products/:id/edit', component: ProductUpdateComponent },
   { path: 'users', component: UserListComponent },

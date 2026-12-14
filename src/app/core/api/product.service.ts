@@ -24,15 +24,24 @@ export class ProductService {
   }
 
   /**
+   * What is for sale, as every profile sees it.
+   *
    * @param page zero-based, as the API expects
-   * @param admin true reads the management view (with the cost price); only an ADMIN may call it
+   * @param sort fields, each with an optional direction: "unitPurchaseSale,desc,name"
    */
-  read(size: number, page: number, admin: boolean): Observable<Page<Product>> {
+  readCatalog(size: number, page: number, sort: string): Observable<Page<Product>> {
     return this.http
-      .get<Page<CatalogProductResponse | ProductResponse>>(admin ? this.adminUrl : this.catalogUrl, {
-        params: { size, page }
-      })
-      .pipe(map(result => ({ ...result, content: result.content.map(toProduct) })));
+      .get<Page<CatalogProductResponse>>(this.catalogUrl, { params: { size, page, sort } })
+      .pipe(map(toProductPage));
+  }
+
+  /**
+   * The management view, with the cost price and the inactive products (ADMIN only).
+   *
+   * @param page zero-based, as the API expects
+   */
+  read(size: number, page: number): Observable<Page<Product>> {
+    return this.http.get<Page<ProductResponse>>(this.adminUrl, { params: { size, page } }).pipe(map(toProductPage));
   }
 
   /**
@@ -65,4 +74,8 @@ export class ProductService {
   activate(id: string): Observable<Product> {
     return this.http.post<ProductResponse>(`${this.adminUrl}/${id}/activate`, null).pipe(map(toProduct));
   }
+}
+
+function toProductPage(page: Page<CatalogProductResponse | ProductResponse>): Page<Product> {
+  return { ...page, content: page.content.map(toProduct) };
 }

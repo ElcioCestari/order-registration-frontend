@@ -6,12 +6,13 @@ import { MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatPaginatorIntl, MatPaginatorModule } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { PageHeaderModule } from './page-header.module';
+import { PortuguesePaginatorIntl } from './paginator-intl';
 import { CategoryLabelPipe, RoleLabelPipe } from './pipes/label.pipes';
 import { ConfirmDialogComponent } from './ui/confirm-dialog.component';
 import { EmptyStateComponent, ErrorStateComponent, LoadingComponent } from './ui/screen-states.component';
@@ -52,6 +53,7 @@ const SHARED = [
 @NgModule({
   declarations: SHARED,
   imports: [CommonModule, ...MATERIAL],
-  exports: [CommonModule, PageHeaderModule, ...MATERIAL, ...SHARED]
+  exports: [CommonModule, PageHeaderModule, ...MATERIAL, ...SHARED],
+  providers: [{ provide: MatPaginatorIntl, useClass: PortuguesePaginatorIntl }]
 })
 export class SharedModule {}

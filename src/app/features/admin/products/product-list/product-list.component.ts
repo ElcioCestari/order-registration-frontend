@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { ProductService } from '../../../../core/api/product.service';
 import { InventoryService } from '../inventory.service';
 import { Inventory } from '../../../../core/model/inventory';
@@ -41,17 +41,11 @@ export const LOW_STOCK = 5;
 })
 export class ProductListComponent implements OnInit, OnDestroy {
   list = new MatTableDataSource<Product>([]);
-  // cost price, stock and status only exist in the management; see setColumns
-  displayedColumns: string[] = ['name', 'category', 'sell'];
-  /** Stock of the products on the current page, by product id (management only). */
+  readonly displayedColumns = ['name', 'category', 'buy', 'sell', 'available', 'status', 'actions'];
+  /** Stock of the products on the current page, by product id. */
   stock = new Map<string, Inventory>();
   /** Below 600 px the table becomes a list of cards; width only, so a phone held sideways counts too. */
   readonly isHandset$ = this.responsive.observe('(max-width: 599.98px)').pipe(map(state => state.matches));
-  /**
-   * The management (/admin/products) instead of the catalog. The route decides, not the role: an ADMIN
-   * who opens /catalog sees what a customer sees.
-   */
-  readonly manage: boolean = this.route.snapshot.data['manage'] === true;
   /** Rows with a dialog open or a request in flight; their buttons are disabled. */
   readonly pending = new PendingActions();
 
@@ -75,12 +69,10 @@ export class ProductListComponent implements OnInit, OnDestroy {
     private readonly inventory: InventoryService,
     private readonly snackBar: SnackbarService,
     private readonly dialog: MatDialog,
-    private readonly responsive: BreakpointObserver,
-    private readonly route: ActivatedRoute
+    private readonly responsive: BreakpointObserver
   ) {}
 
   ngOnInit(): void {
-    this.setColumns();
     // Every page request goes through one stream. switchMap drops the request in flight when a new page
     // is asked for, so a late answer for an older page can never replace a newer one (B3).
     this.pageRequests
@@ -116,14 +108,14 @@ export class ProductListComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * The products of a page and, in the management, their stock, as one answer: the table never shows the
-   * stock of another page next to them. Errors become values here, inside the switchMap: an error that
+   * The products of a page and their stock, as one answer: the table never shows the stock of another page
+   * next to them. Errors become values here, inside the switchMap: an error that
    * reached the outer stream would end it, and the paginator would stop working.
    */
   private fetch(request: PageRequest): Observable<PageResult> {
-    return this.service.read(request.size, request.index, this.manage).pipe(
+    return this.service.read(request.size, request.index).pipe(
       switchMap(page =>
-        !this.manage || page.content.length === 0
+        page.content.length === 0
           ? of<PageResult>({ request, page, stock: [] })
           : this.inventory.findByProductIds(page.content.map(p => p.id)).pipe(
               map((stock): PageResult => ({ request, page, stock })),
@@ -160,13 +152,6 @@ export class ProductListComponent implements OnInit, OnDestroy {
     if (result.stockError) {
       this.snackBar.showError('Não foi possível carregar o estoque', result.stockError);
     }
-  }
-
-  private setColumns(): void {
-    this.displayedColumns = this.manage
-      ? ['name', 'category', 'buy', 'sell', 'available', 'status', 'actions']
-      : // a customer has no action on a product yet; "add to cart" comes in step 3 (B12)
-        ['name', 'category', 'sell'];
   }
 
   /** The API answered with no products at all: not while loading, and not after a failure. */

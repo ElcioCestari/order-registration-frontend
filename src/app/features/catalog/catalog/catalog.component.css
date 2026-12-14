@@ -1,0 +1,138 @@
+/* the page scrolls back to here when another page of products arrives: past the shell's padding */
+:host {
+  display: block;
+  scroll-margin-top: var(--space-8);
+}
+
+.sort {
+  width: 200px;
+}
+
+.results {
+  position: relative; /* the loading bar sits on its top edge */
+  min-height: 4px;
+}
+
+.loading {
+  position: absolute;
+  top: calc(-1 * var(--space-3));
+  left: 0;
+  right: 0;
+}
+
+.state {
+  background-color: var(--color-surface);
+  border: var(--border);
+  border-radius: var(--radius-lg);
+}
+
+/* by the window and not by auto-fill, which would put 5 in a row on a wide screen */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.product {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: var(--color-surface);
+  border: var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+}
+
+.picture {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: 120px;
+  color: var(--color-primary-700);
+  background-color: var(--color-primary-50);
+}
+
+.icon {
+  width: 48px;
+  height: 48px;
+  font-size: 48px;
+}
+
+.info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-4);
+}
+
+.category {
+  color: var(--color-text-muted);
+  font: var(--text-small);
+}
+
+.name {
+  margin: 0;
+  color: var(--color-text);
+  font: var(--text-body-strong);
+  overflow-wrap: anywhere;
+}
+
+.description {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* at the bottom, so the prices of a row line up whatever the descriptions */
+.price {
+  margin-top: auto;
+  padding-top: var(--space-2);
+  color: var(--color-text);
+  font: var(--text-price);
+  font-variant-numeric: tabular-nums;
+}
+
+.paginator {
+  margin-top: var(--space-4);
+  background-color: transparent;
+}
+
+@media (max-width: 1279.98px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 959.98px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* phones: one per row, with the icon beside the text so more products fit on the screen */
+@media (max-width: 599.98px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .product {
+    flex-direction: row;
+  }
+
+  .picture {
+    width: 88px;
+    height: auto;
+  }
+}
