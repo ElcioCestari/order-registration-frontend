@@ -7,9 +7,14 @@ import { Credentials, UserCreateRequest, UserResponse, UserUpdateRequest } from 
 import { Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
-/** The value of the Authorization header for HTTP Basic. */
+/**
+ * The value of the Authorization header for HTTP Basic. As UTF-8, which is how the API reads it: btoa alone
+ * encodes "ç" as Latin-1, so the right password was refused, and throws on anything beyond, such as "€".
+ */
 export function basicAuthHeader(username: string, password: string): string {
-  return `Basic ${btoa(`${username}:${password}`)}`;
+  const bytes = new TextEncoder().encode(`${username}:${password}`);
+  // btoa takes one character per byte
+  return `Basic ${btoa(String.fromCharCode(...bytes))}`;
 }
 
 @Injectable({

@@ -8,6 +8,22 @@ import { basicAuthHeader, UserService } from './user.service';
 
 const LOGIN_URL = `${environment.apiUrl}/users/login`;
 
+describe('basicAuthHeader', () => {
+  /** What the API does: Base64 to bytes, bytes to text as UTF-8. */
+  function decoded(header: string): string {
+    const bytes = Uint8Array.from(atob(header.replace('Basic ', '')), char => char.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  }
+
+  it('is plain Base64 for ASCII', () => {
+    expect(basicAuthHeader('ana', 'secret')).toBe(`Basic ${btoa('ana:secret')}`);
+  });
+
+  it('reaches the API intact with accents, symbols and emoji', () => {
+    expect(decoded(basicAuthHeader('joão', 'coração€🔑'))).toBe('joão:coração€🔑');
+  });
+});
+
 describe('UserService login', () => {
   let service: UserService;
   let backend: HttpTestingController;
