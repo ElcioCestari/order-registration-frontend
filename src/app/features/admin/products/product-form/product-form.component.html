@@ -37,7 +37,9 @@
         <mat-error *ngIf="form.get('unitPurchasePrice')?.hasError('max')">
           No máximo {{ PRICE_MAX | currency }}
         </mat-error>
-        <mat-error *ngIf="form.get('unitPurchasePrice')?.hasError('maxDecimals')">Use no máximo 2 casas decimais</mat-error>
+        <mat-error *ngIf="form.get('unitPurchasePrice')?.hasError('maxDecimals')"
+          >Use no máximo 2 casas decimais</mat-error
+        >
         <mat-error *ngIf="form.get('unitPurchasePrice')?.getError('server') as message">{{ message }}</mat-error>
       </mat-form-field>
 
@@ -51,7 +53,9 @@
         <mat-error *ngIf="form.get('unitPurchaseSale')?.hasError('max')">
           No máximo {{ PRICE_MAX | currency }}
         </mat-error>
-        <mat-error *ngIf="form.get('unitPurchaseSale')?.hasError('maxDecimals')">Use no máximo 2 casas decimais</mat-error>
+        <mat-error *ngIf="form.get('unitPurchaseSale')?.hasError('maxDecimals')"
+          >Use no máximo 2 casas decimais</mat-error
+        >
         <mat-error *ngIf="form.get('unitPurchaseSale')?.getError('server') as message">{{ message }}</mat-error>
       </mat-form-field>
     </div>

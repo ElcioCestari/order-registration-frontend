@@ -71,7 +71,10 @@ export class UserListComponent implements OnInit, OnDestroy {
   delete(userSystem: User) {
     // the list holds every user, so it can tell whether this is the last ADMIN (only you can be: you are one)
     if (this.isMe(userSystem) && isLastAdmin(this.list.data, userSystem.username)) {
-      this.snackBar.show('Você é o único administrador: dê esse perfil a outro usuário antes de excluir sua conta', false);
+      this.snackBar.show(
+        'Você é o único administrador: dê esse perfil a outro usuário antes de excluir sua conta',
+        false
+      );
       return;
     }
     // a double click would open two confirmations, and the second delete would fail with 404

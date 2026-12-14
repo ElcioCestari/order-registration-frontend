@@ -70,7 +70,9 @@ describe('ShellComponent', () => {
 
   const sidenav = () => fixture.debugElement.query(By.directive(MatSidenav)).componentInstance as MatSidenav;
   const text = (selector: string) =>
-    fixture.debugElement.queryAll(By.css(selector)).map(element => (element.nativeElement as HTMLElement).textContent?.trim());
+    fixture.debugElement
+      .queryAll(By.css(selector))
+      .map(element => (element.nativeElement as HTMLElement).textContent?.trim());
   const menuButton = () => fixture.debugElement.query(By.css('.menu-button'));
 
   function loginAs(...authorities: string[]): void {
@@ -191,4 +193,3 @@ describe('ShellComponent', () => {
     });
   });
 });
-

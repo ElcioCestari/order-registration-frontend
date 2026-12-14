@@ -5,7 +5,7 @@ describe('validators', () => {
   const errorsOf = (validator: (control: FormControl) => unknown, value: unknown) => validator(new FormControl(value));
 
   describe('notBlank', () => {
-    it('refuses a value made only of spaces, which the backend\'s @NotEmpty would take', () => {
+    it("refuses a value made only of spaces, which the backend's @NotEmpty would take", () => {
       expect(errorsOf(notBlank, '   ')).toEqual({ blank: true });
     });
 

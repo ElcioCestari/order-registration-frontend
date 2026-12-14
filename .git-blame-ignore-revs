@@ -1,0 +1,5 @@
+# Commits that only change formatting. GitHub skips them in "Blame"; locally, once per clone:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# format the code with Prettier (step 2.5)
+24168febd0f9229075c37f74a46f8b4ad35180d1

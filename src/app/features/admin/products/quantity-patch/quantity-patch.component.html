@@ -21,19 +21,16 @@
         <mat-hint *ngIf="physical === undefined && !loadError">lendo o estoque atual…</mat-hint>
         <mat-hint *ngIf="loadError">não foi possível ler o estoque atual; feche e tente de novo</mat-hint>
         <mat-error *ngIf="quantity.hasError('required')">Informe a quantidade</mat-error>
-        <mat-error *ngIf="quantity.hasError('min')">Mínimo {{ reserved }} (o que está reservado para pedidos)</mat-error>
+        <mat-error *ngIf="quantity.hasError('min')"
+          >Mínimo {{ reserved }} (o que está reservado para pedidos)</mat-error
+        >
         <mat-error *ngIf="quantity.hasError('max')">No máximo {{ STOCK_MAX | number }} unidades</mat-error>
         <mat-error *ngIf="quantity.hasError('integer')">Use um número inteiro</mat-error>
       </mat-form-field>
     </div>
     <div class="actions">
       <button type="button" mat-raised-button (click)="cancel()" [disabled]="saving">cancelar</button>
-      <button
-        type="submit"
-        mat-raised-button
-        [disabled]="productForm.invalid || !canSave"
-        color="primary"
-      >
+      <button type="submit" mat-raised-button [disabled]="productForm.invalid || !canSave" color="primary">
         {{ saving ? 'salvando…' : 'salvar' }}
       </button>
     </div>

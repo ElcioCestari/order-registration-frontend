@@ -36,7 +36,9 @@
       </button>
       <mat-hint>De {{ PASSWORD_MIN }} a {{ PASSWORD_MAX }} caracteres.</mat-hint>
       <mat-error *ngIf="form.get('password')?.hasError('required')">Informe a senha</mat-error>
-      <mat-error *ngIf="form.get('password')?.hasError('minlength')">Pelo menos {{ PASSWORD_MIN }} caracteres</mat-error>
+      <mat-error *ngIf="form.get('password')?.hasError('minlength')"
+        >Pelo menos {{ PASSWORD_MIN }} caracteres</mat-error
+      >
       <mat-error *ngIf="form.get('password')?.hasError('maxlength')">No máximo {{ PASSWORD_MAX }} caracteres</mat-error>
       <mat-error *ngIf="form.get('password')?.getError('server') as message">{{ message }}</mat-error>
     </mat-form-field>

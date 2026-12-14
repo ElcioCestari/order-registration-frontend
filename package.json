@@ -10,7 +10,8 @@
     "test:ci": "ng test --watch=false --browsers=ChromeHeadlessCI",
     "lint": "eslint \"src/**/*.ts\" --max-warnings 17",
     "lint:fix": "eslint \"src/**/*.ts\" --fix",
-    "format": "prettier \"src/**/*.{ts,html,css,scss}\" --write"
+    "format": "prettier \"src/**/*.{ts,html,css,scss}\" --write",
+    "format:check": "prettier \"src/**/*.{ts,html,css,scss}\" --check"
   },
   "private": true,
   "dependencies": {

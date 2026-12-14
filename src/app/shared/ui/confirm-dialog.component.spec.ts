@@ -3,7 +3,12 @@ import { Subject } from 'rxjs';
 import { ConfirmData, ConfirmDialogComponent, confirmAction } from './confirm-dialog.component';
 
 describe('ConfirmDialogComponent', () => {
-  const data: ConfirmData = { title: 'Excluir usuário?', message: 'bia não poderá mais entrar.', confirmLabel: 'Excluir', danger: true };
+  const data: ConfirmData = {
+    title: 'Excluir usuário?',
+    message: 'bia não poderá mais entrar.',
+    confirmLabel: 'Excluir',
+    danger: true
+  };
 
   it('closes with true on confirm and false on cancel (Q10: no more "true" string vs 1)', () => {
     const dialogRef = jasmine.createSpyObj<MatDialogRef<ConfirmDialogComponent, boolean>>('MatDialogRef', ['close']);
