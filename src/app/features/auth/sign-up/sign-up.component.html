@@ -1,0 +1,71 @@
+<app-auth-page title="Criar conta">
+  <p class="text">Para ver o catálogo e fazer pedidos.</p>
+  <form class="stack" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <mat-form-field appearance="outline">
+      <mat-label>Nome</mat-label>
+      <input matInput formControlName="name" autocomplete="name" required />
+      <mat-error *ngIf="form.get('name')?.hasError('required')">Informe o seu nome</mat-error>
+      <mat-error *ngIf="form.get('name')?.hasError('blank')">O nome não pode ter só espaços</mat-error>
+      <mat-error *ngIf="form.get('name')?.hasError('maxlength')">No máximo {{ NAME_MAX }} caracteres</mat-error>
+      <mat-error *ngIf="form.get('name')?.getError('server') as message">{{ message }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>E-mail</mat-label>
+      <input matInput type="email" formControlName="email" autocomplete="email" required />
+      <mat-error *ngIf="form.get('email')?.hasError('required')">Informe o seu e-mail</mat-error>
+      <mat-error *ngIf="form.get('email')?.hasError('email')">Confira o e-mail: exemplo@provedor.com</mat-error>
+      <mat-error *ngIf="form.get('email')?.hasError('maxlength')">E-mail longo demais</mat-error>
+      <mat-error *ngIf="form.get('email')?.getError('server') as message">{{ message }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Usuário</mat-label>
+      <input matInput formControlName="username" autocomplete="username" autocapitalize="none" required />
+      <mat-hint>O nome que você usa para entrar.</mat-hint>
+      <mat-error *ngIf="form.get('username')?.hasError('required')">Escolha um usuário</mat-error>
+      <mat-error *ngIf="form.get('username')?.hasError('blank')">O usuário não pode ter só espaços</mat-error>
+      <mat-error *ngIf="form.get('username')?.hasError('colon')">O usuário não pode ter dois-pontos (:)</mat-error>
+      <mat-error *ngIf="form.get('username')?.hasError('maxlength')">No máximo {{ USERNAME_MAX }} caracteres</mat-error>
+      <mat-error *ngIf="form.get('username')?.getError('server') as message">{{ message }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Senha</mat-label>
+      <input
+        matInput
+        formControlName="password"
+        [type]="showPassword ? 'text' : 'password'"
+        autocomplete="new-password"
+        required
+      />
+      <button
+        type="button"
+        mat-icon-button
+        matSuffix
+        [attr.aria-label]="showPassword ? 'Esconder a senha' : 'Mostrar a senha'"
+        [attr.aria-pressed]="showPassword"
+        (click)="showPassword = !showPassword"
+      >
+        <mat-icon aria-hidden="true">{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+      </button>
+      <mat-hint>Pelo menos {{ PASSWORD_MIN }} caracteres.</mat-hint>
+      <mat-error *ngIf="form.get('password')?.hasError('required')">Escolha uma senha</mat-error>
+      <mat-error *ngIf="form.get('password')?.hasError('minlength')">
+        Pelo menos {{ PASSWORD_MIN }} caracteres
+      </mat-error>
+      <mat-error *ngIf="form.get('password')?.hasError('blank')">A senha não pode ter só espaços</mat-error>
+      <mat-error *ngIf="form.get('password')?.hasError('maxBytes')">
+        Senha longa demais: até {{ PASSWORD_MAX }} caracteres, menos se tiver acentos
+      </mat-error>
+      <mat-error *ngIf="form.get('password')?.getError('server') as message">{{ message }}</mat-error>
+    </mat-form-field>
+
+    <p *ngIf="error" class="error" role="alert">{{ error }}</p>
+
+    <button type="submit" mat-flat-button color="primary" class="full" [disabled]="saving">
+      {{ saving ? 'Criando a conta…' : 'Criar conta' }}
+    </button>
+  </form>
+  <p class="switch">Já tem conta? <a routerLink="/login" queryParamsHandling="preserve">Entrar</a></p>
+</app-auth-page>

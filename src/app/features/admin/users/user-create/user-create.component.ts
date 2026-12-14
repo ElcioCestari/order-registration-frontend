@@ -7,7 +7,7 @@ import { toApiError } from '../../../../core/http/api-error';
 import { Role } from '../../../../core/model/role';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
 import { showFieldErrors } from '../../../../shared/server-errors';
-import { notBlank } from '../../../../shared/validators';
+import { maxBytes, noColon, notBlank } from '../../../../shared/validators';
 import { UserService } from '../../../../core/api/user.service';
 
 @Component({
@@ -20,8 +20,8 @@ export class UserCreateComponent implements OnDestroy {
   readonly PASSWORD_MAX = PASSWORD_MAX;
 
   readonly form = this.fb.group({
-    username: ['', [Validators.required, notBlank, Validators.maxLength(USERNAME_MAX)]],
-    password: ['', [Validators.required, Validators.minLength(PASSWORD_MIN), Validators.maxLength(PASSWORD_MAX)]],
+    username: ['', [Validators.required, notBlank, noColon, Validators.maxLength(USERNAME_MAX)]],
+    password: ['', [Validators.required, Validators.minLength(PASSWORD_MIN), maxBytes(PASSWORD_MAX)]],
     // the checkboxes are a string array; an empty one counts as missing for "required"
     authorities: [[Role.CUSTOMER], Validators.required]
   });

@@ -24,6 +24,14 @@ export interface UserCreateRequest {
   authorities: string[];
 }
 
+/** CustomerSignUpRequestDTO: POST /users/sign-up, public. No roles: the API always creates a CUSTOMER. */
+export interface SignUpRequest {
+  username: string;
+  password: string;
+  name: string;
+  email: string;
+}
+
 /** SystemUserUpdateRequestDTO: PUT /users/{id}. The id is in the URL, and the username never changes. */
 export interface UserUpdateRequest {
   /** Left out to keep the current password: the API only changes it when it has text. */

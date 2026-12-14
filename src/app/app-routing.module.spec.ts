@@ -10,6 +10,7 @@ import { AuthService } from './core/services/auth.service';
 import { SnackbarService } from './core/services/snackbar.service';
 import { ProductListComponent } from './features/admin/products/product-list/product-list.component';
 import { ProductUpdateComponent } from './features/admin/products/product-update/product-update.component';
+import { SignUpComponent } from './features/auth/sign-up/sign-up.component';
 import { UserLoginComponent } from './features/auth/user-login/user-login.component';
 import { UserUpdateComponent } from './features/admin/users/user-update/user-update.component';
 
@@ -61,6 +62,14 @@ describe('App routes', () => {
       expect(page().data['bare']).toBeTrue();
     });
 
+    it('opens the sign-up for a visitor, without the shell around it', async () => {
+      await router.navigateByUrl('/sign-up?returnUrl=%2Fcatalog');
+
+      expect(page().component).toBe(SignUpComponent);
+      expect(page().data['bare']).toBeTrue();
+      expect(page().queryParamMap.get('returnUrl')).toBe('/catalog');
+    });
+
     it('shows the same list as a catalog and as the management', async () => {
       signIn(Role.ADMIN);
 
@@ -104,6 +113,14 @@ describe('App routes', () => {
 
     it('sends a visitor from the catalog to the login', async () => {
       await router.navigateByUrl('/catalog');
+
+      expect(router.url).toBe('/login?returnUrl=%2Fcatalog');
+    });
+
+    it('sends a signed-in user from the sign-up to the login, which offers to switch accounts', async () => {
+      signIn(Role.CUSTOMER);
+
+      await router.navigateByUrl('/sign-up?returnUrl=%2Fcatalog');
 
       expect(router.url).toBe('/login?returnUrl=%2Fcatalog');
     });

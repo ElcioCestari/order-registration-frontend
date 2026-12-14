@@ -1,0 +1,39 @@
+/* inside the card of app-auth-page: the login and the sign-up */
+.text {
+  margin: var(--space-2) 0 var(--space-6);
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.full {
+  width: 100%;
+  min-height: 44px;
+}
+
+.error {
+  margin: 0 0 var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-error-text);
+  background-color: var(--color-error-bg);
+  border: 1px solid var(--color-error-border);
+  border-radius: var(--radius-sm);
+  font: var(--text-body);
+}
+
+.switch {
+  margin: var(--space-6) 0 0;
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+  text-align: center;
+}
+
+.switch a {
+  color: var(--color-primary-700);
+  font: var(--text-body-strong);
+}

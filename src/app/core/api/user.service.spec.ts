@@ -8,6 +8,22 @@ import { basicAuthHeader, UserService } from './user.service';
 
 const LOGIN_URL = `${environment.apiUrl}/users/login`;
 
+describe('basicAuthHeader', () => {
+  /** What the API does: Base64 to bytes, bytes to text as UTF-8. */
+  function decoded(header: string): string {
+    const bytes = Uint8Array.from(atob(header.replace('Basic ', '')), char => char.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  }
+
+  it('is plain Base64 for ASCII', () => {
+    expect(basicAuthHeader('ana', 'secret')).toBe(`Basic ${btoa('ana:secret')}`);
+  });
+
+  it('reaches the API intact with accents, symbols and emoji', () => {
+    expect(decoded(basicAuthHeader('joão', 'coração€🔑'))).toBe('joão:coração€🔑');
+  });
+});
+
 describe('UserService login', () => {
   let service: UserService;
   let backend: HttpTestingController;
@@ -50,6 +66,17 @@ describe('UserService login', () => {
       authorities: [Role.ADMIN],
       authHeader: `Basic ${btoa('ana:secret')}`
     });
+  });
+
+  it('signs up without signing in: that is a request of its own', () => {
+    const request = { username: 'ana', password: 'segredo123', name: 'Ana', email: 'ana@exemplo.com' };
+    service.signUp(request).subscribe();
+
+    const req = backend.expectOne(`${environment.apiUrl}/users/sign-up`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual(request);
+    req.flush({ username: 'ana', authorities: [Role.CUSTOMER] });
+    expect(auth.session).toBeNull();
   });
 
   it('keeps the user logged out when the API refuses the credentials', () => {

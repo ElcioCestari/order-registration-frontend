@@ -10,6 +10,7 @@
       <mat-hint>O nome usado para entrar. Até {{ USERNAME_MAX }} caracteres.</mat-hint>
       <mat-error *ngIf="form.get('username')?.hasError('required')">Informe o usuário</mat-error>
       <mat-error *ngIf="form.get('username')?.hasError('blank')">O usuário não pode ter só espaços</mat-error>
+      <mat-error *ngIf="form.get('username')?.hasError('colon')">O usuário não pode ter dois-pontos (:)</mat-error>
       <mat-error *ngIf="form.get('username')?.hasError('maxlength')">No máximo {{ USERNAME_MAX }} caracteres</mat-error>
       <mat-error *ngIf="form.get('username')?.hasError('taken')">Já existe um usuário com esse nome</mat-error>
       <mat-error *ngIf="form.get('username')?.getError('server') as message">{{ message }}</mat-error>
@@ -39,7 +40,9 @@
       <mat-error *ngIf="form.get('password')?.hasError('minlength')"
         >Pelo menos {{ PASSWORD_MIN }} caracteres</mat-error
       >
-      <mat-error *ngIf="form.get('password')?.hasError('maxlength')">No máximo {{ PASSWORD_MAX }} caracteres</mat-error>
+      <mat-error *ngIf="form.get('password')?.hasError('maxBytes')">
+        Senha longa demais: até {{ PASSWORD_MAX }} caracteres, menos se tiver acentos
+      </mat-error>
       <mat-error *ngIf="form.get('password')?.getError('server') as message">{{ message }}</mat-error>
     </mat-form-field>
   </section>

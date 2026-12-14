@@ -1,64 +1,56 @@
-<div class="page">
-  <a class="brand" routerLink="/">
-    <span class="brand-mark" aria-hidden="true"></span>
-    Brothers Electronics
-  </a>
+<app-auth-page title="Entrar">
+  <ng-container *ngIf="signedInAs; else form">
+    <p class="text">
+      Você já está conectado como <strong>{{ signedInAs }}</strong
+      >.
+    </p>
+    <div class="stack">
+      <button type="button" mat-flat-button color="primary" class="full" (click)="continueSignedIn()">
+        Continuar como {{ signedInAs }}
+      </button>
+      <button type="button" mat-stroked-button class="full" (click)="switchAccount()">Entrar com outra conta</button>
+    </div>
+  </ng-container>
 
-  <section class="card" aria-labelledby="login-title">
-    <h1 id="login-title" class="title">Entrar</h1>
+  <ng-template #form>
+    <p class="text">Use o seu usuário e a sua senha.</p>
+    <form #loginForm="ngForm" class="stack" (ngSubmit)="loginForm.valid && login()" novalidate>
+      <mat-form-field appearance="outline">
+        <mat-label>Usuário</mat-label>
+        <input matInput name="username" [(ngModel)]="username" autocomplete="username" required #user="ngModel" />
+        <mat-error *ngIf="user.hasError('required')">Informe o usuário</mat-error>
+      </mat-form-field>
 
-    <ng-container *ngIf="signedInAs; else form">
-      <p class="text">
-        Você já está conectado como <strong>{{ signedInAs }}</strong
-        >.
-      </p>
-      <div class="stack">
-        <button type="button" mat-flat-button color="primary" class="full" (click)="continueSignedIn()">
-          Continuar como {{ signedInAs }}
+      <mat-form-field appearance="outline">
+        <mat-label>Senha</mat-label>
+        <input
+          matInput
+          name="password"
+          [type]="showPassword ? 'text' : 'password'"
+          [(ngModel)]="password"
+          autocomplete="current-password"
+          required
+          #pass="ngModel"
+        />
+        <button
+          type="button"
+          mat-icon-button
+          matSuffix
+          [attr.aria-label]="showPassword ? 'Esconder a senha' : 'Mostrar a senha'"
+          [attr.aria-pressed]="showPassword"
+          (click)="showPassword = !showPassword"
+        >
+          <mat-icon aria-hidden="true">{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
         </button>
-        <button type="button" mat-stroked-button class="full" (click)="switchAccount()">Entrar com outra conta</button>
-      </div>
-    </ng-container>
+        <mat-error *ngIf="pass.hasError('required')">Informe a senha</mat-error>
+      </mat-form-field>
 
-    <ng-template #form>
-      <p class="text">Use o seu usuário e a sua senha.</p>
-      <form #loginForm="ngForm" class="stack" (ngSubmit)="loginForm.valid && login()" novalidate>
-        <mat-form-field appearance="outline">
-          <mat-label>Usuário</mat-label>
-          <input matInput name="username" [(ngModel)]="username" autocomplete="username" required #user="ngModel" />
-          <mat-error *ngIf="user.hasError('required')">Informe o usuário</mat-error>
-        </mat-form-field>
+      <p *ngIf="error" class="error" role="alert">{{ error }}</p>
 
-        <mat-form-field appearance="outline">
-          <mat-label>Senha</mat-label>
-          <input
-            matInput
-            name="password"
-            [type]="showPassword ? 'text' : 'password'"
-            [(ngModel)]="password"
-            autocomplete="current-password"
-            required
-            #pass="ngModel"
-          />
-          <button
-            type="button"
-            mat-icon-button
-            matSuffix
-            [attr.aria-label]="showPassword ? 'Esconder a senha' : 'Mostrar a senha'"
-            [attr.aria-pressed]="showPassword"
-            (click)="showPassword = !showPassword"
-          >
-            <mat-icon aria-hidden="true">{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
-          </button>
-          <mat-error *ngIf="pass.hasError('required')">Informe a senha</mat-error>
-        </mat-form-field>
-
-        <p *ngIf="error" class="error" role="alert">{{ error }}</p>
-
-        <button type="submit" mat-flat-button color="primary" class="full" [disabled]="loggingIn">
-          {{ loggingIn ? 'Entrando…' : 'Entrar' }}
-        </button>
-      </form>
-    </ng-template>
-  </section>
-</div>
+      <button type="submit" mat-flat-button color="primary" class="full" [disabled]="loggingIn">
+        {{ loggingIn ? 'Entrando…' : 'Entrar' }}
+      </button>
+    </form>
+    <p class="switch">Ainda não tem conta? <a routerLink="/sign-up" queryParamsHandling="preserve">Criar conta</a></p>
+  </ng-template>
+</app-auth-page>
