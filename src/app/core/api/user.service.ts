@@ -18,11 +18,7 @@ export function basicAuthHeader(username: string, password: string): string {
 export class UserService {
   private readonly baseUrl = `${environment.apiUrl}/users`;
 
-  constructor(
-    private readonly http: HttpClient,
-    private readonly router: Router,
-    private readonly auth: AuthService
-  ) {}
+  constructor(private readonly http: HttpClient, private readonly router: Router, private readonly auth: AuthService) {}
 
   login(credentials: Credentials): Observable<User> {
     return this.signIn(basicAuthHeader(credentials.username, credentials.password));

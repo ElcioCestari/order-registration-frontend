@@ -83,14 +83,7 @@
     ></mat-paginator>
   </section>
 
-  <button
-    *ngIf="view.handset"
-    mat-fab
-    color="primary"
-    class="fab-mobile"
-    aria-label="Novo usuário"
-    (click)="newUser()"
-  >
+  <button *ngIf="view.handset" mat-fab color="primary" class="fab-mobile" aria-label="Novo usuário" (click)="newUser()">
     <mat-icon aria-hidden="true">person_add</mat-icon>
   </button>
 </ng-container>

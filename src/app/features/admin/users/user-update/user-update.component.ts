@@ -121,7 +121,10 @@ export class UserUpdateComponent implements OnInit, OnDestroy {
           }
           if (isLastAdmin(users, this.username)) {
             this.saving = false;
-            this.snackBar.show('Você é o único administrador: dê esse perfil a outro usuário antes de remover o seu', false);
+            this.snackBar.show(
+              'Você é o único administrador: dê esse perfil a outro usuário antes de remover o seu',
+              false
+            );
             return;
           }
           confirmAction(this.dialog, {

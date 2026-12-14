@@ -23,10 +23,7 @@ export class TopbarComponent {
     )
   );
 
-  constructor(
-    private readonly auth: AuthService,
-    private readonly users: UserService
-  ) {}
+  constructor(private readonly auth: AuthService, private readonly users: UserService) {}
 
   logout(): void {
     this.users.logout();

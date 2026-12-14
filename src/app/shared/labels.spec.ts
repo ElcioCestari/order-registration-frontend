@@ -47,12 +47,20 @@ describe('labels', () => {
         tone: 'warning',
         icon: 'schedule'
       });
-      expect(statusDisplay('order', 'PAYMENT_FAILED')).toEqual({ label: 'Pagamento recusado', tone: 'error', icon: 'cancel' });
+      expect(statusDisplay('order', 'PAYMENT_FAILED')).toEqual({
+        label: 'Pagamento recusado',
+        tone: 'error',
+        icon: 'cancel'
+      });
     });
 
     it('describes payment statuses', () => {
       expect(statusDisplay('payment', 'PROCESSING')).toEqual({ label: 'Processando', tone: 'info', icon: 'sync' });
-      expect(statusDisplay('payment', 'APPROVED')).toEqual({ label: 'Aprovado', tone: 'success', icon: 'check_circle' });
+      expect(statusDisplay('payment', 'APPROVED')).toEqual({
+        label: 'Aprovado',
+        tone: 'success',
+        icon: 'check_circle'
+      });
     });
 
     it('keeps the domains apart: EXPIRED exists in both orders and payments', () => {

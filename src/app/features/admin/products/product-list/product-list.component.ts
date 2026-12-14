@@ -11,10 +11,7 @@ import { confirmAction } from '../../../../shared/ui/confirm-dialog.component';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { PageEvent } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
-import {
-  QuantityPatchComponent,
-  QuantityPatchData
-} from '../quantity-patch/quantity-patch.component';
+import { QuantityPatchComponent, QuantityPatchData } from '../quantity-patch/quantity-patch.component';
 import { catchError, finalize, map, Observable, of, Subject, switchMap, take, takeUntil, tap } from 'rxjs';
 import { PendingActions } from '../../../../core/pending-actions';
 import { Page } from '../../../../core/model/page';

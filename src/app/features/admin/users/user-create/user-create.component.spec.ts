@@ -66,7 +66,11 @@ describe('UserCreateComponent', () => {
 
       component.save();
 
-      expect(users.save).toHaveBeenCalledOnceWith({ username: 'ana', password: 'segredo123', authorities: [Role.ADMIN] });
+      expect(users.save).toHaveBeenCalledOnceWith({
+        username: 'ana',
+        password: 'segredo123',
+        authorities: [Role.ADMIN]
+      });
     });
 
     it('sends nothing for an invalid form, and shows every error', () => {
