@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { map } from 'rxjs';
-import { UserService } from '../../../user/service/user.service';
+import { UserService } from '../../api/user.service';
 import { AuthService } from '../../services/auth.service';
 import { initials, roleLabel } from '../user-display';
 

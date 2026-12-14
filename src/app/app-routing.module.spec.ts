@@ -8,10 +8,10 @@ import { NotFoundComponent } from './core/not-found/not-found.component';
 import { Role } from './core/model/role';
 import { AuthService } from './core/services/auth.service';
 import { SnackbarService } from './core/services/snackbar.service';
-import { ProductListComponent } from './product/components/product-list/product-list.component';
-import { ProductUpdateComponent } from './product/components/product-update/product-update.component';
-import { UserLoginComponent } from './user/components/user-login/user-login.component';
-import { UserUpdateComponent } from './user/user-update/user-update.component';
+import { ProductListComponent } from './features/admin/products/product-list/product-list.component';
+import { ProductUpdateComponent } from './features/admin/products/product-update/product-update.component';
+import { UserLoginComponent } from './features/auth/user-login/user-login.component';
+import { UserUpdateComponent } from './features/admin/users/user-update/user-update.component';
 
 describe('App routes', () => {
   let router: Router;

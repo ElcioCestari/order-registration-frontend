@@ -18,7 +18,7 @@ import { TopbarComponent } from './core/layout/topbar/topbar.component';
 import { LOCALE_PROVIDERS } from './core/locale';
 import { NotFoundComponent } from './core/not-found/not-found.component';
 import { AuthInterceptorService } from './core/services/auth-interceptor.service';
-import { HomeComponent } from './home/home.component';
+import { HomeComponent } from './features/home/home.component';
 import { PageHeaderModule } from './shared/page-header.module';
 
 /**
