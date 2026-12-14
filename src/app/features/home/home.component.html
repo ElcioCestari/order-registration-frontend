@@ -28,7 +28,7 @@
         </ul>
         <p *ngIf="hasError(metrics)" class="metrics-error" role="alert">
           Alguns números não puderam ser carregados.
-          <button mat-button color="primary" (click)="retry()">Tentar de novo</button>
+          <button type="button" mat-button color="primary" (click)="retry()">Tentar de novo</button>
         </p>
       </ng-container>
     </ng-container>

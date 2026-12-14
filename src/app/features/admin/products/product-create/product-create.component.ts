@@ -1,5 +1,5 @@
 import { Component, OnDestroy } from '@angular/core';
-import { Product } from '../../../../core/model/product';
+import { NewProduct, Product } from '../../../../core/model/product';
 import { Router } from '@angular/router';
 import { ProductService } from '../../../../core/api/product.service';
 import { InventoryService } from '../inventory.service';
@@ -9,7 +9,7 @@ import { take } from 'rxjs';
 import { ProductFormValue } from '../product-form/product-form.component';
 
 /** The fields of the form that make the product itself; the initial stock goes to the inventory. */
-function toProduct(value: ProductFormValue): Product {
+function toNewProduct(value: ProductFormValue): NewProduct {
   return {
     name: value.name,
     description: value.description,
@@ -59,7 +59,7 @@ export class ProductCreateComponent implements OnDestroy {
     }
     this.saving = true;
     this.service
-      .save(toProduct(value))
+      .save(toNewProduct(value))
       .pipe(take(1))
       .subscribe({
         next: created => this.saveInitialStock(created, value.initialStock),
@@ -82,7 +82,7 @@ export class ProductCreateComponent implements OnDestroy {
       return;
     }
     this.inventory
-      .setPhysical(created.id!, initialStock)
+      .setPhysical(created.id, initialStock)
       .pipe(take(1))
       .subscribe({
         next: () => this.done('Produto salvo!'),

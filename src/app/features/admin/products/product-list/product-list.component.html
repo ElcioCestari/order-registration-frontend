@@ -4,7 +4,7 @@
     [subtitle]="manage ? 'Gerencie o catálogo, os preços e o estoque' : 'Produtos disponíveis para pedido'"
   >
     <!-- on a phone, the floating button below takes its place -->
-    <button *ngIf="manage && !view.handset" mat-flat-button color="primary" (click)="newProduct()">
+    <button type="button" *ngIf="manage && !view.handset" mat-flat-button color="primary" (click)="newProduct()">
       <mat-icon aria-hidden="true">add</mat-icon>
       Novo produto
     </button>
@@ -33,7 +33,9 @@
       [title]="manage ? 'Nenhum produto cadastrado' : 'Nenhum produto disponível'"
       [message]="manage ? 'Cadastre o primeiro produto para ele aparecer no catálogo.' : 'Volte mais tarde.'"
     >
-      <button *ngIf="manage" mat-stroked-button color="primary" (click)="newProduct()">Novo produto</button>
+      <button type="button" *ngIf="manage" mat-stroked-button color="primary" (click)="newProduct()">
+        Novo produto
+      </button>
     </app-empty-state>
 
     <ng-container *ngIf="list.data.length > 0">
@@ -122,6 +124,7 @@
   </section>
 
   <button
+    type="button"
     *ngIf="manage && view.handset"
     mat-fab
     color="primary"
@@ -147,6 +150,7 @@
 
 <ng-template #actionsMenu let-product>
   <button
+    type="button"
     mat-icon-button
     [matMenuTriggerFor]="menu"
     [attr.aria-label]="'Ações para ' + product.name"
@@ -155,19 +159,19 @@
     <mat-icon aria-hidden="true">more_vert</mat-icon>
   </button>
   <mat-menu #menu="matMenu" xPosition="before">
-    <button mat-menu-item (click)="edit(product)">
+    <button type="button" mat-menu-item (click)="edit(product)">
       <mat-icon aria-hidden="true">edit</mat-icon>
       <span>Editar</span>
     </button>
-    <button mat-menu-item (click)="patchProduct(product)">
+    <button type="button" mat-menu-item (click)="patchProduct(product)">
       <mat-icon aria-hidden="true">inventory</mat-icon>
       <span>Ajustar estoque</span>
     </button>
-    <button *ngIf="product.status !== 'INACTIVE'" mat-menu-item (click)="deactivate(product)">
+    <button type="button" *ngIf="product.status !== 'INACTIVE'" mat-menu-item (click)="deactivate(product)">
       <mat-icon aria-hidden="true">visibility_off</mat-icon>
       <span>Inativar</span>
     </button>
-    <button *ngIf="product.status === 'INACTIVE'" mat-menu-item (click)="activate(product)">
+    <button type="button" *ngIf="product.status === 'INACTIVE'" mat-menu-item (click)="activate(product)">
       <mat-icon aria-hidden="true">visibility</mat-icon>
       <span>Reativar</span>
     </button>

@@ -1,5 +1,5 @@
 import { Category } from '../model/category';
-import { Product, ProductStatus } from '../model/product';
+import { NewProduct, Product, ProductStatus } from '../model/product';
 
 /*
  * The products API as the backend writes it, and the one place that turns it into the app's Product.
@@ -57,7 +57,7 @@ export function toProduct(response: CatalogProductResponse | ProductResponse): P
 }
 
 /** Only the fields the API takes: id and status are in the URL or have endpoints of their own. */
-export function toProductRequest(product: Product): ProductRequest {
+export function toProductRequest(product: NewProduct): ProductRequest {
   return {
     name: product.name,
     description: product.description,

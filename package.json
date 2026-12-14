@@ -8,8 +8,8 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "test:ci": "ng test --watch=false --browsers=ChromeHeadlessCI",
-    "lint": "eslint \"src/**/*.ts\" --max-warnings 17",
-    "lint:fix": "eslint \"src/**/*.ts\" --fix",
+    "lint": "eslint \"src/**/*.{ts,html}\" --max-warnings 0",
+    "lint:fix": "eslint \"src/**/*.{ts,html}\" --fix",
     "format": "prettier \"src/**/*.{ts,html,css,scss}\" --write",
     "format:check": "prettier \"src/**/*.{ts,html,css,scss}\" --check"
   },
@@ -33,7 +33,9 @@
   },
   "devDependencies": {
     "@angular-devkit/build-angular": "^13.3.9",
-    "@angular-eslint/eslint-plugin": "^14.0.3",
+    "@angular-eslint/eslint-plugin": "^13.5.0",
+    "@angular-eslint/eslint-plugin-template": "^13.5.0",
+    "@angular-eslint/template-parser": "^13.5.0",
     "@angular/cli": "~13.1.4",
     "@angular/compiler-cli": "~13.1.0",
     "@types/jasmine": "~3.10.0",

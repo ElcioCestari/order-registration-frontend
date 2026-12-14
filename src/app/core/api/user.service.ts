@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { User } from '../model/user';
-import { map, Observable } from 'rxjs';
+import { map, Observable, throwError } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { Credentials, UserCreateRequest, UserResponse, UserUpdateRequest } from './user-api';
@@ -29,7 +29,9 @@ export class UserService {
    * after a password change (the old ones now get 401), or the current ones to read the roles again.
    */
   refreshSession(authHeader?: string): Observable<User> {
-    return this.signIn(authHeader ?? this.auth.session!.authHeader);
+    const header = authHeader ?? this.auth.session?.authHeader;
+    // signed out meanwhile: nothing to renew
+    return header ? this.signIn(header) : throwError(() => new Error('No session to refresh'));
   }
 
   private signIn(authHeader: string): Observable<User> {
