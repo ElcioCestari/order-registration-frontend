@@ -20,6 +20,8 @@
     Há produtos que saíram do catálogo. Eles não entram no total nem podem ser pedidos.
   </p>
 
+  <p *ngIf="orderError" class="notice error" role="alert">{{ orderError }}</p>
+
   <div class="columns">
     <section class="card products" aria-label="Produtos no carrinho" [attr.aria-busy]="checking">
       <app-loading *ngIf="checking" class="checking" label="Conferindo preços"></app-loading>
@@ -39,6 +41,7 @@
             [value]="line.quantity"
             [max]="UNITS_MAX"
             [product]="line.name"
+            [disabled]="placing"
             (valueChange)="setQuantity(line, $event)"
           ></app-quantity-input>
           <span *ngIf="!isUnavailable(line)" class="subtotal">{{ subtotal(line) | currency }}</span>
@@ -48,6 +51,7 @@
             class="remove"
             [attr.aria-label]="'Remover ' + line.name"
             matTooltip="Remover"
+            [disabled]="placing"
             (click)="remove(line)"
           >
             <mat-icon aria-hidden="true">delete</mat-icon>
@@ -69,6 +73,17 @@
         </div>
       </dl>
       <p class="hint">Os preços e o estoque são confirmados ao fazer o pedido.</p>
+      <button
+        type="button"
+        mat-flat-button
+        color="primary"
+        class="order"
+        [disabled]="placing || checking || available.length === 0"
+        (click)="order()"
+      >
+        {{ placing ? 'Fazendo o pedido…' : 'Fazer pedido' }}
+      </button>
+      <app-loading *ngIf="placing" label="Fazendo o pedido"></app-loading>
       <a mat-stroked-button color="primary" routerLink="/catalog">Continuar comprando</a>
     </section>
   </div>

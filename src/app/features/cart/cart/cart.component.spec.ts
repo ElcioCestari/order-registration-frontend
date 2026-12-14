@@ -2,15 +2,19 @@ import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Subject } from 'rxjs';
+import { OrderService } from '../../../core/api/order.service';
 import { ProductService } from '../../../core/api/product.service';
 import { LOCALE_PROVIDERS } from '../../../core/locale';
 import { CartStore } from '../../../core/cart/cart.store';
 import { Category } from '../../../core/model/category';
+import { Order } from '../../../core/model/order';
 import { Product } from '../../../core/model/product';
 import { Role } from '../../../core/model/role';
 import { AuthService } from '../../../core/services/auth.service';
+import { SnackbarService } from '../../../core/services/snackbar.service';
 import { SharedModule } from '../../../shared/shared.module';
 import { QuantityInputComponent } from '../quantity-input/quantity-input.component';
 import { CartComponent } from './cart.component';
@@ -26,6 +30,9 @@ describe('CartComponent', () => {
   let answers: Record<string, Subject<Product>>;
   let products: jasmine.SpyObj<ProductService>;
   let announcer: jasmine.SpyObj<LiveAnnouncer>;
+  let orders: jasmine.SpyObj<OrderService>;
+  let placing: Subject<Order>;
+  let snackBar: jasmine.SpyObj<SnackbarService>;
   let cart: CartStore;
   let fixture: ComponentFixture<CartComponent>;
 
@@ -46,12 +53,17 @@ describe('CartComponent', () => {
     products = jasmine.createSpyObj<ProductService>('ProductService', ['readFromCatalog']);
     products.readFromCatalog.and.callFake(id => (answers[id] = new Subject<Product>()));
     announcer = jasmine.createSpyObj<LiveAnnouncer>('LiveAnnouncer', ['announce']);
+    orders = jasmine.createSpyObj<OrderService>('OrderService', ['place']);
+    orders.place.and.callFake(() => (placing = new Subject<Order>()));
+    snackBar = jasmine.createSpyObj<SnackbarService>('SnackbarService', ['show']);
     TestBed.configureTestingModule({
       imports: [SharedModule, NoopAnimationsModule, RouterTestingModule],
       declarations: [CartComponent, QuantityInputComponent],
       providers: [
         ...LOCALE_PROVIDERS,
         { provide: ProductService, useValue: products },
+        { provide: OrderService, useValue: orders },
+        { provide: SnackbarService, useValue: snackBar },
         { provide: LiveAnnouncer, useValue: announcer }
       ]
     });
@@ -155,6 +167,107 @@ describe('CartComponent', () => {
       fixture.destroy();
 
       expect(answers['mouse'].observed).toBeFalse();
+    });
+  });
+
+  describe('ordering', () => {
+    let navigate: jasmine.Spy;
+    const button = () => page().querySelector('.order') as HTMLButtonElement;
+    const error = () => texts('.notice.error')[0];
+
+    beforeEach(() => {
+      navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+      cart.add(product('mouse', 50), 2);
+      cart.add(product('cable', 10));
+      open();
+      answer('mouse', 50);
+      answer('cable', 10);
+      fixture.detectChanges();
+    });
+
+    function order(): void {
+      button().click();
+      fixture.detectChanges();
+    }
+
+    function fail(status: number, message = ''): void {
+      placing.error({ status, error: { message } });
+      fixture.detectChanges();
+    }
+
+    it('goes to the order, and only then empties the cart', async () => {
+      const lines = cart.lines;
+      order();
+      expect(orders.place).toHaveBeenCalledOnceWith(lines, cart.orderKey(lines));
+      placing.next({ id: 'o1' } as Order);
+
+      expect(navigate).toHaveBeenCalledOnceWith(['/orders', 'o1']);
+      expect(cart.lines).toEqual(lines);
+      await fixture.whenStable();
+      expect(cart.lines).toEqual([]);
+    });
+
+    it('sends one order on a double click, and holds the cart still meanwhile', () => {
+      order();
+      fixture.componentInstance.order();
+
+      expect(orders.place).toHaveBeenCalledTimes(1);
+      expect(button().disabled).toBeTrue();
+      const controls = page().querySelectorAll<HTMLButtonElement>('.remove, app-quantity-input button');
+      expect(Array.from(controls).map(control => control.disabled)).toEqual(Array(6).fill(true));
+    });
+
+    it('tries again with the same key when the order is in doubt, and with another if the cart changed', () => {
+      order();
+      fail(0);
+      expect(error()).toContain('pode ter sido feito');
+      order();
+      fail(0);
+      fixture.componentInstance.setQuantity(cart.lines[0], 3);
+      fixture.detectChanges();
+      expect(error()).toBeUndefined();
+      order();
+
+      const [first, second, third] = orders.place.calls.allArgs().map(([, key]) => key);
+      expect(second).toBe(first);
+      expect(third).not.toBe(first);
+    });
+
+    it('names the product that lacked stock', () => {
+      order();
+      fail(409, 'Product mouse does not have enough stock');
+
+      expect(error()).toContain('Não há estoque suficiente de mouse');
+      expect(button().disabled).toBeFalse();
+    });
+
+    it('checks the catalog again when a product is refused, and then orders without it', () => {
+      order();
+      fail(400, 'Product mouse not found or inactive');
+      answers['mouse'].error({ status: 404 });
+      answer('cable', 10);
+      fixture.detectChanges();
+      expect(texts('.unavailable .name')).toEqual(['mouse']);
+      order();
+
+      expect(orders.place.calls.mostRecent().args[0].map(line => line.productId)).toEqual(['cable']);
+    });
+
+    it('adds nothing to what the interceptor says of an expired session', () => {
+      order();
+      fail(401);
+
+      expect(error()).toBeUndefined();
+    });
+
+    it('goes on when the page is left, and tells how it ended without changing the page', () => {
+      order();
+      fixture.destroy();
+      placing.next({ id: 'o1' } as Order);
+
+      expect(cart.lines).toEqual([]);
+      expect(snackBar.show).toHaveBeenCalledTimes(1);
+      expect(navigate).not.toHaveBeenCalled();
     });
   });
 });

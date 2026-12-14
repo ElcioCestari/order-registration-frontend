@@ -11,9 +11,9 @@ describe('QuantityInputComponent', () => {
     label => () => fixture.nativeElement.querySelector(`[aria-label="${label}"]`) as HTMLButtonElement
   );
 
-  function open(value: number): void {
+  function open(value: number, disabled = false): void {
     fixture = TestBed.createComponent(QuantityInputComponent);
-    Object.assign(fixture.componentInstance, { value, max: 999 });
+    Object.assign(fixture.componentInstance, { value, max: 999, disabled });
     emitted = [];
     fixture.componentInstance.valueChange.subscribe(quantity => emitted.push(quantity));
     fixture.detectChanges();
@@ -44,6 +44,12 @@ describe('QuantityInputComponent', () => {
     open(999);
     expect(less().disabled).toBeFalse();
     expect(more().disabled).toBeTrue();
+  });
+
+  it('can be disabled as a whole', () => {
+    open(5, true);
+
+    expect([less(), more(), field()].map(control => control.disabled)).toEqual([true, true, true]);
   });
 
   it('takes a typed number', () => {

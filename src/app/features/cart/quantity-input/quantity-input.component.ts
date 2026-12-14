@@ -10,6 +10,7 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from 
 export class QuantityInputComponent {
   @Input() value = 1;
   @Input() max = 1;
+  @Input() disabled = false;
   /** Of what, for screen readers: the page has one of these per product. */
   @Input() product = '';
   @Output() readonly valueChange = new EventEmitter<number>();

@@ -43,6 +43,10 @@
   appearance: textfield;
 }
 
+.field:disabled {
+  color: var(--color-text-disabled);
+}
+
 /* the browser's own arrows, beside buttons that do the same */
 .field::-webkit-inner-spin-button,
 .field::-webkit-outer-spin-button {

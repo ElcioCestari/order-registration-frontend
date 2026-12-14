@@ -1,11 +1,16 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Component, ElementRef, OnDestroy, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { catchError, forkJoin, map, Observable, of, startWith, Subject, switchMap, takeUntil } from 'rxjs';
 import { ORDER_UNITS_MAX } from '../../../core/api/limits';
+import { mayHaveBeenPlaced, outOfStockProduct } from '../../../core/api/order-api';
+import { OrderService } from '../../../core/api/order.service';
 import { ProductService } from '../../../core/api/product.service';
 import { CartLine, CartStore, totalOf, unitsOf } from '../../../core/cart/cart.store';
-import { errorReason, toApiError } from '../../../core/http/api-error';
+import { errorMessage, errorReason, toApiError } from '../../../core/http/api-error';
+import { Order } from '../../../core/model/order';
 import { Product } from '../../../core/model/product';
+import { SnackbarService } from '../../../core/services/snackbar.service';
 
 /** What the catalog says now of a product in the cart. */
 interface Check {
@@ -33,6 +38,10 @@ export class CartComponent implements OnInit, OnDestroy {
   checking = false;
   /** Why some product could not be checked; its line stays as it was. */
   checkError?: string;
+  /** From "Fazer pedido" until the order is refused or left in doubt (otherwise the page is left). */
+  placing = false;
+  /** Why the last order was not placed, or is not known to be. */
+  orderError?: string;
 
   /** No longer for sale: the line stays, so the customer knows what happened, but out of the total. */
   private readonly unavailable = new Set<string>();
@@ -41,10 +50,15 @@ export class CartComponent implements OnInit, OnDestroy {
 
   private readonly retries = new Subject<void>();
   private readonly destroyed = new Subject<void>();
+  /** The page was left with the order on its way: it goes on, and a message tells how it ended. */
+  private left = false;
 
   constructor(
     private readonly cart: CartStore,
     private readonly products: ProductService,
+    private readonly orders: OrderService,
+    private readonly router: Router,
+    private readonly snackBar: SnackbarService,
     private readonly announcer: LiveAnnouncer,
     private readonly host: ElementRef<HTMLElement>
   ) {}
@@ -61,6 +75,7 @@ export class CartComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.left = true;
     this.destroyed.next();
     this.destroyed.complete();
   }
@@ -99,10 +114,12 @@ export class CartComponent implements OnInit, OnDestroy {
   }
 
   setQuantity(line: CartLine, quantity: number): void {
+    this.orderError = undefined;
     this.cart.setQuantity(line.productId, quantity);
   }
 
   remove(line: CartLine): void {
+    this.orderError = undefined;
     this.cart.remove(line.productId);
     this.announcer.announce(`${line.name} saiu do carrinho`);
     this.host.nativeElement.focus({ preventScroll: true });
@@ -110,6 +127,63 @@ export class CartComponent implements OnInit, OnDestroy {
 
   retry(): void {
     this.retries.next();
+  }
+
+  order(): void {
+    const lines = this.available;
+    if (this.placing || lines.length === 0) {
+      return;
+    }
+    this.placing = true;
+    this.orderError = undefined;
+    // not cancelled on leaving: the API may already have the order, and the cart has to know
+    this.orders.place(lines, this.cart.orderKey(lines)).subscribe({
+      next: order => this.placed(order, lines),
+      error: err => this.notPlaced(err)
+    });
+  }
+
+  private placed(order: Order, lines: readonly CartLine[]): void {
+    if (this.left) {
+      this.cart.ordered(lines);
+      this.snackBar.show('Pedido feito! Os produtos estão reservados, à espera do pagamento.');
+      return;
+    }
+    // emptied only after the page changes, or it would say "Seu carrinho está vazio" for a moment
+    this.router.navigate(['/orders', order.id]).finally(() => this.cart.ordered(lines));
+  }
+
+  private notPlaced(error: unknown): void {
+    this.placing = false;
+    const { status } = toApiError(error);
+    if (status === 401 || status === 403) {
+      // the interceptor already told the user
+      return;
+    }
+    this.orderError = this.whyNotPlaced(error);
+    if (this.left) {
+      this.snackBar.show(this.orderError, false);
+    } else if (status === 400) {
+      // most likely a product left the catalog since the last check: another one finds out which
+      this.retry();
+    }
+  }
+
+  private whyNotPlaced(error: unknown): string {
+    if (mayHaveBeenPlaced(error)) {
+      return (
+        'Não conseguimos confirmar o seu pedido, mas ele pode ter sido feito. Tente de novo sem mudar o ' +
+        'carrinho: se o pedido já existir, outro não será criado.'
+      );
+    }
+    const missing = outOfStockProduct(error);
+    if (missing) {
+      const name = this.lines.find(({ productId }) => productId === missing)?.name ?? 'um dos produtos';
+      return `Não há estoque suficiente de ${name}. Diminua a quantidade ou remova o produto.`;
+    }
+    return errorMessage('O pedido não foi feito', error, {
+      400: 'Um dos produtos pode ter saído do catálogo. Confira o carrinho.'
+    });
   }
 
   private check(): Observable<Check[]> {

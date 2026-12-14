@@ -1,5 +1,5 @@
 <div class="quantity" role="group" [attr.aria-label]="'Quantidade de ' + product">
-  <button type="button" class="step" aria-label="Diminuir" [disabled]="value <= 1" (click)="step(-1)">
+  <button type="button" class="step" aria-label="Diminuir" [disabled]="disabled || value <= 1" (click)="step(-1)">
     <mat-icon aria-hidden="true">remove</mat-icon>
   </button>
   <input
@@ -11,10 +11,11 @@
     min="1"
     [max]="max"
     [value]="value"
+    [disabled]="disabled"
     [attr.aria-label]="'Quantidade de ' + product"
     (change)="typed(field)"
   />
-  <button type="button" class="step" aria-label="Aumentar" [disabled]="value >= max" (click)="step(1)">
+  <button type="button" class="step" aria-label="Aumentar" [disabled]="disabled || value >= max" (click)="step(1)">
     <mat-icon aria-hidden="true">add</mat-icon>
   </button>
 </div>
