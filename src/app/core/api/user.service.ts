@@ -3,7 +3,7 @@ import { User } from '../model/user';
 import { map, Observable, throwError } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
-import { Credentials, UserCreateRequest, UserResponse, UserUpdateRequest } from './user-api';
+import { Credentials, SignUpRequest, UserCreateRequest, UserResponse, UserUpdateRequest } from './user-api';
 import { Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
@@ -54,6 +54,11 @@ export class UserService {
   logout() {
     this.auth.end();
     this.router.navigate(['/']);
+  }
+
+  /** Creates the visitor's own account, without signing in. */
+  signUp(request: SignUpRequest): Observable<User> {
+    return this.http.post<UserResponse>(`${this.baseUrl}/sign-up`, request);
   }
 
   save(request: UserCreateRequest): Observable<User> {

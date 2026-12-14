@@ -3,8 +3,11 @@
   <section *ngIf="!view.session" class="hero" aria-labelledby="hero-title">
     <span class="overline">Brothers Electronics</span>
     <h1 id="hero-title" class="hero-title">Eletrônicos com preço justo, do catálogo à sua porta.</h1>
-    <p class="hero-text">Entre com a sua conta para ver o catálogo e fazer pedidos.</p>
-    <a mat-flat-button color="primary" routerLink="/login">Entrar</a>
+    <p class="hero-text">Crie a sua conta ou entre para ver o catálogo e fazer pedidos.</p>
+    <div class="hero-actions">
+      <a mat-flat-button color="primary" routerLink="/sign-up">Criar conta</a>
+      <a mat-stroked-button routerLink="/login">Entrar</a>
+    </div>
   </section>
 
   <ng-container *ngIf="view.session as session">

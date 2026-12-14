@@ -68,6 +68,17 @@ describe('UserService login', () => {
     });
   });
 
+  it('signs up without signing in: that is a request of its own', () => {
+    const request = { username: 'ana', password: 'segredo123', name: 'Ana', email: 'ana@exemplo.com' };
+    service.signUp(request).subscribe();
+
+    const req = backend.expectOne(`${environment.apiUrl}/users/sign-up`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual(request);
+    req.flush({ username: 'ana', authorities: [Role.CUSTOMER] });
+    expect(auth.session).toBeNull();
+  });
+
   it('keeps the user logged out when the API refuses the credentials', () => {
     service.login({ username: 'ana', password: 'wrong' }).subscribe({ error: () => undefined });
 

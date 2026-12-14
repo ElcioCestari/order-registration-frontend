@@ -38,6 +38,12 @@ ul {
   font: var(--text-body);
 }
 
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
 /* ADMIN */
 .metrics {
   display: grid;

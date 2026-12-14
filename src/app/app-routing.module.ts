@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { ProductsRedirectGuard } from './core/guards/products-redirect.guard';
 import { RoleGuard } from './core/guards/role.guard';
+import { VisitorGuard } from './core/guards/visitor.guard';
 import { Role } from './core/model/role';
 import { NotFoundComponent } from './core/not-found/not-found.component';
 import { HomeComponent } from './features/home/home.component';
@@ -36,6 +37,12 @@ export const routes: Routes = [
     path: 'login',
     loadChildren: () => import('./features/auth/login.module').then(m => m.LoginModule),
     // a page of its own: no topbar or sidebar around the login card
+    data: { bare: true }
+  },
+  {
+    path: 'sign-up',
+    loadChildren: () => import('./features/auth/sign-up/sign-up.module').then(m => m.SignUpModule),
+    canActivate: [VisitorGuard],
     data: { bare: true }
   },
   {

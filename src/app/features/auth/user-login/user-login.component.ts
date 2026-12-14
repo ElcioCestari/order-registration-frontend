@@ -8,7 +8,7 @@ import { UserService } from '../../../core/api/user.service';
 @Component({
   selector: 'app-user-login',
   templateUrl: './user-login.component.html',
-  styleUrls: ['./user-login.component.css']
+  styleUrls: ['../auth-form.css']
 })
 export class UserLoginComponent implements OnDestroy {
   username = '';
