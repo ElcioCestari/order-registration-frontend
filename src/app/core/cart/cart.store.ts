@@ -19,9 +19,16 @@ export interface CartLine {
 /** What add() did. It never adds a part: it is all of it or nothing. */
 export type AddResult = 'added' | 'too-many-products' | 'too-many-units';
 
+/** The order last sent: its Idempotency-Key and the items it was for, as itemsOf() writes them. */
+interface OrderAttempt {
+  key: string;
+  items: string;
+}
+
 interface StoredCart {
   username: string;
   lines: CartLine[];
+  attempt?: OrderAttempt;
 }
 
 const STORAGE_KEY = 'cart';
@@ -38,6 +45,7 @@ export class CartStore {
   private readonly state$ = new BehaviorSubject<readonly CartLine[]>([]);
   /** Null without a customer signed in: then the cart is empty and takes nothing. */
   private owner: string | null = null;
+  private attempt?: OrderAttempt;
 
   readonly lines$: Observable<readonly CartLine[]> = this.state$.asObservable();
   /** Units, not lines: three of the same product count three. */
@@ -88,21 +96,51 @@ export class CartStore {
     this.save(this.lines.map(line => (line.productId === id ? { ...line, name, unitPrice: unitPurchaseSale } : line)));
   }
 
+  /**
+   * The Idempotency-Key to order these lines with. The same items always get the same key, even after a
+   * reload, until the order is known to exist: an attempt whose answer got lost may have created it, and only
+   * its key makes the API answer that order instead of placing another. Other items are another order, and
+   * the API refuses (422) a key already used for something else.
+   */
+  orderKey(lines: readonly CartLine[]): string {
+    const items = itemsOf(lines);
+    if (this.attempt?.items !== items) {
+      this.attempt = { key: newKey(), items };
+      // stored before the request leaves: the page may be gone when the answer comes
+      this.save(this.lines);
+    }
+    return this.attempt.key;
+  }
+
+  /** The order exists: its units leave the cart, and buying the same again will be a new order. */
+  ordered(lines: readonly CartLine[]): void {
+    this.attempt = undefined;
+    const units = new Map(lines.map(({ productId, quantity }) => [productId, quantity]));
+    // what was added while the order was on its way stays
+    this.save(
+      this.lines
+        .map(line => ({ ...line, quantity: line.quantity - (units.get(line.productId) ?? 0) }))
+        .filter(({ quantity }) => quantity > 0)
+    );
+  }
+
   private open(username: string | null): void {
     this.owner = username;
-    const lines = username === null ? null : restore(username);
-    if (!lines) {
+    const stored = username === null ? null : restore(username);
+    if (!stored) {
       // signed out, or the cart of someone else
       sessionStorage.removeItem(STORAGE_KEY);
     }
-    this.state$.next(lines ?? []);
+    this.attempt = stored?.attempt;
+    this.state$.next(stored?.lines ?? []);
   }
 
   private save(lines: readonly CartLine[]): void {
     if (this.owner === null) {
       return;
     }
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ username: this.owner, lines }));
+    const stored = { username: this.owner, lines, attempt: this.attempt };
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
     this.state$.next(lines);
   }
 }
@@ -116,14 +154,35 @@ export function totalOf(lines: readonly CartLine[]): number {
   return lines.reduce((cents, line) => cents + Math.round(line.unitPrice * 100) * line.quantity, 0) / 100;
 }
 
+/** What the API compares to tell whether a key is being used for the same order: products and units only. */
+function itemsOf(lines: readonly CartLine[]): string {
+  return lines
+    .map(({ productId, quantity }) => `${productId}=${quantity}`)
+    .sort()
+    .join('\n');
+}
+
+/** 128 random bits. Not crypto.randomUUID(): it is missing from older browsers, and from any page without HTTPS. */
+function newKey(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
 /** The user's stored cart; null when there is none, it is someone else's or it cannot be read. */
-function restore(username: string): CartLine[] | null {
+function restore(username: string): Pick<StoredCart, 'lines' | 'attempt'> | null {
   try {
     const stored: Partial<StoredCart> | null = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null');
-    return stored?.username === username && Array.isArray(stored.lines) ? stored.lines.filter(isLine) : null;
+    if (stored?.username !== username || !Array.isArray(stored.lines)) {
+      return null;
+    }
+    return { lines: stored.lines.filter(isLine), attempt: isAttempt(stored.attempt) ? stored.attempt : undefined };
   } catch {
     return null;
   }
+}
+
+function isAttempt(value: Partial<OrderAttempt> | null | undefined): value is OrderAttempt {
+  return typeof value?.key === 'string' && typeof value.items === 'string';
 }
 
 function isQuantity(value: unknown): value is number {
