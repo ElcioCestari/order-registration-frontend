@@ -59,8 +59,8 @@ export class AuthInterceptorService implements HttpInterceptor {
     this.snackBar.show('Sua sessão não é mais válida, faça login novamente', false);
     const current = this.router.url;
     // already on the login page: it must not become its own returnUrl
-    if (!current.startsWith('/user/sign')) {
-      this.router.navigate(['user/sign'], { queryParams: { returnUrl: current } });
+    if (!current.startsWith('/login')) {
+      this.router.navigate(['/login'], { queryParams: { returnUrl: current } });
     }
   }
 }

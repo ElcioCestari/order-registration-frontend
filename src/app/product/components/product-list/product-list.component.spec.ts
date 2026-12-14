@@ -1,11 +1,10 @@
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Data, Router } from '@angular/router';
 import { of, Subject } from 'rxjs';
 import { Inventory } from '../../../core/model/inventory';
 import { Page } from '../../../core/model/page';
 import { Product } from '../../../core/model/product';
-import { AuthService } from '../../../core/services/auth.service';
 import { SnackbarService } from '../../../core/services/snackbar.service';
 import { InventoryService } from '../../services/inventory.service';
 import { ProductService } from '../../services/product.service';
@@ -28,6 +27,9 @@ function page(products: Product[], number: number, totalElements = 30): Page<Pro
 function stockOf(productId: string, available: number): Inventory {
   return { productId, physical: available, reserved: 0, available };
 }
+
+/** The route the list is on: /admin/products has manage, /catalog does not. */
+const routeWith = (data: Data) => ({ snapshot: { data } } as unknown as ActivatedRoute);
 
 describe('ProductListComponent', () => {
   const product = { id: 'p1', name: 'Mouse' } as Product;
@@ -66,7 +68,6 @@ describe('ProductListComponent', () => {
     const responsive = jasmine.createSpyObj<BreakpointObserver>('BreakpointObserver', {
       observe: of({ matches: false } as BreakpointState)
     });
-    const auth = { isAdmin$: of(true) } as AuthService;
     component = new ProductListComponent(
       jasmine.createSpyObj<Router>('Router', ['navigate']),
       products,
@@ -74,7 +75,7 @@ describe('ProductListComponent', () => {
       snackBar,
       dialog,
       responsive,
-      auth
+      routeWith({ manage: true })
     );
   });
 
@@ -224,8 +225,8 @@ describe('ProductListComponent', () => {
       expect(component.isLowStock(stockOf('a', 6))).toBeFalse();
     });
 
-    it('shows a customer no actions column, which would be empty for them (B12)', () => {
-      const customerView = new ProductListComponent(
+    it('reads the catalog and shows no management column there, not even to an ADMIN (B12)', () => {
+      const catalog = new ProductListComponent(
         jasmine.createSpyObj<Router>('Router', ['navigate']),
         products,
         inventory,
@@ -234,13 +235,14 @@ describe('ProductListComponent', () => {
         jasmine.createSpyObj<BreakpointObserver>('BreakpointObserver', {
           observe: of({ matches: false } as BreakpointState)
         }),
-        { isAdmin$: of(false) } as AuthService
+        routeWith({})
       );
 
-      customerView.ngOnInit();
+      catalog.ngOnInit();
 
-      expect(customerView.displayedColumns).toEqual(['name', 'category', 'sell']);
-      customerView.ngOnDestroy();
+      expect(catalog.displayedColumns).toEqual(['name', 'category', 'sell']);
+      expect(products.read).toHaveBeenCalledOnceWith(10, 0, false);
+      catalog.ngOnDestroy();
     });
 
     it('shows the admin cost, stock, status and actions', () => {

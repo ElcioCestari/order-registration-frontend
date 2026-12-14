@@ -37,7 +37,7 @@ export class UserCreateComponent {
   ) {}
 
   cancel(): void {
-    this.router.navigate(['/user/list']);
+    this.router.navigate(['/admin/users']);
   }
 
   save(): void {
@@ -57,7 +57,7 @@ export class UserCreateComponent {
       .subscribe({
         next: () => {
           this.snackBar.show('Usuário criado!');
-          this.router.navigate(['/user/list']);
+          this.router.navigate(['/admin/users']);
         },
         error: err => {
           this.saving = false;

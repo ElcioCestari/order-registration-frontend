@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ProductService } from '../../services/product.service';
 import { InventoryService } from '../../services/inventory.service';
 import { Inventory } from '../../../core/model/inventory';
@@ -16,7 +16,6 @@ import {
   QuantityPatchData
 } from '../product-patch/quantity-patch/quantity-patch.component';
 import { catchError, finalize, map, Observable, of, Subject, switchMap, take, takeUntil, tap } from 'rxjs';
-import { AuthService } from '../../../core/services/auth.service';
 import { PendingActions } from '../../../core/pending-actions';
 import { Page } from '../../../core/model/page';
 
@@ -45,13 +44,17 @@ export const LOW_STOCK = 5;
 })
 export class ProductListComponent implements OnInit, OnDestroy {
   list = new MatTableDataSource<Product>([]);
-  // cost price, stock and status only exist for the ADMIN; see setColumns
+  // cost price, stock and status only exist in the management; see setColumns
   displayedColumns: string[] = ['name', 'category', 'sell'];
-  /** Stock of the products on the current page, by product id (ADMIN only). */
+  /** Stock of the products on the current page, by product id (management only). */
   stock = new Map<string, Inventory>();
   /** Below 600 px the table becomes a list of cards; width only, so a phone held sideways counts too. */
   readonly isHandset$ = this.responsive.observe('(max-width: 599.98px)').pipe(map(state => state.matches));
-  readonly isAdmin$ = this.auth.isAdmin$;
+  /**
+   * The management (/admin/products) instead of the catalog. The route decides, not the role: an ADMIN
+   * who opens /catalog sees what a customer sees.
+   */
+  readonly manage: boolean = this.route.snapshot.data['manage'] === true;
   /** Rows with a dialog open or a request in flight; their buttons are disabled. */
   readonly pending = new PendingActions();
 
@@ -76,22 +79,17 @@ export class ProductListComponent implements OnInit, OnDestroy {
     private readonly snackBar: SnackbarService,
     private readonly dialog: MatDialog,
     private readonly responsive: BreakpointObserver,
-    private readonly auth: AuthService
+    private readonly route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
-    this.isAdmin$.pipe(take(1)).subscribe(isAdmin => this.setColumns(isAdmin));
+    this.setColumns();
     // Every page request goes through one stream. switchMap drops the request in flight when a new page
     // is asked for, so a late answer for an older page can never replace a newer one (B3).
     this.pageRequests
       .pipe(
         tap(() => (this.loading = true)),
-        switchMap(request =>
-          this.isAdmin$.pipe(
-            take(1),
-            switchMap(isAdmin => this.fetch(request, isAdmin))
-          )
-        ),
+        switchMap(request => this.fetch(request)),
         takeUntil(this.destroyed)
       )
       .subscribe(result => this.show(result));
@@ -104,7 +102,7 @@ export class ProductListComponent implements OnInit, OnDestroy {
   }
 
   newProduct(): void {
-    this.router.navigate(['/products/create']);
+    this.router.navigate(['/admin/products/new']);
   }
 
   /** Loads the current page again, e.g. after a change to one of its products. */
@@ -118,14 +116,14 @@ export class ProductListComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * The products of a page and, for the ADMIN, their stock, as one answer: the table never shows the
+   * The products of a page and, in the management, their stock, as one answer: the table never shows the
    * stock of another page next to them. Errors become values here, inside the switchMap: an error that
    * reached the outer stream would end it, and the paginator would stop working.
    */
-  private fetch(request: PageRequest, isAdmin: boolean): Observable<PageResult> {
-    return this.service.read(request.size, request.index, isAdmin).pipe(
+  private fetch(request: PageRequest): Observable<PageResult> {
+    return this.service.read(request.size, request.index, this.manage).pipe(
       switchMap(page =>
-        !isAdmin || page.content.length === 0
+        !this.manage || page.content.length === 0
           ? of<PageResult>({ request, page, stock: [] })
           : this.inventory.findByProductIds(page.content.map(p => p.id!)).pipe(
               map((stock): PageResult => ({ request, page, stock })),
@@ -164,8 +162,8 @@ export class ProductListComponent implements OnInit, OnDestroy {
     }
   }
 
-  private setColumns(isAdmin: boolean): void {
-    this.displayedColumns = isAdmin
+  private setColumns(): void {
+    this.displayedColumns = this.manage
       ? ['name', 'category', 'buy', 'sell', 'available', 'status', 'actions']
       : // a customer has no action on a product yet; "add to cart" comes in step 3 (B12)
         ['name', 'category', 'sell'];
@@ -186,7 +184,7 @@ export class ProductListComponent implements OnInit, OnDestroy {
   }
 
   edit(product: Product): void {
-    this.router.navigate([`/products/update/${product.id}`]);
+    this.router.navigate(['/admin/products', product.id, 'edit']);
   }
 
   patchProduct(product: Product): void {

@@ -1,13 +1,17 @@
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { Component } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
-import { MatSidenav } from '@angular/material/sidenav';
+import { MatButtonModule } from '@angular/material/button';
+import { MatRippleModule } from '@angular/material/core';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav';
 import { By } from '@angular/platform-browser';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { BehaviorSubject, map } from 'rxjs';
-import { SharedModule } from '../../../shared/shared.module';
 import { UserService } from '../../../user/service/user.service';
 import { Role } from '../../model/role';
 import { AuthService } from '../../services/auth.service';
@@ -30,12 +34,17 @@ describe('ShellComponent', () => {
     users = jasmine.createSpyObj<UserService>('UserService', ['logout']);
     TestBed.configureTestingModule({
       imports: [
-        SharedModule,
+        MatButtonModule,
+        MatDividerModule,
+        MatIconModule,
+        MatMenuModule,
+        MatRippleModule,
+        MatSidenavModule,
         NoopAnimationsModule,
         RouterTestingModule.withRoutes([
           { path: '', component: PageComponent },
-          { path: 'products', component: PageComponent },
-          { path: 'user', component: PageComponent },
+          { path: 'admin/products', component: PageComponent },
+          { path: 'admin/users', component: PageComponent },
           { path: 'login', component: PageComponent, data: { bare: true } }
         ])
       ],
@@ -92,7 +101,7 @@ describe('ShellComponent', () => {
       render();
 
       expect(sidenav().opened).toBeFalse();
-      expect(text('.topbar a[routerLink="/user/sign"]')).toEqual(['Entrar']);
+      expect(text('.topbar a[routerLink="/login"]')).toEqual(['Entrar']);
     });
 
     it('shows who is logged in, with initials and the role in words', () => {
@@ -132,7 +141,7 @@ describe('ShellComponent', () => {
       expect(fixture.debugElement.query(By.css('app-topbar'))).toBeNull();
       expect(sidenav().opened).toBeFalse();
 
-      router.navigateByUrl('/products');
+      router.navigateByUrl('/admin/products');
       tick();
       fixture.detectChanges();
 
@@ -167,7 +176,7 @@ describe('ShellComponent', () => {
       tick();
       fixture.detectChanges();
 
-      expect(TestBed.inject(Router).url).toBe('/products');
+      expect(TestBed.inject(Router).url).toBe('/admin/products');
       expect(sidenav().opened).toBeFalse();
       // the ripple of the click and the drawer animation leave timers behind
       flush();

@@ -1,28 +1,14 @@
-import {NgModule} from '@angular/core';
-import {ProductListComponent} from "./components/product-list/product-list.component";
-import {ProductUpdateComponent} from "./components/product-update/product-update.component";
-import {QuantityPatchComponent} from "./components/product-patch/quantity-patch/quantity-patch.component";
-import {CommonModule} from "@angular/common";
+import { NgModule } from '@angular/core';
+import { ReactiveFormsModule } from '@angular/forms';
 import { SharedModule } from '../shared/shared.module';
-import {FormsModule, ReactiveFormsModule} from "@angular/forms";
-import {ProductCreateComponent} from "./components/product-create/product-create.component";
+import { ProductCreateComponent } from './components/product-create/product-create.component';
 import { ProductFormComponent } from './components/product-form/product-form.component';
+import { ProductUpdateComponent } from './components/product-update/product-update.component';
+import { ProductListModule } from './product-list.module';
 
-
+/** The ADMIN's product pages. */
 @NgModule({
-  declarations: [
-    ProductListComponent,
-    QuantityPatchComponent,
-    ProductUpdateComponent,
-    ProductCreateComponent,
-    ProductFormComponent
-  ],
-  imports: [
-    CommonModule,
-    SharedModule,
-    FormsModule,
-    ReactiveFormsModule
-  ]
+  declarations: [ProductUpdateComponent, ProductCreateComponent, ProductFormComponent],
+  imports: [SharedModule, ReactiveFormsModule, ProductListModule]
 })
-export class ProductModule {
-}
+export class ProductModule {}

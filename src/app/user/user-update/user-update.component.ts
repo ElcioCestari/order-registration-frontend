@@ -91,7 +91,7 @@ export class UserUpdateComponent implements OnInit {
   }
 
   cancel(): void {
-    this.router.navigate(['/user/list']);
+    this.router.navigate(['/admin/users']);
   }
 
   /**
@@ -130,7 +130,7 @@ export class UserUpdateComponent implements OnInit {
       .update(this.user.id ?? '', toUserUpdateRequest(this.user.password, this.user.authorities))
       .pipe(take(1))
       .subscribe({
-        next: () => (this.isSelf ? this.refreshOwnSession() : this.done('Usuário atualizado!', ['/user/list'])),
+        next: () => (this.isSelf ? this.refreshOwnSession() : this.done('Usuário atualizado!', ['/admin/users'])),
         error: err => {
           this.saving = false;
           this.snackBar.showError('Não foi possível salvar o usuário', err);
@@ -150,11 +150,11 @@ export class UserUpdateComponent implements OnInit {
       .subscribe({
         next: (account: User) =>
           // without ADMIN the user list is no longer yours to see
-          this.done('Sua conta foi atualizada!', account.authorities.includes(Role.ADMIN) ? ['/user/list'] : ['/']),
+          this.done('Sua conta foi atualizada!', account.authorities.includes(Role.ADMIN) ? ['/admin/users'] : ['/']),
         error: () => {
           this.auth.end();
           this.snackBar.show('Sua conta foi atualizada; entre novamente', false);
-          this.router.navigate(['user/sign']);
+          this.router.navigate(['/login']);
         }
       });
   }

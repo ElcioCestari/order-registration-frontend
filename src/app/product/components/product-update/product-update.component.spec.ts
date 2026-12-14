@@ -104,6 +104,6 @@ describe('ProductUpdateComponent', () => {
     component.update(edited);
     updated.next(stored);
 
-    expect(router.navigate).toHaveBeenCalledOnceWith(['/products/list']);
+    expect(router.navigate).toHaveBeenCalledOnceWith(['/admin/products']);
   });
 });

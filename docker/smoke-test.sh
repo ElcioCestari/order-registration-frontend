@@ -43,7 +43,7 @@ expect() {
 }
 
 # "/" and a deep link reach index.html through try_files; /index.html and config.json have their own location
-for path in / /index.html /products/list /assets/config.json /favicon.ico; do
+for path in / /index.html /admin/products /assets/config.json /favicon.ico; do
   expect "$path" "Content-Security-Policy-Report-Only: default-src 'self'"
   expect "$path" "connect-src 'self' https://api.example.com;"
   expect "$path" "X-Content-Type-Options: nosniff"
@@ -51,7 +51,7 @@ for path in / /index.html /products/list /assets/config.json /favicon.ico; do
   expect "$path" "Referrer-Policy: same-origin"
 done
 expect /index.html "Cache-Control: no-cache"
-expect /products/list "Cache-Control: no-cache"
+expect /admin/products "Cache-Control: no-cache"
 expect /assets/config.json "Cache-Control: no-store"
 # "always" adds the headers to error responses too
 expect /missing.js "X-Content-Type-Options: nosniff"

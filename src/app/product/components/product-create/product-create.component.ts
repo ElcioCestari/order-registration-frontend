@@ -40,7 +40,7 @@ export class ProductCreateComponent {
   ) {}
 
   cancel(): void {
-    this.router.navigate(['/products/list']);
+    this.router.navigate(['/admin/products']);
   }
 
   save(value: ProductFormValue): void {
@@ -79,13 +79,13 @@ export class ProductCreateComponent {
         next: () => this.done('Produto salvo!'),
         error: err => {
           this.snackBar.showError('Produto salvo, mas o estoque não: ajuste a quantidade pela lista', err);
-          this.router.navigate(['/products/list']);
+          this.router.navigate(['/admin/products']);
         }
       });
   }
 
   private done(message: string): void {
     this.snackBar.show(message);
-    this.router.navigate(['/products/list']);
+    this.router.navigate(['/admin/products']);
   }
 }

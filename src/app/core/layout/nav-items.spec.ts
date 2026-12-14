@@ -24,7 +24,7 @@ describe('navGroupsFor', () => {
   it('links to section roots, so the item stays active on their inner pages', () => {
     const links = navGroupsFor([Role.ADMIN]).flatMap(group => group.items.map(item => item.link));
 
-    expect(links).toEqual(['/products', '/user']);
+    expect(links).toEqual(['/admin/products', '/admin/users']);
   });
 
   it('ignores roles it does not know', () => {

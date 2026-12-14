@@ -54,9 +54,9 @@ export class HomeComponent {
     switchMap(([admin]) =>
       admin
         ? combineLatest([
-            metric('Produtos à venda', 'storefront', '/products', this.products.count('ACTIVE')),
-            metric('Produtos fora do catálogo', 'visibility_off', '/products', this.products.count('INACTIVE')),
-            metric('Usuários', 'group', '/user', this.users.read().pipe(map(list => list.length)))
+            metric('Produtos à venda', 'storefront', '/admin/products', this.products.count('ACTIVE')),
+            metric('Produtos fora do catálogo', 'visibility_off', '/admin/products', this.products.count('INACTIVE')),
+            metric('Usuários', 'group', '/admin/users', this.users.read().pipe(map(list => list.length)))
           ])
         : of([])
     )
@@ -90,12 +90,12 @@ function metric(label: string, icon: string, link: string, source: Observable<nu
 export function shortcutsFor(roles: readonly string[]): Shortcut[] {
   const shortcuts: Shortcut[] = [];
   if (roles.includes(Role.CUSTOMER)) {
-    shortcuts.push({ label: 'Ver o catálogo', icon: 'storefront', link: '/products' });
+    shortcuts.push({ label: 'Ver o catálogo', icon: 'storefront', link: '/catalog' });
   }
   if (roles.includes(Role.ADMIN)) {
     shortcuts.push(
-      { label: 'Novo produto', icon: 'add', link: '/products/create' },
-      { label: 'Novo usuário', icon: 'person_add', link: '/user/create' }
+      { label: 'Novo produto', icon: 'add', link: '/admin/products/new' },
+      { label: 'Novo usuário', icon: 'person_add', link: '/admin/users/new' }
     );
   }
   return shortcuts;

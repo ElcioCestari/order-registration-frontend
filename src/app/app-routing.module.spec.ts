@@ -1,66 +1,174 @@
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { routes } from './app-routing.module';
 import { NotFoundComponent } from './core/not-found/not-found.component';
 import { Role } from './core/model/role';
 import { AuthService } from './core/services/auth.service';
 import { SnackbarService } from './core/services/snackbar.service';
+import { ProductListComponent } from './product/components/product-list/product-list.component';
+import { ProductUpdateComponent } from './product/components/product-update/product-update.component';
+import { UserLoginComponent } from './user/components/user-login/user-login.component';
+import { UserUpdateComponent } from './user/user-update/user-update.component';
 
 describe('App routes', () => {
   let router: Router;
+  let snackBar: jasmine.SpyObj<SnackbarService>;
+  let adminDownloads: number;
 
   beforeEach(() => {
     sessionStorage.clear();
-    // no <router-outlet> here: the router matches and guards routes without creating the components
+    snackBar = jasmine.createSpyObj<SnackbarService>('SnackbarService', ['show']);
+    adminDownloads = 0;
+    const counted = routes.map(route => {
+      const load = route.loadChildren;
+      return route.path === 'admin' && typeof load === 'function'
+        ? { ...route, loadChildren: () => (adminDownloads++, load()) }
+        : route;
+    });
+    // no <router-outlet> here: the router loads, matches and guards without creating the components
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule.withRoutes(routes)],
-      // the guard's messages need Angular Material, which is not loaded here
-      providers: [{ provide: SnackbarService, useValue: jasmine.createSpyObj('SnackbarService', ['show']) }]
+      imports: [RouterTestingModule.withRoutes(counted), HttpClientTestingModule, NoopAnimationsModule],
+      providers: [{ provide: SnackbarService, useValue: snackBar }]
     });
     router = TestBed.inject(Router);
-    TestBed.inject(AuthService).start({ username: 'ana', authorities: [Role.ADMIN], authHeader: 'Basic x' });
   });
 
   afterEach(() => sessionStorage.clear());
 
-  /** The component of the deepest route the URL ended up on. */
-  function routedComponent(): unknown {
+  function signIn(...authorities: Role[]): void {
+    TestBed.inject(AuthService).start({ username: 'ana', authorities, authHeader: 'Basic x' });
+  }
+
+  /** The deepest route the URL ended up on: the page on screen. */
+  function page(): ActivatedRouteSnapshot {
     let route = router.routerState.snapshot.root;
     while (route.firstChild) {
       route = route.firstChild;
     }
-    return route.component;
+    return route;
   }
 
-  it('sends /products, an old link, to the product list (B11)', fakeAsync(() => {
-    router.navigateByUrl('/products');
-    tick();
+  // async/await and not fakeAsync: the lazy modules load for real, which fake time cannot advance
+  describe('pages', () => {
+    it('opens the login for a visitor, without the shell around it', async () => {
+      await router.navigateByUrl('/login');
 
-    expect(router.url).toBe('/products/list');
-  }));
+      expect(page().component).toBe(UserLoginComponent);
+      // set on the lazy route, read by the shell on the page inside it
+      expect(page().data['bare']).toBeTrue();
+    });
 
-  it('sends /user, the sidebar link of the users section, to the user list', fakeAsync(() => {
-    router.navigateByUrl('/user');
-    tick();
+    it('shows the same list as a catalog and as the management', async () => {
+      signIn(Role.ADMIN);
 
-    expect(router.url).toBe('/user/list');
-  }));
+      await router.navigateByUrl('/catalog');
+      expect(page().component).toBe(ProductListComponent);
+      expect(page().data['manage']).toBeUndefined();
 
-  it('shows a "not found" page for an unknown URL instead of a blank screen (B11)', fakeAsync(() => {
-    router.navigateByUrl('/does/not/exist');
-    tick();
+      await router.navigateByUrl('/admin/products');
+      expect(page().component).toBe(ProductListComponent);
+      expect(page().data['manage']).toBeTrue();
+    });
 
-    expect(router.url).toBe('/does/not/exist');
-    expect(routedComponent()).toBe(NotFoundComponent);
-  }));
+    it('opens the edit pages with the id', async () => {
+      signIn(Role.ADMIN);
 
-  it('still guards the known routes', fakeAsync(() => {
-    TestBed.inject(AuthService).end();
+      await router.navigateByUrl('/admin/products/p1/edit');
+      expect(page().component).toBe(ProductUpdateComponent);
+      expect(page().paramMap.get('id')).toBe('p1');
 
-    router.navigateByUrl('/user/list');
-    tick();
+      await router.navigateByUrl('/admin/users/u1/edit');
+      expect(page().component).toBe(UserUpdateComponent);
+      expect(page().paramMap.get('id')).toBe('u1');
+    });
 
-    expect(router.url).toBe('/user/sign?returnUrl=%2Fuser%2Flist');
-  }));
+    it('shows a "not found" page for an unknown URL instead of a blank screen (B11)', async () => {
+      await router.navigateByUrl('/does/not/exist');
+
+      expect(router.url).toBe('/does/not/exist');
+      expect(page().component).toBe(NotFoundComponent);
+    });
+  });
+
+  describe('guards', () => {
+    it('sends a visitor to the login and remembers the page, without downloading the admin', async () => {
+      await router.navigateByUrl('/admin/users/u1/edit?tab=1');
+
+      expect(router.url).toBe('/login?returnUrl=%2Fadmin%2Fusers%2Fu1%2Fedit%3Ftab%3D1');
+      expect(adminDownloads).toBe(0);
+      expect(snackBar.show).toHaveBeenCalledTimes(1);
+    });
+
+    it('sends a visitor from the catalog to the login', async () => {
+      await router.navigateByUrl('/catalog');
+
+      expect(router.url).toBe('/login?returnUrl=%2Fcatalog');
+    });
+
+    it('keeps a customer out of the admin', async () => {
+      signIn(Role.CUSTOMER);
+
+      await router.navigateByUrl('/admin/products');
+
+      expect(router.url).toBe('/');
+      expect(adminDownloads).toBe(0);
+    });
+
+    it('asks again after the admin was downloaded: someone else may be signed in', async () => {
+      signIn(Role.ADMIN);
+      await router.navigateByUrl('/admin/products');
+      expect(adminDownloads).toBe(1);
+      signIn(Role.CUSTOMER);
+
+      await router.navigateByUrl('/admin/users');
+
+      expect(router.url).toBe('/');
+    });
+  });
+
+  describe('old addresses', () => {
+    const moved: [string, string][] = [
+      ['/products', '/admin/products'],
+      ['/products/list', '/admin/products'],
+      ['/products/create', '/admin/products/new'],
+      ['/products/update/p1', '/admin/products/p1/edit'],
+      ['/user', '/admin/users'],
+      ['/user/list', '/admin/users'],
+      ['/user/create', '/admin/users/new'],
+      ['/user/update/u1', '/admin/users/u1/edit'],
+      ['/admin', '/admin/products']
+    ];
+    moved.forEach(([from, to]) => {
+      it(`${from} leads an ADMIN to ${to}`, async () => {
+        signIn(Role.ADMIN);
+
+        await router.navigateByUrl(from);
+
+        expect(router.url).toBe(to);
+      });
+    });
+
+    it('/products/list leads a customer to the catalog', async () => {
+      signIn(Role.CUSTOMER);
+
+      await router.navigateByUrl('/products/list');
+
+      expect(router.url).toBe('/catalog');
+    });
+
+    it('/products/list asks a visitor to log in first: only then is the profile known', async () => {
+      await router.navigateByUrl('/products/list');
+
+      expect(router.url).toBe('/login?returnUrl=%2Fproducts%2Flist');
+    });
+
+    it('/user/sign keeps the page to go back to', async () => {
+      await router.navigateByUrl('/user/sign?returnUrl=%2Fcatalog');
+
+      expect(router.url).toBe('/login?returnUrl=%2Fcatalog');
+    });
+  });
 });

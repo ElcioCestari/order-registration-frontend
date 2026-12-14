@@ -3,6 +3,8 @@ import {
   ActivatedRouteSnapshot,
   CanActivate,
   CanActivateChild,
+  CanLoad,
+  Route,
   Router,
   RouterStateSnapshot,
   UrlTree
@@ -17,7 +19,7 @@ import { SnackbarService } from '../services/snackbar.service';
 @Injectable({
   providedIn: 'root'
 })
-export class RoleGuard implements CanActivate, CanActivateChild {
+export class RoleGuard implements CanActivate, CanActivateChild, CanLoad {
   constructor(
     private readonly auth: AuthService,
     private readonly router: Router,
@@ -25,18 +27,22 @@ export class RoleGuard implements CanActivate, CanActivateChild {
   ) {}
 
   canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean | UrlTree {
-    return this.check(route, state.url);
+    return this.check(route.data['roles'], state.url);
   }
 
   canActivateChild(childRoute: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean | UrlTree {
-    return this.check(childRoute, state.url);
+    return this.check(childRoute.data['roles'], state.url);
   }
 
-  private check(route: ActivatedRouteSnapshot, url: string): boolean | UrlTree {
-    const roles: string[] = route.data['roles'] ?? [];
+  /** The same rule before a lazy module is downloaded. There is no state yet: the URL is the navigation's. */
+  canLoad(route: Route): boolean | UrlTree {
+    return this.check(route.data?.['roles'], this.router.getCurrentNavigation()?.extractedUrl.toString() ?? '/');
+  }
+
+  private check(roles: string[] = [], url: string): boolean | UrlTree {
     if (!this.auth.session) {
       this.snackBar.show('Faça login para continuar', false);
-      return this.router.createUrlTree(['user/sign'], { queryParams: { returnUrl: url } });
+      return this.router.createUrlTree(['/login'], { queryParams: { returnUrl: url } });
     }
     if (this.auth.hasAnyRole(roles)) {
       return true;

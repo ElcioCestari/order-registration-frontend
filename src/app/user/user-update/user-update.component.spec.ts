@@ -44,7 +44,7 @@ describe('UserUpdateComponent', () => {
 
   afterEach(() => sessionStorage.clear());
 
-  /** Opens the edit screen of `user`, as the route /user/update/:id does. */
+  /** Opens the edit screen of `user`, as the route /admin/users/:id/edit does. */
   function editing(user: User): UserUpdateComponent {
     users.readById.and.returnValue(of(user));
     const route = { snapshot: { paramMap: convertToParamMap({ id: user.id }) } } as unknown as ActivatedRoute;
@@ -88,7 +88,7 @@ describe('UserUpdateComponent', () => {
       updated.next(bia);
 
       expect(users.refreshSession).not.toHaveBeenCalled();
-      expect(router.navigate).toHaveBeenCalledOnceWith(['/user/list']);
+      expect(router.navigate).toHaveBeenCalledOnceWith(['/admin/users']);
     });
   });
 
@@ -102,7 +102,7 @@ describe('UserUpdateComponent', () => {
 
       expect(users.refreshSession).toHaveBeenCalledOnceWith(basicAuthHeader('ana', 'new'));
       refreshed.next({ ...ana });
-      expect(router.navigate).toHaveBeenCalledOnceWith(['/user/list']);
+      expect(router.navigate).toHaveBeenCalledOnceWith(['/admin/users']);
     });
 
     it('reads your roles again with the same password when it was left blank', () => {
@@ -124,7 +124,7 @@ describe('UserUpdateComponent', () => {
       refreshed.error({ status: 401 });
 
       expect(auth.session).toBeNull();
-      expect(router.navigate).toHaveBeenCalledOnceWith(['user/sign']);
+      expect(router.navigate).toHaveBeenCalledOnceWith(['/login']);
     });
 
     describe('removing your own ADMIN role', () => {

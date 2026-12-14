@@ -80,11 +80,11 @@ export class UserListComponent implements OnInit {
   }
 
   edit(userSystem: User) {
-    this.router.navigate([`/user/update/${userSystem.id}`]);
+    this.router.navigate(['/admin/users', userSystem.id, 'edit']);
   }
 
   newUser() {
-    this.router.navigate(['/user/create']);
+    this.router.navigate(['/admin/users/new']);
   }
 
   private load(): void {
