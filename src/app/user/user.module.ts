@@ -1,26 +1,16 @@
 import { NgModule } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
-import {UserCreateComponent} from "./components/user-create/user-create.component";
-import { SharedModule } from '../shared/shared.module';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import {UserUpdateComponent} from "./user-update/user-update.component";
-import {UserLoginComponent} from "./components/user-login/user-login.component";
-import {UserListComponent} from "./components/user-list/user-list.component";
+import { RouterModule } from '@angular/router';
+import { SharedModule } from '../shared/shared.module';
 import { RolePickerComponent } from './components/role-picker/role-picker.component';
+import { UserCreateComponent } from './components/user-create/user-create.component';
+import { UserListComponent } from './components/user-list/user-list.component';
+import { UserUpdateComponent } from './user-update/user-update.component';
 
-
-
+/** The ADMIN's user pages. */
 @NgModule({
-  declarations: [
-    UserUpdateComponent,
-    UserCreateComponent,
-    UserLoginComponent,
-    UserListComponent,
-    RolePickerComponent
-  ],
+  declarations: [UserUpdateComponent, UserCreateComponent, UserListComponent, RolePickerComponent],
   imports: [
-    CommonModule,
     SharedModule,
     FormsModule,
     ReactiveFormsModule,
@@ -28,4 +18,4 @@ import { RolePickerComponent } from './components/role-picker/role-picker.compon
     RouterModule
   ]
 })
-export class UserModule { }
+export class UserModule {}

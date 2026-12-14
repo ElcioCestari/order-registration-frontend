@@ -12,18 +12,18 @@ export interface NavGroup {
   items: NavItem[];
 }
 
-// Links point at section roots (/products redirects to its list): routerLinkActive then keeps the item
-// highlighted on the section's inner pages too, such as /products/update/42.
+// Links point at section roots: routerLinkActive then keeps the item highlighted on the section's inner
+// pages too, such as /admin/products/42/edit.
 const STORE: NavGroup = {
   label: 'Loja',
-  items: [{ label: 'Catálogo', icon: 'storefront', link: '/products' }]
+  items: [{ label: 'Catálogo', icon: 'storefront', link: '/catalog' }]
 };
 
 const ADMINISTRATION: NavGroup = {
   label: 'Administração',
   items: [
-    { label: 'Produtos', icon: 'inventory_2', link: '/products' },
-    { label: 'Usuários', icon: 'group', link: '/user' }
+    { label: 'Produtos', icon: 'inventory_2', link: '/admin/products' },
+    { label: 'Usuários', icon: 'group', link: '/admin/users' }
   ]
 };
 

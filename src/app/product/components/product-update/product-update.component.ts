@@ -25,7 +25,7 @@ export class ProductUpdateComponent implements OnInit {
   /** True from "salvar" until the request fails (on success the page is left). */
   saving = false;
 
-  // the route is products/update/:id, so the id is always there
+  // the route is admin/products/:id/edit, so the id is always there
   private readonly id = this.activeRoute.snapshot.paramMap.get('id') ?? '';
 
   constructor(
@@ -44,7 +44,7 @@ export class ProductUpdateComponent implements OnInit {
   }
 
   cancel(): void {
-    this.router.navigate(['/products/list']);
+    this.router.navigate(['/admin/products']);
   }
 
   update(value: ProductFormValue): void {
@@ -68,7 +68,7 @@ export class ProductUpdateComponent implements OnInit {
       .subscribe({
         next: () => {
           this.snackBar.show('Produto salvo!');
-          this.router.navigate(['/products/list']);
+          this.router.navigate(['/admin/products']);
         },
         error: err => {
           this.saving = false;

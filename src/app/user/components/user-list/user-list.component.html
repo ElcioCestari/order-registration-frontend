@@ -1,7 +1,7 @@
 <ng-container *ngIf="{ handset: isHandset$ | async } as view">
   <app-page-header title="Usuários" subtitle="Quem acessa o sistema e com qual perfil">
     <!-- on a phone, the floating button below takes its place -->
-    <a *ngIf="!view.handset" mat-flat-button color="primary" routerLink="/user/create">
+    <a *ngIf="!view.handset" mat-flat-button color="primary" routerLink="/admin/users/new">
       <mat-icon aria-hidden="true">person_add</mat-icon>
       Novo usuário
     </a>

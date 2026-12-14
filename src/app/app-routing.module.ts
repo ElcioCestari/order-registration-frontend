@@ -1,61 +1,59 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { ProductCreateComponent } from './product/components/product-create/product-create.component';
-import { ProductListComponent } from './product/components/product-list/product-list.component';
-import { UserLoginComponent } from './user/components/user-login/user-login.component';
-import { ProductUpdateComponent } from './product/components/product-update/product-update.component';
-import { HomeComponent } from './home/home.component';
-import { UserCreateComponent } from './user/components/user-create/user-create.component';
-import { UserListComponent } from './user/components/user-list/user-list.component';
-import { UserUpdateComponent } from './user/user-update/user-update.component';
+import { ProductsRedirectGuard } from './core/guards/products-redirect.guard';
 import { RoleGuard } from './core/guards/role.guard';
 import { Role } from './core/model/role';
 import { NotFoundComponent } from './core/not-found/not-found.component';
+import { HomeComponent } from './home/home.component';
 
-export const routes: Routes = [
-  {
-    path: '',
-    component: HomeComponent
-  },
+/**
+ * The addresses used before the pages were split by profile: bookmarks and links already sent keep
+ * working. The targets are relative (no leading "/") because an absolute redirect drops the query
+ * string, and /user/sign?returnUrl=… needs it.
+ */
+const OLD_ADDRESSES: Routes = [
+  // one page for both profiles then, two now: the guard picks (redirectTo cannot look at the session)
   {
     path: 'products',
-    canActivateChild: [RoleGuard],
-    children: [
-      // old links point to /products, which had no page of its own
-      { path: '', pathMatch: 'full', redirectTo: 'list' },
-      { path: 'list', component: ProductListComponent, data: { roles: [Role.CUSTOMER, Role.ADMIN] } },
-      { path: 'create', component: ProductCreateComponent, data: { roles: [Role.ADMIN] } },
-      { path: 'update/:id', component: ProductUpdateComponent, data: { roles: [Role.ADMIN] } }
-    ]
+    pathMatch: 'full',
+    canActivate: [RoleGuard, ProductsRedirectGuard],
+    children: []
   },
+  { path: 'products/list', canActivate: [RoleGuard, ProductsRedirectGuard], children: [] },
+  { path: 'products/create', redirectTo: 'admin/products/new' },
+  { path: 'products/update/:id', redirectTo: 'admin/products/:id/edit' },
+  { path: 'user/sign', redirectTo: 'login' },
+  { path: 'user', pathMatch: 'full', redirectTo: 'admin/users' },
+  { path: 'user/list', redirectTo: 'admin/users' },
+  { path: 'user/create', redirectTo: 'admin/users/new' },
+  { path: 'user/update/:id', redirectTo: 'admin/users/:id/edit' }
+];
+
+/** Each loadChildren is a file of its own, downloaded the first time one of its pages opens. */
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', component: HomeComponent },
   {
-    path: 'user/sign',
-    component: UserLoginComponent,
+    path: 'login',
+    loadChildren: () => import('./user/login.module').then(m => m.LoginModule),
     // a page of its own: no topbar or sidebar around the login card
     data: { bare: true }
   },
   {
-    path: 'user',
-    canActivateChild: [RoleGuard],
-    // inherited by the children (componentless parent)
-    data: { roles: [Role.ADMIN] },
-    children: [
-      // the sidebar links to /user, so its item stays active on every page of the section
-      { path: '', pathMatch: 'full', redirectTo: 'list' },
-      {
-        path: 'create',
-        component: UserCreateComponent
-      },
-      {
-        path: 'list',
-        component: UserListComponent
-      },
-      {
-        path: 'update/:id',
-        component: UserUpdateComponent
-      }
-    ]
+    path: 'catalog',
+    loadChildren: () => import('./product/catalog.module').then(m => m.CatalogModule),
+    canActivate: [RoleGuard],
+    data: { roles: [Role.CUSTOMER, Role.ADMIN] }
   },
+  {
+    path: 'admin',
+    loadChildren: () => import('./admin/admin.module').then(m => m.AdminModule),
+    // canLoad refuses before the download, but is not asked again once the module is here;
+    // canActivateChild is asked on every navigation, e.g. after signing in as someone else
+    canLoad: [RoleGuard],
+    canActivateChild: [RoleGuard],
+    data: { roles: [Role.ADMIN] }
+  },
+  ...OLD_ADDRESSES,
   // last: the router tries routes in order, and '**' matches anything
   { path: '**', component: NotFoundComponent }
 ];

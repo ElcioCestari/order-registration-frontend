@@ -22,7 +22,7 @@ describe('AuthInterceptorService', () => {
     sessionStorage.clear();
     snackBar = jasmine.createSpyObj<SnackbarService>('SnackbarService', ['show']);
     // `url` is the page the user is on when the request fails
-    router = jasmine.createSpyObj<Router>('Router', ['navigate'], { url: '/products/list' });
+    router = jasmine.createSpyObj<Router>('Router', ['navigate'], { url: '/admin/products' });
 
     TestBed.configureTestingModule({
       // HttpClientTestingModule replaces the real backend: requests are captured, not sent
@@ -118,8 +118,8 @@ describe('AuthInterceptorService', () => {
 
       expect(auth.session).toBeNull();
       expect(snackBar.show).toHaveBeenCalledOnceWith('Sua sessão não é mais válida, faça login novamente', false);
-      expect(router.navigate).toHaveBeenCalledOnceWith(['user/sign'], {
-        queryParams: { returnUrl: '/products/list' }
+      expect(router.navigate).toHaveBeenCalledOnceWith(['/login'], {
+        queryParams: { returnUrl: '/admin/products' }
       });
       // the interceptor only reacts: the caller still receives the error
       expect(result.error?.status).toBe(401);

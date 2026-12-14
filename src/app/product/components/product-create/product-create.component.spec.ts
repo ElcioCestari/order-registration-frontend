@@ -81,7 +81,7 @@ describe('ProductCreateComponent submitting once', () => {
 
     // saving again would create a second product
     expect(component.saving).toBeTrue();
-    expect(router.navigate).toHaveBeenCalledOnceWith(['/products/list']);
+    expect(router.navigate).toHaveBeenCalledOnceWith(['/admin/products']);
   });
 });
 

@@ -10,7 +10,7 @@ import { RoleGuard } from './role.guard';
 function route(roles?: Role[]): ActivatedRouteSnapshot {
   return { data: roles ? { roles } : {} } as unknown as ActivatedRouteSnapshot;
 }
-const state = { url: '/user/list' } as RouterStateSnapshot;
+const state = { url: '/admin/users' } as RouterStateSnapshot;
 
 describe('RoleGuard', () => {
   let guard: RoleGuard;
@@ -45,12 +45,12 @@ describe('RoleGuard', () => {
   it('sends a logged-out user to the login page, keeping where they wanted to go', () => {
     const result = guard.canActivate(route([Role.ADMIN]), state);
 
-    expect(outcome(result)).toBe('/user/sign?returnUrl=%2Fuser%2Flist');
+    expect(outcome(result)).toBe('/login?returnUrl=%2Fadmin%2Fusers');
     expect(snackBar.show).toHaveBeenCalledOnceWith('Faça login para continuar', false);
   });
 
   it('asks a logged-out user to log in even when the route needs no role', () => {
-    expect(outcome(guard.canActivate(route(), state))).toBe('/user/sign?returnUrl=%2Fuser%2Flist');
+    expect(outcome(guard.canActivate(route(), state))).toBe('/login?returnUrl=%2Fadmin%2Fusers');
   });
 
   it('lets in a user holding one of the roles', () => {

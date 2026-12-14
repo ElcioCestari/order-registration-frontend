@@ -42,12 +42,12 @@ describe('UserLoginComponent', () => {
   });
 
   it('goes back to the page that asked for the login', () => {
-    const component = create('/products/list');
+    const component = create('/admin/products');
 
     component.login();
     answer.next({ username: 'ana', authorities: [Role.ADMIN] });
 
-    expect(router.navigateByUrl).toHaveBeenCalledOnceWith('/products/list');
+    expect(router.navigateByUrl).toHaveBeenCalledOnceWith('/admin/products');
   });
 
   it('says on the card what went wrong, and lets you try again', () => {
@@ -77,9 +77,9 @@ describe('UserLoginComponent', () => {
     });
 
     it('continues as that user, to where the login was asked from', () => {
-      create('/products/list').continueSignedIn();
+      create('/admin/products').continueSignedIn();
 
-      expect(router.navigateByUrl).toHaveBeenCalledOnceWith('/products/list');
+      expect(router.navigateByUrl).toHaveBeenCalledOnceWith('/admin/products');
     });
 
     it('signs out first to enter with another account', () => {

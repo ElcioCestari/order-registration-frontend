@@ -120,7 +120,7 @@ describe('UserCreateComponent', () => {
       component.save();
       saved.next({ username: 'ana', authorities: [Role.CUSTOMER] });
 
-      expect(router.navigate).toHaveBeenCalledOnceWith(['/user/list']);
+      expect(router.navigate).toHaveBeenCalledOnceWith(['/admin/users']);
     });
   });
 });

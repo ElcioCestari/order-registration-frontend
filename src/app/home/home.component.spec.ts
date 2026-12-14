@@ -100,11 +100,11 @@ describe('HomeComponent', () => {
 
   describe('shortcuts', () => {
     it('are the catalog for a customer', () => {
-      expect(shortcutsFor([Role.CUSTOMER]).map(item => item.link)).toEqual(['/products']);
+      expect(shortcutsFor([Role.CUSTOMER]).map(item => item.link)).toEqual(['/catalog']);
     });
 
     it('are the create pages for an ADMIN', () => {
-      expect(shortcutsFor([Role.ADMIN]).map(item => item.link)).toEqual(['/products/create', '/user/create']);
+      expect(shortcutsFor([Role.ADMIN]).map(item => item.link)).toEqual(['/admin/products/new', '/admin/users/new']);
     });
 
     it('are none for a visitor', () => {
