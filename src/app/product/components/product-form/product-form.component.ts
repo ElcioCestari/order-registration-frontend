@@ -15,7 +15,7 @@ export interface ProductFormValue {
   initialStock: number | null;
 }
 
-/** null for an empty field, a number otherwise: the API sends prices as strings (B10). */
+/** null for an empty field, a number otherwise: an emptied number input gives null or "". */
 const toNumber = (value: unknown): number | null =>
   value === null || value === undefined || value === '' ? null : Number(value);
 
@@ -60,8 +60,8 @@ export class ProductFormComponent implements OnChanges {
         name: this.product.name,
         description: this.product.description ?? '',
         category: this.product.category,
-        unitPurchasePrice: toNumber(this.product.unitPurchasePrice),
-        unitPurchaseSale: toNumber(this.product.unitPurchaseSale)
+        unitPurchasePrice: this.product.unitPurchasePrice ?? null,
+        unitPurchaseSale: this.product.unitPurchaseSale
       });
     }
   }

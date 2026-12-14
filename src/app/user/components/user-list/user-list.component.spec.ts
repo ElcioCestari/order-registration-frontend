@@ -4,17 +4,17 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { of, Subject, throwError } from 'rxjs';
 import { Role } from '../../../core/model/role';
-import { UserSystem } from '../../../core/model/user-system';
+import { User } from '../../../core/model/user';
 import { AuthService } from '../../../core/services/auth.service';
 import { SnackbarService } from '../../../core/services/snackbar.service';
 import { UserService } from '../../service/user.service';
 import { UserListComponent } from './user-list.component';
 
 describe('UserListComponent', () => {
-  const me: UserSystem = { id: 'u0', username: 'ana', password: '', authorities: [Role.ADMIN] };
-  const user: UserSystem = { id: 'u1', username: 'bia', password: '', authorities: [Role.CUSTOMER] };
-  const otherAdmin: UserSystem = { id: 'u2', username: 'caio', password: '', authorities: [Role.ADMIN] };
-  let deleted: Subject<unknown>;
+  const me: User = { id: 'u0', username: 'ana', authorities: [Role.ADMIN] };
+  const user: User = { id: 'u1', username: 'bia', authorities: [Role.CUSTOMER] };
+  const otherAdmin: User = { id: 'u2', username: 'caio', authorities: [Role.ADMIN] };
+  let deleted: Subject<void>;
   let choice: Subject<unknown>;
   let users: jasmine.SpyObj<UserService>;
   let dialog: jasmine.SpyObj<MatDialog>;
@@ -25,9 +25,9 @@ describe('UserListComponent', () => {
 
   beforeEach(() => {
     sessionStorage.clear();
-    deleted = new Subject<unknown>();
+    deleted = new Subject<void>();
     choice = new Subject<unknown>();
-    users = jasmine.createSpyObj<UserService>('UserService', { delete: deleted, read: new Subject<UserSystem[]>() });
+    users = jasmine.createSpyObj<UserService>('UserService', { delete: deleted, read: new Subject<User[]>() });
     dialog = jasmine.createSpyObj<MatDialog>('MatDialog', {
       open: { afterClosed: () => choice } as unknown as MatDialogRef<unknown>
     });
@@ -56,7 +56,7 @@ describe('UserListComponent', () => {
 
   describe('loading', () => {
     it('is loading until the users arrive', () => {
-      const answer = new Subject<UserSystem[]>();
+      const answer = new Subject<User[]>();
       users.read.and.returnValue(answer);
 
       component.ngOnInit();
@@ -125,7 +125,7 @@ describe('UserListComponent', () => {
       expect(data.message).toContain('desconectado');
 
       choice.next(true);
-      deleted.next(null);
+      deleted.next();
 
       // the stored credentials belong to a user that no longer exists
       expect(auth.session).toBeNull();

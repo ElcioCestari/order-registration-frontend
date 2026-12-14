@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { take } from 'rxjs';
-import { Role } from '../../../core/model/role';
 import { AuthService } from '../../../core/services/auth.service';
 import { UserService } from '../../service/user.service';
 
@@ -40,7 +39,7 @@ export class UserLoginComponent {
     this.loggingIn = true;
     this.error = undefined;
     this.service
-      .login({ username: this.username.trim(), password: this.password, authorities: [Role.CUSTOMER] })
+      .login({ username: this.username.trim(), password: this.password })
       .pipe(take(1))
       .subscribe({
         next: () => this.goBack(),

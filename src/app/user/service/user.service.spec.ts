@@ -30,7 +30,7 @@ describe('UserService login', () => {
   });
 
   it('sends the credentials only in the Authorization header, never in the body', () => {
-    service.login({ username: 'ana', password: 'secret', authorities: [] }).subscribe();
+    service.login({ username: 'ana', password: 'secret' }).subscribe();
 
     const req = backend.expectOne(LOGIN_URL);
     expect(req.request.method).toBe('POST');
@@ -41,7 +41,7 @@ describe('UserService login', () => {
   });
 
   it('starts the session with what the API answered', () => {
-    service.login({ username: 'ana', password: 'secret', authorities: [] }).subscribe();
+    service.login({ username: 'ana', password: 'secret' }).subscribe();
 
     backend.expectOne(LOGIN_URL).flush({ username: 'ana', authorities: [Role.ADMIN] });
 
@@ -53,7 +53,7 @@ describe('UserService login', () => {
   });
 
   it('keeps the user logged out when the API refuses the credentials', () => {
-    service.login({ username: 'ana', password: 'wrong', authorities: [] }).subscribe({ error: () => undefined });
+    service.login({ username: 'ana', password: 'wrong' }).subscribe({ error: () => undefined });
 
     backend.expectOne(LOGIN_URL).flush(null, { status: 401, statusText: 'Unauthorized' });
 

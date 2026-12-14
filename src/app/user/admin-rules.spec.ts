@@ -1,9 +1,9 @@
 import { Role } from '../core/model/role';
-import { UserSystem } from '../core/model/user-system';
+import { User } from '../core/model/user';
 import { isLastAdmin } from './admin-rules';
 
-function user(username: string, ...authorities: Role[]): UserSystem {
-  return { username, password: '', authorities };
+function user(username: string, ...authorities: Role[]): User {
+  return { username, authorities };
 }
 
 describe('isLastAdmin', () => {
