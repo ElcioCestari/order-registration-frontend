@@ -3,6 +3,7 @@ import { Product } from '../../../core/model/product';
 import { Router } from '@angular/router';
 import { ProductService } from '../../services/product.service';
 import { InventoryService } from '../../services/inventory.service';
+import { FieldErrors, toApiError } from '../../../core/http/api-error';
 import { SnackbarService } from '../../../core/services/snackbar.service';
 import { take } from 'rxjs';
 import { ProductFormValue } from '../product-form/product-form.component';
@@ -28,6 +29,8 @@ export class ProductCreateComponent {
    * it exists the page is left, and a second save would create a duplicate (products have no unique key).
    */
   saving = false;
+  /** Fields the API refused in the last attempt. */
+  fieldErrors: FieldErrors = {};
 
   constructor(
     private readonly router: Router,
@@ -53,6 +56,7 @@ export class ProductCreateComponent {
         next: created => this.saveInitialStock(created, value.initialStock),
         error: err => {
           this.saving = false;
+          this.fieldErrors = toApiError(err).fieldErrors;
           this.snackBar.showError('Não foi possível cadastrar o produto', err);
         }
       });
@@ -74,7 +78,7 @@ export class ProductCreateComponent {
       .subscribe({
         next: () => this.done('Produto salvo!'),
         error: err => {
-          this.snackBar.showError('Produto salvo, mas o estoque não. Ajuste a quantidade pela lista.', err);
+          this.snackBar.showError('Produto salvo, mas o estoque não: ajuste a quantidade pela lista', err);
           this.router.navigate(['/products/list']);
         }
       });

@@ -1,8 +1,10 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { PRICE_MAX, STOCK_MAX } from '../../../core/api/limits';
+import { FieldErrors } from '../../../core/http/api-error';
 import { Category } from '../../../core/model/category';
 import { Product } from '../../../core/model/product';
+import { showFieldErrors } from '../../../shared/server-errors';
 import { integer, maxDecimals, notBlank } from '../../../shared/validators';
 
 export interface ProductFormValue {
@@ -34,6 +36,8 @@ export class ProductFormComponent implements OnChanges {
   /** Edit: the values to start from. */
   @Input() product?: Product;
   @Input() saving = false;
+  /** What the API refused in the last save, shown on the fields. */
+  @Input() fieldErrors: FieldErrors = {};
   @Output() readonly save = new EventEmitter<ProductFormValue>();
   @Output() readonly cancel = new EventEmitter<void>();
 
@@ -63,6 +67,9 @@ export class ProductFormComponent implements OnChanges {
         unitPurchasePrice: this.product.unitPurchasePrice ?? null,
         unitPurchaseSale: this.product.unitPurchaseSale
       });
+    }
+    if (changes['fieldErrors']) {
+      showFieldErrors(this.form, this.fieldErrors);
     }
   }
 

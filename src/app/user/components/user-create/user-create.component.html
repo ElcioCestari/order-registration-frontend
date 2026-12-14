@@ -12,6 +12,7 @@
       <mat-error *ngIf="form.get('username')?.hasError('blank')">O usuário não pode ter só espaços</mat-error>
       <mat-error *ngIf="form.get('username')?.hasError('maxlength')">No máximo {{ USERNAME_MAX }} caracteres</mat-error>
       <mat-error *ngIf="form.get('username')?.hasError('taken')">Já existe um usuário com esse nome</mat-error>
+      <mat-error *ngIf="form.get('username')?.getError('server') as message">{{ message }}</mat-error>
     </mat-form-field>
 
     <mat-form-field appearance="outline">
@@ -37,6 +38,7 @@
       <mat-error *ngIf="form.get('password')?.hasError('required')">Informe a senha</mat-error>
       <mat-error *ngIf="form.get('password')?.hasError('minlength')">Pelo menos {{ PASSWORD_MIN }} caracteres</mat-error>
       <mat-error *ngIf="form.get('password')?.hasError('maxlength')">No máximo {{ PASSWORD_MAX }} caracteres</mat-error>
+      <mat-error *ngIf="form.get('password')?.getError('server') as message">{{ message }}</mat-error>
     </mat-form-field>
   </section>
 

@@ -1,2 +1,8 @@
 <app-page-header title="Novo produto" subtitle="Cadastre um produto no catálogo"></app-page-header>
-<app-product-form mode="create" [saving]="saving" (save)="save($event)" (cancel)="cancel()"></app-product-form>
+<app-product-form
+  mode="create"
+  [saving]="saving"
+  [fieldErrors]="fieldErrors"
+  (save)="save($event)"
+  (cancel)="cancel()"
+></app-product-form>

@@ -132,6 +132,16 @@ describe('ProductFormComponent', () => {
     });
   });
 
+  it('shows on the field what the API refused, until the field changes (B8)', () => {
+    fill({});
+    component.fieldErrors = { name: 'nome recusado' };
+    component.ngOnChanges({ fieldErrors: new SimpleChange({}, component.fieldErrors, false) });
+    expect(errorsOf('name')).toEqual({ server: 'nome recusado' });
+
+    fill({ name: 'Teclado' });
+    expect(component.form.valid).toBeTrue();
+  });
+
   it('warns, without blocking, when the sale price is below the cost', () => {
     fill({ unitPurchasePrice: 100, unitPurchaseSale: 90 });
     expect(component.belowCost).toBeTrue();

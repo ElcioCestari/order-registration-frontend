@@ -3,8 +3,10 @@ import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { take } from 'rxjs';
 import { PASSWORD_MAX, PASSWORD_MIN, USERNAME_MAX } from '../../../core/api/limits';
+import { toApiError } from '../../../core/http/api-error';
 import { Role } from '../../../core/model/role';
 import { SnackbarService } from '../../../core/services/snackbar.service';
+import { showFieldErrors } from '../../../shared/server-errors';
 import { notBlank } from '../../../shared/validators';
 import { UserService } from '../../service/user.service';
 
@@ -59,13 +61,15 @@ export class UserCreateComponent {
         },
         error: err => {
           this.saving = false;
-          if (err?.status === 409) {
+          const { status, fieldErrors } = toApiError(err);
+          if (status === 409) {
             // the API rejects duplicate usernames: said on the field that needs changing
             const field = this.form.get('username');
             field?.setErrors({ ...field.errors, taken: true });
             field?.markAsTouched();
             return;
           }
+          showFieldErrors(this.form, fieldErrors);
           this.snackBar.showError('Não foi possível criar o usuário', err);
         }
       });

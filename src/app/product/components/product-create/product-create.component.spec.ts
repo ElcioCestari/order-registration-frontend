@@ -56,6 +56,13 @@ describe('ProductCreateComponent submitting once', () => {
     expect(products.save).toHaveBeenCalledTimes(2);
   });
 
+  it('hands the form the fields the API refused (B8)', () => {
+    component.save(form);
+    saved.error({ status: 400, error: { errorList: [{ field: 'name', message: 'não deve estar vazio' }] } });
+
+    expect(component.fieldErrors).toEqual({ name: 'não deve estar vazio' });
+  });
+
   it('stays busy while the initial stock is saved, after the product was created', () => {
     component.save(withStock);
     saved.next({ id: 'p1' } as Product);

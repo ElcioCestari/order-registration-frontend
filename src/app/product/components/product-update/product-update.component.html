@@ -1,15 +1,21 @@
 <app-page-header title="Editar produto" [subtitle]="product?.name"></app-page-header>
 
 <ng-container *ngIf="product; else notLoaded">
-  <app-product-form mode="edit" [product]="product" [saving]="saving" (save)="update($event)" (cancel)="cancel()">
-  </app-product-form>
+  <app-product-form
+    mode="edit"
+    [product]="product"
+    [saving]="saving"
+    [fieldErrors]="fieldErrors"
+    (save)="update($event)"
+    (cancel)="cancel()"
+  ></app-product-form>
 </ng-container>
 
 <ng-template #notLoaded>
   <app-error-state
     *ngIf="loadError; else loading"
     title="Não foi possível carregar o produto"
-    message="Ele pode ter sido removido, ou a conexão falhou."
+    [message]="loadErrorReason"
     (retry)="retry()"
   ></app-error-state>
   <ng-template #loading><app-loading label="Carregando o produto"></app-loading></ng-template>

@@ -96,6 +96,15 @@ describe('UserCreateComponent', () => {
       expect(snackBar.showError).not.toHaveBeenCalled();
     });
 
+    it('shows on the field what the API refused (B8)', () => {
+      fill();
+      component.save();
+
+      saved.error({ status: 400, error: { errorList: [{ field: 'password', message: 'senha recusada' }] } });
+
+      expect(errorsOf('password')).toEqual({ server: 'senha recusada' });
+    });
+
     it('allows a new attempt after another failure', () => {
       fill();
       component.save();
