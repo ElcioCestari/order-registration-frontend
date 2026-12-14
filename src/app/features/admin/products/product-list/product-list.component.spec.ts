@@ -1,6 +1,6 @@
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { ActivatedRoute, Data, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { of, Subject } from 'rxjs';
 import { Inventory } from '../../../../core/model/inventory';
 import { Page } from '../../../../core/model/page';
@@ -27,9 +27,6 @@ function page(products: Product[], number: number, totalElements = 30): Page<Pro
 function stockOf(productId: string, available: number): Inventory {
   return { productId, physical: available, reserved: 0, available };
 }
-
-/** The route the list is on: /admin/products has manage, /catalog does not. */
-const routeWith = (data: Data) => ({ snapshot: { data } } as unknown as ActivatedRoute);
 
 describe('ProductListComponent', () => {
   const product = { id: 'p1', name: 'Mouse' } as Product;
@@ -75,8 +72,7 @@ describe('ProductListComponent', () => {
       inventory,
       snackBar,
       dialog,
-      responsive,
-      routeWith({ manage: true })
+      responsive
     );
   });
 
@@ -143,7 +139,7 @@ describe('ProductListComponent', () => {
 
       component.retry();
       expect(products.read).toHaveBeenCalledTimes(3);
-      expect(products.read.calls.mostRecent().args).toEqual([10, 2, true]);
+      expect(products.read.calls.mostRecent().args).toEqual([10, 2]);
       reads[2].next(page(page3, 2));
       stocks[1].next([stockOf('c', 3)]);
 
@@ -177,7 +173,7 @@ describe('ProductListComponent', () => {
       component.pageNavigations({ pageIndex: 2, pageSize: 10, length: 30 });
       reads[1].next(page([], 2, 20));
 
-      expect(products.read.calls.mostRecent().args).toEqual([10, 1, true]);
+      expect(products.read.calls.mostRecent().args).toEqual([10, 1]);
       reads[2].next(page(page2, 1, 20));
       stocks[1].next([]);
       expect(component.pageIndex).toBe(1);
@@ -230,32 +226,6 @@ describe('ProductListComponent', () => {
       expect(component.isLowStock(stockOf('a', 0))).toBeTrue();
       expect(component.isLowStock(stockOf('a', 5))).toBeTrue();
       expect(component.isLowStock(stockOf('a', 6))).toBeFalse();
-    });
-
-    it('reads the catalog and shows no management column there, not even to an ADMIN (B12)', () => {
-      const catalog = new ProductListComponent(
-        jasmine.createSpyObj<Router>('Router', ['navigate']),
-        products,
-        inventory,
-        snackBar,
-        dialog,
-        jasmine.createSpyObj<BreakpointObserver>('BreakpointObserver', {
-          observe: of({ matches: false } as BreakpointState)
-        }),
-        routeWith({})
-      );
-
-      catalog.ngOnInit();
-
-      expect(catalog.displayedColumns).toEqual(['name', 'category', 'sell']);
-      expect(products.read).toHaveBeenCalledOnceWith(10, 0, false);
-      catalog.ngOnDestroy();
-    });
-
-    it('shows the admin cost, stock, status and actions', () => {
-      component.ngOnInit();
-
-      expect(component.displayedColumns).toEqual(['name', 'category', 'buy', 'sell', 'available', 'status', 'actions']);
     });
   });
 

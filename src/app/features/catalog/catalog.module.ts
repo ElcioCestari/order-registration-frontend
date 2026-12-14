@@ -1,10 +1,11 @@
 import { NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { ProductListComponent } from '../admin/products/product-list/product-list.component';
-import { ProductListModule } from '../admin/products/product-list.module';
+import { SharedModule } from '../../shared/shared.module';
+import { CatalogComponent } from './catalog/catalog.component';
 
-/** /catalog: what is for sale, without the management's cost, stock and actions. */
+/** /catalog: what is for sale. */
 @NgModule({
-  imports: [ProductListModule, RouterModule.forChild([{ path: '', component: ProductListComponent }])]
+  declarations: [CatalogComponent],
+  imports: [SharedModule, RouterModule.forChild([{ path: '', component: CatalogComponent }])]
 })
 export class CatalogModule {}

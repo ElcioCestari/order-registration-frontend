@@ -1,0 +1,54 @@
+<app-page-header title="Catálogo" subtitle="Produtos disponíveis para pedido">
+  <mat-form-field *ngIf="totalElements > 0" appearance="outline" class="sort">
+    <mat-label>Ordenar por</mat-label>
+    <mat-select [value]="view.sort" (valueChange)="sortBy($event)">
+      <mat-option *ngFor="let sort of sorts" [value]="sort">{{ sort.label }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+</app-page-header>
+
+<div class="results" [attr.aria-busy]="loading">
+  <!-- over the products of the previous page, which stay until the new ones arrive -->
+  <app-loading *ngIf="loading" class="loading" label="Carregando produtos"></app-loading>
+
+  <app-error-state
+    *ngIf="loadError && !loading"
+    class="state"
+    title="Não foi possível carregar os produtos"
+    [message]="loadError"
+    (retry)="retry()"
+  ></app-error-state>
+
+  <app-empty-state
+    *ngIf="isEmpty"
+    class="state"
+    icon="storefront"
+    title="Nenhum produto disponível"
+    message="Volte mais tarde."
+  ></app-empty-state>
+
+  <ul *ngIf="products.length > 0" class="grid" aria-label="Produtos">
+    <li *ngFor="let product of products; trackBy: byId" class="product">
+      <div class="picture">
+        <mat-icon class="icon" aria-hidden="true">{{ iconOf(product) }}</mat-icon>
+      </div>
+      <div class="info">
+        <span class="category">{{ product.category | categoryLabel }}</span>
+        <h2 class="name">{{ product.name }}</h2>
+        <p *ngIf="product.description" class="description">{{ product.description }}</p>
+        <span class="price">{{ product.unitPurchaseSale | currency }}</span>
+      </div>
+    </li>
+  </ul>
+</div>
+
+<mat-paginator
+  *ngIf="totalElements > PAGE_SIZE"
+  class="paginator"
+  aria-label="Páginas do catálogo"
+  [length]="totalElements"
+  [pageIndex]="view.page"
+  [pageSize]="PAGE_SIZE"
+  [hidePageSize]="true"
+  (page)="goToPage($event)"
+></mat-paginator>
