@@ -64,6 +64,7 @@ describe('ProductUpdateComponent', () => {
     reads[0].error({ status: 404 });
 
     expect(component.loadError).toBeTrue();
+    expect(component.loadErrorReason).toContain('não existe mais');
     expect(component.product).toBeUndefined();
 
     component.retry();

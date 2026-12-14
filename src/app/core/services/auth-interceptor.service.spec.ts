@@ -125,6 +125,34 @@ describe('AuthInterceptorService', () => {
       expect(result.error?.status).toBe(401);
     });
 
+    it('speaks and navigates once when several requests fail together (B16)', () => {
+      auth.start(SESSION);
+
+      const products = get(`${API}/admin/products`);
+      const stock = get(`${API}/admin/inventory`);
+      [`${API}/admin/products`, `${API}/admin/inventory`].forEach(url =>
+        backend.expectOne(url).flush(null, { status: 401, statusText: 'Unauthorized' })
+      );
+
+      expect(snackBar.show).toHaveBeenCalledTimes(1);
+      expect(router.navigate).toHaveBeenCalledTimes(1);
+      // both callers still learn that their request failed
+      expect(products.error?.status).toBe(401);
+      expect(stock.error?.status).toBe(401);
+    });
+
+    it('keeps a newer session when a request sent with the old credentials fails late', () => {
+      auth.start(SESSION);
+      get(`${API}/products`);
+      const renewed = { ...SESSION, authHeader: 'Basic new' };
+      auth.start(renewed);
+
+      backend.expectOne(`${API}/products`).flush(null, { status: 401, statusText: 'Unauthorized' });
+
+      expect(auth.session).toEqual(renewed);
+      expect(router.navigate).not.toHaveBeenCalled();
+    });
+
     it('leaves a failed login to the login screen (wrong password is not an expired session)', () => {
       auth.start(SESSION);
 

@@ -42,12 +42,25 @@ export class AuthInterceptorService implements HttpInterceptor {
 
   private handleAuthError(error: HttpErrorResponse, req: HttpRequest<any>): void {
     if (error.status === 401 && !req.url.endsWith('/users/login')) {
-      // stored credentials are no longer valid (password changed, user removed...)
-      this.auth.end();
-      this.snackBar.show('Sua sessão não é mais válida, faça login novamente', false);
-      this.router.navigate(['user/sign'], { queryParams: { returnUrl: this.router.url } });
+      // Only if the refused credentials are still the session's (B16). When requests fail together, the
+      // first 401 ends the session and the others find nothing to end: one message, one navigation. And a
+      // late 401 for an old password cannot end the session opened since then.
+      if (this.auth.session && req.headers.get('Authorization') === this.auth.session.authHeader) {
+        this.endSession();
+      }
     } else if (error.status === 403) {
       this.snackBar.show('Você não tem permissão para esta operação', false);
+    }
+  }
+
+  /** The stored credentials are no longer valid: password changed, user removed... */
+  private endSession(): void {
+    this.auth.end();
+    this.snackBar.show('Sua sessão não é mais válida, faça login novamente', false);
+    const current = this.router.url;
+    // already on the login page: it must not become its own returnUrl
+    if (!current.startsWith('/user/sign')) {
+      this.router.navigate(['user/sign'], { queryParams: { returnUrl: current } });
     }
   }
 }

@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { take } from 'rxjs';
 import { Product } from '../../../core/model/product';
+import { errorReason, FieldErrors, toApiError } from '../../../core/http/api-error';
 import { SnackbarService } from '../../../core/services/snackbar.service';
 import { ProductService } from '../../services/product.service';
 import { ProductFormValue } from '../product-form/product-form.component';
@@ -17,6 +18,10 @@ export class ProductUpdateComponent implements OnInit {
    */
   product?: Product;
   loadError = false;
+  /** Why it did not load. */
+  loadErrorReason = '';
+  /** Fields the API refused in the last attempt. */
+  fieldErrors: FieldErrors = {};
   /** True from "salvar" until the request fails (on success the page is left). */
   saving = false;
 
@@ -67,6 +72,7 @@ export class ProductUpdateComponent implements OnInit {
         },
         error: err => {
           this.saving = false;
+          this.fieldErrors = toApiError(err).fieldErrors;
           this.snackBar.showError('Não foi possível salvar o produto', err);
         }
       });
@@ -79,7 +85,10 @@ export class ProductUpdateComponent implements OnInit {
       .pipe(take(1))
       .subscribe({
         next: product => (this.product = product),
-        error: () => (this.loadError = true)
+        error: err => {
+          this.loadError = true;
+          this.loadErrorReason = errorReason(err, { 404: 'Ele não existe mais: pode ter sido removido.' });
+        }
       });
   }
 }

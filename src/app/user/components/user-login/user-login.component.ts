@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { take } from 'rxjs';
+import { errorMessage, errorReason, toApiError } from '../../../core/http/api-error';
 import { AuthService } from '../../../core/services/auth.service';
 import { UserService } from '../../service/user.service';
 
@@ -45,7 +46,7 @@ export class UserLoginComponent {
         next: () => this.goBack(),
         error: err => {
           this.loggingIn = false;
-          this.error = messageFor(err?.status);
+          this.error = messageFor(err);
         }
       });
   }
@@ -66,14 +67,13 @@ export class UserLoginComponent {
   }
 }
 
-function messageFor(status: number | undefined): string {
-  switch (status) {
+function messageFor(error: unknown): string {
+  switch (toApiError(error).status) {
     case 401:
       return 'Usuário ou senha incorretos.';
-    // the browser could not reach the API at all: down, offline or blocked by CORS (B17)
     case 0:
-      return 'Sem conexão com o servidor. Tente novamente em instantes.';
+      return errorReason(error);
     default:
-      return 'Não foi possível entrar. Tente novamente.';
+      return errorMessage('Não foi possível entrar', error);
   }
 }

@@ -4,6 +4,7 @@ import { ProductService } from '../../services/product.service';
 import { InventoryService } from '../../services/inventory.service';
 import { Inventory } from '../../../core/model/inventory';
 import { Product } from '../../../core/model/product';
+import { errorReason } from '../../../core/http/api-error';
 import { SnackbarService } from '../../../core/services/snackbar.service';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { confirmAction } from '../../../shared/ui/confirm-dialog.component';
@@ -60,6 +61,8 @@ export class ProductListComponent implements OnInit, OnDestroy {
   totalElements = 0;
   /** The last page asked for could not be loaded: the table is empty and offers a retry. */
   loadError = false;
+  /** Why it did not load. */
+  loadErrorReason = '';
   /** A page is on its way. The rows of the previous one stay until it arrives, under the loading bar. */
   loading = false;
 
@@ -142,6 +145,7 @@ export class ProductListComponent implements OnInit, OnDestroy {
     if (!result.page) {
       // an empty table under "page 3" rather than page 2's rows under it: nobody acts on the wrong items
       this.loadError = true;
+      this.loadErrorReason = errorReason(result.error);
       this.list.data = [];
       this.stock = new Map();
       return;
@@ -210,7 +214,10 @@ export class ProductListComponent implements OnInit, OnDestroy {
       .pipe(take(1))
       .subscribe(confirmed => {
         if (confirmed) {
-          this.changeStatus(product, this.service.deactivate(product.id!), 'produto inativado!');
+          this.changeStatus(product, this.service.deactivate(product.id!), {
+            done: 'Produto inativado!',
+            failed: 'Não foi possível inativar o produto'
+          });
         } else {
           this.pending.end(product.id!);
         }
@@ -222,11 +229,18 @@ export class ProductListComponent implements OnInit, OnDestroy {
     if (!this.pending.start(product.id!)) {
       return;
     }
-    this.changeStatus(product, this.service.activate(product.id!), 'produto reativado!');
+    this.changeStatus(product, this.service.activate(product.id!), {
+      done: 'Produto reativado!',
+      failed: 'Não foi possível reativar o produto'
+    });
   }
 
   /** Expects the row to be taken in `pending`; frees it when the request ends, success or not. */
-  private changeStatus(product: Product, request: Observable<Product>, message: string): void {
+  private changeStatus(
+    product: Product,
+    request: Observable<Product>,
+    messages: { done: string; failed: string }
+  ): void {
     request
       .pipe(
         take(1),
@@ -234,10 +248,10 @@ export class ProductListComponent implements OnInit, OnDestroy {
       )
       .subscribe({
         next: () => {
-          this.snackBar.show(message);
+          this.snackBar.show(messages.done);
           this.load();
         },
-        error: err => this.snackBar.showError('Algo deu errado!', err)
+        error: err => this.snackBar.showError(messages.failed, err)
       });
   }
 

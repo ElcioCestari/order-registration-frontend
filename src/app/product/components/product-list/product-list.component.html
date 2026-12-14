@@ -23,6 +23,7 @@
     <app-error-state
       *ngIf="loadError"
       title="Não foi possível carregar os produtos"
+      [message]="loadErrorReason"
       (retry)="retry()"
     ></app-error-state>
 

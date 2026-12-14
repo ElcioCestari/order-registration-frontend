@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { HttpErrorResponse } from '@angular/common/http';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { errorMessage, ReasonsByStatus, toApiError } from '../http/api-error';
 
 @Injectable({
   providedIn: 'root'
@@ -11,20 +11,23 @@ export class SnackbarService {
   public show(msg: string, success = true) {
     this.snackBar.open(msg, `X`, {
       panelClass: success ? ['snackBar'] : ['snackBarError'],
-      duration: 3000,
+      // an error says what failed and why: more to read, and worth reading
+      duration: success ? 3000 : 6000,
       horizontalPosition: 'right',
       verticalPosition: 'top'
     });
   }
 
   /**
-   * Shows an error message, except for 401/403: the auth interceptor already told the
-   * user about those, and a generic message here would replace the more useful one.
+   * Shows what failed (`context`, no final period) and why, from the error's status; `byStatus` replaces
+   * the reason where this request has a better one. Silent for 401/403: the auth interceptor already told
+   * the user about those, and a message here would replace the more useful one.
    */
-  public showError(msg: string, error?: unknown) {
-    if (error instanceof HttpErrorResponse && (error.status === 401 || error.status === 403)) {
+  public showError(context: string, error: unknown, byStatus?: ReasonsByStatus) {
+    const { status } = toApiError(error);
+    if (status === 401 || status === 403) {
       return;
     }
-    this.show(msg, false);
+    this.show(errorMessage(context, error, byStatus), false);
   }
 }
