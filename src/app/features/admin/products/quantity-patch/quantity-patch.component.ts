@@ -1,8 +1,8 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { InventoryService } from '../inventory.service';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
-import { take } from 'rxjs';
+import { Subject, take, takeUntil } from 'rxjs';
 import { STOCK_MAX } from '../../../../core/api/limits';
 
 /** Which product's stock the dialog edits; the current numbers are read when it opens. */
@@ -16,7 +16,7 @@ export interface QuantityPatchData {
   templateUrl: './quantity-patch.component.html',
   styleUrls: ['./quantity-patch.component.css']
 })
-export class QuantityPatchComponent implements OnInit {
+export class QuantityPatchComponent implements OnInit, OnDestroy {
   /** Units on the shelf, as the API has them when the dialog opens; undefined until then. */
   physical?: number;
   /** Units held for orders: the shelf cannot go below this (the API answers 409). */
@@ -26,6 +26,7 @@ export class QuantityPatchComponent implements OnInit {
   loadError = false;
   /** True from "salvar" until the request fails (on success the dialog closes). */
   saving = false;
+  private readonly destroyed = new Subject<void>();
 
   constructor(
     public dialogRef: MatDialogRef<QuantityPatchComponent, boolean>,
@@ -41,7 +42,8 @@ export class QuantityPatchComponent implements OnInit {
   ngOnInit(): void {
     this.inventory
       .findByProductId(this.data.productId)
-      .pipe(take(1))
+      // closed before the answer: give the read up, or its failure would be announced over the list
+      .pipe(take(1), takeUntil(this.destroyed))
       .subscribe({
         next: stock => {
           this.physical = stock.physical;
@@ -52,6 +54,11 @@ export class QuantityPatchComponent implements OnInit {
           this.snackBar.showError('Não foi possível ler o estoque atual', err);
         }
       });
+  }
+
+  ngOnDestroy(): void {
+    this.destroyed.next();
+    this.destroyed.complete();
   }
 
   get canSave(): boolean {

@@ -97,6 +97,9 @@ export class ProductListComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    // Material closes dialogs on the browser's back and forward only. An expired session goes to the login
+    // through the router, and the stock dialog would stay open on top of it
+    this.dialog.closeAll();
     this.destroyed.next();
     this.destroyed.complete();
   }
