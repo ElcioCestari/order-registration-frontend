@@ -21,3 +21,9 @@ export const EMAIL_MAX = 254;
  */
 export const PASSWORD_MIN = 8;
 export const PASSWORD_MAX = 72;
+
+// One order, from OrderLimits. The cart stops at them, so it never holds what could not be ordered.
+/** Different products: MAX_ITEMS. */
+export const ORDER_PRODUCTS_MAX = 50;
+/** Units of one product: MAX_QUANTITY. */
+export const ORDER_UNITS_MAX = 999;
