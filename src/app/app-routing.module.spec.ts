@@ -14,6 +14,7 @@ import { SignUpComponent } from './features/auth/sign-up/sign-up.component';
 import { UserLoginComponent } from './features/auth/user-login/user-login.component';
 import { CartComponent } from './features/cart/cart/cart.component';
 import { CatalogComponent } from './features/catalog/catalog/catalog.component';
+import { OrderComponent } from './features/orders/order/order.component';
 import { UserUpdateComponent } from './features/admin/users/user-update/user-update.component';
 
 describe('App routes', () => {
@@ -133,6 +134,18 @@ describe('App routes', () => {
       await router.navigateByUrl('/login');
       signIn(Role.ADMIN);
       await router.navigateByUrl('/cart');
+      expect(router.url).toBe('/');
+    });
+
+    it('opens an order for a customer only', async () => {
+      signIn(Role.CUSTOMER);
+      await router.navigateByUrl('/orders/o1');
+      expect(page().component).toBe(OrderComponent);
+      expect(page().paramMap.get('id')).toBe('o1');
+
+      await router.navigateByUrl('/login');
+      signIn(Role.ADMIN);
+      await router.navigateByUrl('/orders/o1');
       expect(router.url).toBe('/');
     });
 

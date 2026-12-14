@@ -107,6 +107,65 @@ describe('CartStore', () => {
     expect(totalOf(cart.lines)).toBe(3.6);
   });
 
+  describe('the key of its order', () => {
+    beforeEach(() => {
+      cart.add(product('a'), 2);
+      cart.add(product('b'));
+    });
+
+    it('is the same for the same items, whatever their price, their order or a reload', () => {
+      const key = cart.orderKey(cart.lines);
+      expect(key).toMatch(/^[0-9a-f]{32}$/);
+
+      cart.refresh(product('a', 99));
+      expect(cart.orderKey([...cart.lines].reverse())).toBe(key);
+      reload();
+      expect(cart.orderKey(cart.lines)).toBe(key);
+    });
+
+    it('is another one for other items: the API refuses a key used for something else', () => {
+      const key = cart.orderKey(cart.lines);
+      cart.setQuantity('a', 3);
+      const changed = cart.orderKey(cart.lines);
+
+      expect(changed).not.toBe(key);
+      expect(cart.orderKey(cart.lines.slice(1))).not.toBe(changed);
+    });
+
+    it('is another one after the order is placed: buying the same again is a new order', () => {
+      const lines = cart.lines;
+      const key = cart.orderKey(lines);
+      cart.ordered(lines);
+      expect(cart.lines).toEqual([]);
+
+      cart.add(product('a'), 2);
+      cart.add(product('b'));
+      expect(cart.orderKey(cart.lines)).not.toBe(key);
+    });
+
+    it('is not handed to the next user', () => {
+      const key = cart.orderKey(cart.lines);
+      auth.start(bia);
+      cart.add(product('a'), 2);
+      cart.add(product('b'));
+
+      expect(cart.orderKey(cart.lines)).not.toBe(key);
+    });
+  });
+
+  it('keeps what was added while the order was on its way', () => {
+    cart.add(product('a'), 2);
+    const sent = cart.lines;
+    cart.add(product('a'));
+    cart.add(product('b'));
+    cart.ordered(sent);
+
+    expect(quantities()).toEqual([
+      ['a', 1],
+      ['b', 1]
+    ]);
+  });
+
   describe('whose it is', () => {
     beforeEach(() => cart.add(product('a'), 2));
 
