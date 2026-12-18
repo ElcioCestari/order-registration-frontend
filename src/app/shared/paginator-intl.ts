@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { MatLegacyPaginatorIntl as MatPaginatorIntl } from '@angular/material/legacy-paginator';
+import { MatPaginatorIntl } from '@angular/material/paginator';
 
 /** Material's paginator speaks English only, on the screen and to screen readers. */
 @Injectable()

@@ -80,7 +80,7 @@ $primary: mat.define-palette($_blue, 600, 100, 700);
 $accent: mat.define-palette($_blue, 600, 100, 700);
 $warn: mat.define-palette($_red, 600, 100, 700);
 
-$typography: mat.define-legacy-typography-config(
+$typography: mat.define-typography-config(
   $font-family: 'Inter, system-ui, -apple-system, "Segoe UI", sans-serif'
 );
 
@@ -95,15 +95,46 @@ $theme: mat.define-light-theme(
 );
 
 // Emitted where this file is first @use'd, so styles.scss controls the order: theme first, base after.
-// Structural styles and the typography of every component, once for the whole app:
-// TODO(v15): As of v15 mat.legacy-core no longer includes default typography styles.
-//  The following line adds:
-//    1. Default typography styles for all components
-//    2. Styles for typography hierarchy classes (e.g. .mat-headline-1)
-//  If you specify typography styles for the components you use elsewhere, you should delete this line.
-//  If you don't need the default component typographies but still want the hierarchy styles,
-//  you can delete this line and instead use:
-//    `@include mat.legacy-typography-hierarchy($typography);`
-@include mat.all-legacy-component-typographies($typography);
-@include mat.legacy-core();
-@include mat.all-legacy-component-themes($theme);
+// Only the components the app uses (all-component-themes would add ~90 kB of CSS to the first download, and
+// the initial bundle has a hard budget). A component that starts being used needs its lines here.
+@include mat.core();
+@include mat.core-theme($theme);
+
+@include mat.button-theme($theme);
+@include mat.icon-button-theme($theme);
+@include mat.fab-theme($theme);
+@include mat.card-theme($theme);
+@include mat.checkbox-theme($theme);
+@include mat.dialog-theme($theme);
+@include mat.divider-theme($theme);
+@include mat.form-field-theme($theme);
+@include mat.input-theme($theme);
+@include mat.menu-theme($theme);
+@include mat.option-theme($theme);
+@include mat.paginator-theme($theme);
+@include mat.progress-bar-theme($theme);
+@include mat.radio-theme($theme);
+@include mat.select-theme($theme);
+@include mat.sidenav-theme($theme);
+@include mat.snack-bar-theme($theme);
+@include mat.sort-theme($theme);
+@include mat.table-theme($theme);
+@include mat.tooltip-theme($theme);
+
+@include mat.button-typography($typography);
+@include mat.icon-button-typography($typography);
+@include mat.fab-typography($typography);
+@include mat.card-typography($typography);
+@include mat.checkbox-typography($typography);
+@include mat.dialog-typography($typography);
+@include mat.form-field-typography($typography);
+@include mat.input-typography($typography);
+@include mat.menu-typography($typography);
+@include mat.option-typography($typography);
+@include mat.paginator-typography($typography);
+@include mat.radio-typography($typography);
+@include mat.select-typography($typography);
+@include mat.snack-bar-typography($typography);
+@include mat.sort-typography($typography);
+@include mat.table-typography($typography);
+@include mat.tooltip-typography($typography);

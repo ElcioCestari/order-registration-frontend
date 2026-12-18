@@ -70,7 +70,7 @@ describe('AdminOrderComponent', () => {
     expect(text('.step.tone-success')).toBe('Confirmado');
     expect(text('.info dl')).toContain('Aprovado');
     expect(text('.info dl')).toContain('Pix');
-    expect(page().querySelector('.pay, button:not(.mat-button)')).toBeNull();
+    expect(page().querySelector('.pay, button:not([mat-button])')).toBeNull();
   });
 
   it('says there is no payment when the API has none', () => {

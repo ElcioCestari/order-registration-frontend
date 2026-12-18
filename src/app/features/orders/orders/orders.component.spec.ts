@@ -66,7 +66,7 @@ describe('OrdersComponent', () => {
     create();
 
     expect(service.readPage).toHaveBeenCalledOnceWith(0, 10);
-    const cells = Array.from(page().querySelectorAll('tr.mat-row td')).map(td =>
+    const cells = Array.from(page().querySelectorAll('tr.mat-mdc-row td')).map(td =>
       td.textContent?.trim().replace(/\s/g, ' ')
     );
     expect(cells[1]).toContain('abcdef12');
@@ -101,7 +101,7 @@ describe('OrdersComponent', () => {
     (page().querySelector('app-error-state button') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(page().querySelector('app-error-state')).toBeNull();
-    expect(page().querySelectorAll('tr.mat-row').length).toBe(1);
+    expect(page().querySelectorAll('tr.mat-mdc-row').length).toBe(1);
   });
 
   it('pages only when there is more than a page', () => {

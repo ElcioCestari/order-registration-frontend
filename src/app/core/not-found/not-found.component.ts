@@ -4,7 +4,7 @@ import { Component } from '@angular/core';
 @Component({
   selector: 'app-not-found',
   template: `
-    <mat-card class="not-found">
+    <mat-card appearance="outlined" class="not-found">
       <mat-card-title>Página não encontrada</mat-card-title>
       <mat-card-content>
         <p>O endereço que você abriu não existe ou mudou de lugar.</p>

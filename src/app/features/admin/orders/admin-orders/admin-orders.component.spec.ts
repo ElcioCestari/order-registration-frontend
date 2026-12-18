@@ -67,7 +67,7 @@ describe('AdminOrdersComponent', () => {
     create();
 
     expect(service.readPage).toHaveBeenCalledOnceWith(0, 10, { status: undefined, customerId: undefined });
-    const cells = Array.from(page().querySelectorAll('tr.mat-row td')).map(td => td.textContent?.trim());
+    const cells = Array.from(page().querySelectorAll('tr.mat-mdc-row td')).map(td => td.textContent?.trim());
     expect(cells[1]).toBe('abcdef12');
     expect(cells[2]).toBe('ana');
     expect(page().querySelector('a.number')?.getAttribute('href')).toBe('/admin/orders/abcdef12-0');
@@ -78,7 +78,7 @@ describe('AdminOrdersComponent', () => {
     service.readPage.and.returnValue(of(pageOf([order('o1', 'c1234567-89')])));
     create();
 
-    expect(page().querySelectorAll('tr.mat-row td')[2].textContent?.trim()).toBe('c1234567');
+    expect(page().querySelectorAll('tr.mat-mdc-row td')[2].textContent?.trim()).toBe('c1234567');
     expect(page().querySelector('mat-form-field')).toBeNull();
   });
 
@@ -162,7 +162,7 @@ describe('AdminOrdersComponent', () => {
     fixture.detectChanges();
 
     expect(page().querySelector('app-error-state')).toBeNull();
-    expect(page().querySelectorAll('tr.mat-row').length).toBe(1);
+    expect(page().querySelectorAll('tr.mat-mdc-row').length).toBe(1);
   });
 
   it('pages only when there is more than a page', () => {

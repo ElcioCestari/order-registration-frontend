@@ -1,4 +1,4 @@
-import { MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
+import { MatDialogRef } from '@angular/material/dialog';
 import { Subject } from 'rxjs';
 import { Inventory } from '../../../../core/model/inventory';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
