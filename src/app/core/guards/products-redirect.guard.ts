@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CanActivate, Router, UrlTree } from '@angular/router';
+import { Router, UrlTree } from '@angular/router';
 import { Role } from '../model/role';
 import { AuthService } from '../services/auth.service';
 
@@ -7,7 +7,7 @@ import { AuthService } from '../services/auth.service';
 @Injectable({
   providedIn: 'root'
 })
-export class ProductsRedirectGuard implements CanActivate {
+export class ProductsRedirectGuard {
   constructor(private readonly auth: AuthService, private readonly router: Router) {}
 
   canActivate(): UrlTree {
