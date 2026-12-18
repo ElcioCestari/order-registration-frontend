@@ -12,7 +12,8 @@ import { UserService } from '../../../../core/api/user.service';
 
 @Component({
   selector: 'app-user-create',
-  templateUrl: './user-create.component.html'
+  templateUrl: './user-create.component.html',
+  standalone: false
 })
 export class UserCreateComponent implements OnDestroy {
   readonly USERNAME_MAX = USERNAME_MAX;

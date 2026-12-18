@@ -21,7 +21,10 @@ import { SidebarComponent } from '../sidebar/sidebar.component';
 import { TopbarComponent } from '../topbar/topbar.component';
 import { NARROW_SCREEN, ShellComponent } from './shell.component';
 
-@Component({ template: '{{ text }}' })
+@Component({
+  template: '{{ text }}',
+  standalone: false
+})
 class PageComponent {
   text = 'page';
 }

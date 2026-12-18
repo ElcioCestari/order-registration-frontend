@@ -105,8 +105,10 @@ $theme: mat.m2-define-light-theme(
 // Emitted where this file is first @use'd, so styles.scss controls the order: theme first, base after.
 // Only the components the app uses (all-component-themes would add ~90 kB of CSS to the first download, and
 // the initial bundle has a hard budget). A component that starts being used needs its lines here.
-@include mat.core();
-@include mat.core-theme($theme);
+@include mat.elevation-classes();
+@include mat.app-background();
+@include mat.elevation-classes();
+@include mat.app-background();
 
 @include mat.button-theme($theme);
 @include mat.icon-button-theme($theme);

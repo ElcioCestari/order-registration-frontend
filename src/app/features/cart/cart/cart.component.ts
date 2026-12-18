@@ -29,7 +29,8 @@ interface Check {
   templateUrl: './cart.component.html',
   styleUrls: ['./cart.component.css'],
   // takes the focus when the button that had it leaves the screen with its product
-  host: { tabindex: '-1' }
+  host: { tabindex: '-1' },
+  standalone: false
 })
 export class CartComponent implements OnInit, OnDestroy {
   readonly UNITS_MAX = ORDER_UNITS_MAX;

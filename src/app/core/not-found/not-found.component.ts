@@ -14,6 +14,7 @@ import { Component } from '@angular/core';
       </mat-card-actions>
     </mat-card>
   `,
-  styles: ['.not-found { margin: 10px; }']
+  styles: ['.not-found { margin: 10px; }'],
+  standalone: false
 })
 export class NotFoundComponent {}

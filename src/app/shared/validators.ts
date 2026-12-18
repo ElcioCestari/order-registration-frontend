@@ -44,7 +44,8 @@ export const integer: ValidatorFn = (control: AbstractControl): ValidationErrors
 /** `integer` for template-driven forms: <input ngModel appInteger>. */
 @Directive({
   selector: '[appInteger][ngModel],[appInteger][formControl],[appInteger][formControlName]',
-  providers: [{ provide: NG_VALIDATORS, useExisting: IntegerValidatorDirective, multi: true }]
+  providers: [{ provide: NG_VALIDATORS, useExisting: IntegerValidatorDirective, multi: true }],
+  standalone: false
 })
 export class IntegerValidatorDirective implements Validator {
   validate(control: AbstractControl): ValidationErrors | null {

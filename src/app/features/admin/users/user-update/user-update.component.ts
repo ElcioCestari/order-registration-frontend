@@ -15,7 +15,8 @@ import { toUserUpdateRequest } from '../../../../core/api/user-api';
 
 @Component({
   selector: 'app-user-update',
-  templateUrl: './user-update.component.html'
+  templateUrl: './user-update.component.html',
+  standalone: false
 })
 export class UserUpdateComponent implements OnInit, OnDestroy {
   username = '';

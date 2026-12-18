@@ -9,7 +9,8 @@ import { ProductFormValue } from '../product-form/product-form.component';
 
 @Component({
   selector: 'app-product-update',
-  templateUrl: './product-update.component.html'
+  templateUrl: './product-update.component.html',
+  standalone: false
 })
 export class ProductUpdateComponent implements OnInit, OnDestroy {
   /**

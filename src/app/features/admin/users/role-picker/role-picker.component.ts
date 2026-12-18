@@ -53,7 +53,8 @@ import { rolesLabel } from '../../../../shared/labels';
       }
     `
   ],
-  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => RolePickerComponent), multi: true }]
+  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => RolePickerComponent), multi: true }],
+  standalone: false
 })
 export class RolePickerComponent implements ControlValueAccessor {
   readonly roles = [

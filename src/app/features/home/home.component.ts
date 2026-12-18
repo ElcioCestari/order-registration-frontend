@@ -61,7 +61,8 @@ export interface HomeView {
 @Component({
   selector: 'app-home',
   templateUrl: './home.component.html',
-  styleUrls: ['./home.component.css']
+  styleUrls: ['./home.component.css'],
+  standalone: false
 })
 export class HomeComponent {
   readonly view$: Observable<HomeView> = this.auth.current$.pipe(

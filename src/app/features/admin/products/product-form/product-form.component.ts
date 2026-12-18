@@ -30,7 +30,8 @@ const toNumber = (value: unknown): number | null =>
 @Component({
   selector: 'app-product-form',
   templateUrl: './product-form.component.html',
-  styleUrls: ['./product-form.component.css']
+  styleUrls: ['./product-form.component.css'],
+  standalone: false
 })
 export class ProductFormComponent implements OnChanges {
   @Input() mode: 'create' | 'edit' = 'create';

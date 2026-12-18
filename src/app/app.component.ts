@@ -6,7 +6,8 @@ import { SnackbarService } from './core/services/snackbar.service';
 
 @Component({
   selector: 'app-root',
-  templateUrl: './app.component.html'
+  templateUrl: './app.component.html',
+  standalone: false
 })
 export class AppComponent {
   constructor(iconRegistry: MatIconRegistry, router: Router, snackBar: SnackbarService) {

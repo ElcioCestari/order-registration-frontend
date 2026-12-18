@@ -5,7 +5,8 @@ import { NavGroup } from '../nav-items';
   selector: 'app-sidebar',
   templateUrl: './sidebar.component.html',
   styleUrls: ['./sidebar.component.css'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class SidebarComponent {
   @Input() groups: NavGroup[] = [];

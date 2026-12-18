@@ -14,7 +14,8 @@ export const shortId = (id: string): string => id.slice(0, 8);
 @Component({
   selector: 'app-orders',
   templateUrl: './orders.component.html',
-  styleUrls: ['./orders.component.css']
+  styleUrls: ['./orders.component.css'],
+  standalone: false
 })
 export class OrdersComponent implements OnInit, OnDestroy {
   readonly PAGE_SIZE = PAGE_SIZE;

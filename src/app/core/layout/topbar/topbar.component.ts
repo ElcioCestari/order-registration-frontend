@@ -10,7 +10,8 @@ import { initials, roleLabel } from '../user-display';
   selector: 'app-topbar',
   templateUrl: './topbar.component.html',
   styleUrls: ['./topbar.component.css'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class TopbarComponent {
   /** The menu button only exists where the sidebar is a drawer (narrow screens). */

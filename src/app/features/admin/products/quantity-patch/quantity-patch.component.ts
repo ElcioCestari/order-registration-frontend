@@ -14,7 +14,8 @@ export interface QuantityPatchData {
 @Component({
   selector: 'app-quantity-patch',
   templateUrl: './quantity-patch.component.html',
-  styleUrls: ['./quantity-patch.component.css']
+  styleUrls: ['./quantity-patch.component.css'],
+  standalone: false
 })
 export class QuantityPatchComponent implements OnInit, OnDestroy {
   /** Units on the shelf, as the API has them when the dialog opens; undefined until then. */

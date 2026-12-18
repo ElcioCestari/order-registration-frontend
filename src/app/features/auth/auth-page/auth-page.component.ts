@@ -14,7 +14,8 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
     </section>
   `,
   styleUrls: ['./auth-page.component.css'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class AuthPageComponent {
   @Input() title = '';

@@ -48,7 +48,8 @@ interface CatalogResult {
 @Component({
   selector: 'app-catalog',
   templateUrl: './catalog.component.html',
-  styleUrls: ['./catalog.component.css']
+  styleUrls: ['./catalog.component.css'],
+  standalone: false
 })
 export class CatalogComponent implements OnInit, OnDestroy {
   readonly PAGE_SIZE = PAGE_SIZE;

@@ -23,7 +23,8 @@ export const STATUS_FILTERS: readonly { value?: OrderStatus; label: string }[] =
 @Component({
   selector: 'app-admin-orders',
   templateUrl: './admin-orders.component.html',
-  styleUrls: ['./admin-orders.component.css']
+  styleUrls: ['./admin-orders.component.css'],
+  standalone: false
 })
 export class AdminOrdersComponent implements OnInit, OnDestroy {
   readonly PAGE_SIZE = PAGE_SIZE;

@@ -25,7 +25,8 @@ export interface ShellRouteData {
 @Component({
   selector: 'app-shell',
   templateUrl: './shell.component.html',
-  styleUrls: ['./shell.component.css']
+  styleUrls: ['./shell.component.css'],
+  standalone: false
 })
 export class ShellComponent {
   // read again after every navigation: the deepest route decides, since that is the page on screen

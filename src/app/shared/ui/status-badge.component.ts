@@ -62,7 +62,8 @@ import { StatusKind, statusDisplay } from '../labels';
       }
     `
   ],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class StatusBadgeComponent {
   @Input() kind: StatusKind = 'product';

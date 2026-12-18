@@ -21,7 +21,8 @@ function toNewProduct(value: ProductFormValue): NewProduct {
 
 @Component({
   selector: 'app-product-create',
-  templateUrl: './product-create.component.html'
+  templateUrl: './product-create.component.html',
+  standalone: false
 })
 export class ProductCreateComponent implements OnDestroy {
   /**

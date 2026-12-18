@@ -30,7 +30,8 @@ export type PaymentStep = 'choose' | 'processing' | 'finalizing' | 'approved' | 
 @Component({
   selector: 'app-payment',
   templateUrl: './payment.component.html',
-  styleUrls: ['./payment.component.css']
+  styleUrls: ['./payment.component.css'],
+  standalone: false
 })
 export class PaymentComponent implements OnInit, OnDestroy {
   readonly methods: readonly PaymentMethod[] = ['PIX', 'CREDIT_CARD', 'DEBIT_CARD'];

@@ -18,7 +18,8 @@ import { maxBytes, noColon, notBlank } from '../../../shared/validators';
 @Component({
   selector: 'app-sign-up',
   templateUrl: './sign-up.component.html',
-  styleUrls: ['../auth-form.css']
+  styleUrls: ['../auth-form.css'],
+  standalone: false
 })
 export class SignUpComponent implements OnDestroy {
   readonly PASSWORD_MIN = PASSWORD_MIN;
