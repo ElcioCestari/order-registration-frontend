@@ -32,7 +32,7 @@ describe('AppComponent', () => {
 
   it('makes <mat-icon> use the self-hosted Outlined icon font', () => {
     // the class that outlined.css (material-icons package) styles; "material-icons" would need a second font
-    expect(registry.getDefaultFontSetClass()).toBe('material-icons-outlined');
+    expect(registry.getDefaultFontSetClass()).toEqual(['material-icons-outlined']);
   });
 
   it('says so when the file of a lazy page cannot be downloaded', async () => {

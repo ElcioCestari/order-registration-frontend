@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
-import { FormBuilder, Validators } from '@angular/forms';
+import { UntypedFormBuilder, Validators } from '@angular/forms';
 import { PRICE_MAX, STOCK_MAX } from '../../../../core/api/limits';
 import { FieldErrors } from '../../../../core/http/api-error';
 import { CategoryService } from '../../../../core/api/category.service';
@@ -58,7 +58,7 @@ export class ProductFormComponent implements OnChanges {
     initialStock: [null, [Validators.min(0), Validators.max(STOCK_MAX), integer]]
   });
 
-  constructor(private readonly fb: FormBuilder, categories: CategoryService) {
+  constructor(private readonly fb: UntypedFormBuilder, categories: CategoryService) {
     categories.read().subscribe(keys => (this.categories = keys));
   }
 

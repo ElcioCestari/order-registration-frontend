@@ -1,11 +1,14 @@
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
 import { showFieldErrors } from './server-errors';
 
 describe('showFieldErrors', () => {
-  let form: FormGroup;
+  let form: UntypedFormGroup;
 
   beforeEach(() => {
-    form = new FormGroup({ name: new FormControl('x', Validators.required), price: new FormControl(1) });
+    form = new UntypedFormGroup({
+      name: new UntypedFormControl('x', Validators.required),
+      price: new UntypedFormControl(1)
+    });
   });
 
   it('marks only the refused field, visibly', () => {

@@ -1,5 +1,5 @@
 import { Component, OnDestroy } from '@angular/core';
-import { FormBuilder, Validators } from '@angular/forms';
+import { UntypedFormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { take } from 'rxjs';
 import { PASSWORD_MAX, PASSWORD_MIN, USERNAME_MAX } from '../../../../core/api/limits';
@@ -35,7 +35,7 @@ export class UserCreateComponent implements OnDestroy {
   private left = false;
 
   constructor(
-    private readonly fb: FormBuilder,
+    private readonly fb: UntypedFormBuilder,
     private readonly service: UserService,
     private readonly snackBar: SnackbarService,
     private readonly router: Router

@@ -1,8 +1,9 @@
-import { FormControl } from '@angular/forms';
+import { UntypedFormControl } from '@angular/forms';
 import { integer, maxBytes, maxDecimals, noColon, notBlank } from './validators';
 
 describe('validators', () => {
-  const errorsOf = (validator: (control: FormControl) => unknown, value: unknown) => validator(new FormControl(value));
+  const errorsOf = (validator: (control: UntypedFormControl) => unknown, value: unknown) =>
+    validator(new UntypedFormControl(value));
 
   it('maxBytes counts bytes, not characters', () => {
     expect(errorsOf(maxBytes(4), 'abcd')).toBeNull();
