@@ -7,7 +7,7 @@ import { Role } from '../model/role';
 import { AuthService } from '../services/auth.service';
 import { mayHaveBeenPlaced, OrderResponse, outOfStockProduct } from './order-api';
 import { OrderService } from './order.service';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 
 const URL = `${environment.apiUrl}/orders`;
 const ana = { username: 'ana', authorities: [Role.CUSTOMER], authHeader: 'x' };
@@ -36,7 +36,7 @@ describe('OrderService', () => {
     sessionStorage.clear();
     TestBed.configureTestingModule({
       imports: [],
-      providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+      providers: [provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting()]
     });
     http = TestBed.inject(HttpTestingController);
     service = TestBed.inject(OrderService);

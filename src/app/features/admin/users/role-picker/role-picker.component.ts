@@ -1,4 +1,4 @@
-import { Component, forwardRef } from '@angular/core';
+import { Component, forwardRef, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Role } from '../../../../core/model/role';
 import { rolesLabel } from '../../../../shared/labels';
@@ -55,6 +55,7 @@ import { rolesLabel } from '../../../../shared/labels';
     `
   ],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => RolePickerComponent), multi: true }],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class RolePickerComponent implements ControlValueAccessor {

@@ -58,7 +58,7 @@
       <h2>Estamos confirmando o seu pagamento</h2>
       <p>
         Você pode sair desta tela: o resultado aparece na página do pedido. @if (payment?.method) {
-        <span>Forma de pagamento: {{ methodLabel(payment?.method) }}.</span>
+        <span>Forma de pagamento: {{ methodLabel($safeNavigationMigration(payment?.method)) }}.</span>
         }
       </p>
     </div>

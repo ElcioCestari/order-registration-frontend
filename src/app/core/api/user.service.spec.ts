@@ -5,7 +5,7 @@ import { environment } from '../../../environments/environment';
 import { Role } from '../model/role';
 import { AuthService } from '../services/auth.service';
 import { basicAuthHeader, UserService } from './user.service';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 
 const LOGIN_URL = `${environment.apiUrl}/users/login`;
 
@@ -36,7 +36,7 @@ describe('UserService login', () => {
       imports: [],
       providers: [
         { provide: Router, useValue: jasmine.createSpyObj<Router>('Router', ['navigate']) },
-        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClient(withXhr(), withInterceptorsFromDi()),
         provideHttpClientTesting()
       ]
     });
@@ -105,7 +105,7 @@ describe('UserService refreshSession', () => {
       imports: [],
       providers: [
         { provide: Router, useValue: jasmine.createSpyObj<Router>('Router', ['navigate']) },
-        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClient(withXhr(), withInterceptorsFromDi()),
         provideHttpClientTesting()
       ]
     });

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Subject, Subscription } from 'rxjs';
 import { OrderService } from '../../../core/api/order.service';
 import { errorReason } from '../../../core/http/api-error';
@@ -15,6 +15,7 @@ export const shortId = (id: string): string => id.slice(0, 8);
   selector: 'app-orders',
   templateUrl: './orders.component.html',
   styleUrls: ['./orders.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class OrdersComponent implements OnInit, OnDestroy {

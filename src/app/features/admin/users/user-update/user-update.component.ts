@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { basicAuthHeader, UserService } from '../../../../core/api/user.service';
@@ -16,6 +16,7 @@ import { toUserUpdateRequest } from '../../../../core/api/user-api';
 @Component({
   selector: 'app-user-update',
   templateUrl: './user-update.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class UserUpdateComponent implements OnInit, OnDestroy {

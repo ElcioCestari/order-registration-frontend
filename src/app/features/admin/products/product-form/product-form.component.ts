@@ -1,4 +1,12 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges,
+  ChangeDetectionStrategy
+} from '@angular/core';
 import { UntypedFormBuilder, Validators } from '@angular/forms';
 import { PRICE_MAX, STOCK_MAX } from '../../../../core/api/limits';
 import { FieldErrors } from '../../../../core/http/api-error';
@@ -31,6 +39,7 @@ const toNumber = (value: unknown): number | null =>
   selector: 'app-product-form',
   templateUrl: './product-form.component.html',
   styleUrls: ['./product-form.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class ProductFormComponent implements OnChanges {

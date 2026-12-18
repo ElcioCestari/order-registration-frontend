@@ -1,4 +1,4 @@
-import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { InventoryService } from '../inventory.service';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
@@ -15,6 +15,7 @@ export interface QuantityPatchData {
   selector: 'app-quantity-patch',
   templateUrl: './quantity-patch.component.html',
   styleUrls: ['./quantity-patch.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class QuantityPatchComponent implements OnInit, OnDestroy {

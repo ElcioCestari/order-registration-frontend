@@ -6,7 +6,7 @@ import { Page } from '../model/page';
 import { Product } from '../model/product';
 import { ProductService } from './product.service';
 import { CatalogProductResponse, parsePrice, ProductResponse, toProduct, toProductRequest } from './product-api';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 
 describe('product API', () => {
   const adminResponse: ProductResponse = {
@@ -87,7 +87,7 @@ describe('product API', () => {
     beforeEach(() => {
       TestBed.configureTestingModule({
         imports: [],
-        providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+        providers: [provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting()]
       });
       http = TestBed.inject(HttpTestingController);
       service = TestBed.inject(ProductService);

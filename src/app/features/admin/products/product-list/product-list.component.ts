@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { ProductService } from '../../../../core/api/product.service';
 import { InventoryService } from '../inventory.service';
@@ -55,6 +55,7 @@ export const LOW_STOCK = 5;
   selector: 'app-product-list',
   templateUrl: './product-list.component.html',
   styleUrls: ['./product-list.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class ProductListComponent implements OnInit, OnDestroy {

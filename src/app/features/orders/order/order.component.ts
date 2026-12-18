@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { catchError, forkJoin, map, of, Subject, takeUntil, throwError } from 'rxjs';
 import { OrderService } from '../../../core/api/order.service';
@@ -17,6 +17,7 @@ import { timelineOf, TimelineStep } from '../order-timeline';
   selector: 'app-order',
   templateUrl: './order.component.html',
   styleUrls: ['./order.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class OrderComponent implements OnInit, OnDestroy {

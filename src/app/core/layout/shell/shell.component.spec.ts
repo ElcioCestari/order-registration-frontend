@@ -1,5 +1,5 @@
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { MatButtonModule } from '@angular/material/button';
 import { MatRippleModule } from '@angular/material/core';
@@ -23,6 +23,7 @@ import { NARROW_SCREEN, ShellComponent } from './shell.component';
 
 @Component({
   template: '{{ text }}',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class PageComponent {

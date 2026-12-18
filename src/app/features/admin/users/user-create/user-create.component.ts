@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { take } from 'rxjs';
@@ -13,6 +13,7 @@ import { UserService } from '../../../../core/api/user.service';
 @Component({
   selector: 'app-user-create',
   templateUrl: './user-create.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class UserCreateComponent implements OnDestroy {

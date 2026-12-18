@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { take } from 'rxjs';
@@ -19,6 +19,7 @@ import { maxBytes, noColon, notBlank } from '../../../shared/validators';
   selector: 'app-sign-up',
   templateUrl: './sign-up.component.html',
   styleUrls: ['../auth-form.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class SignUpComponent implements OnDestroy {

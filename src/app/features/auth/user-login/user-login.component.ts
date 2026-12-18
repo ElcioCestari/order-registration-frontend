@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, take, takeUntil } from 'rxjs';
 import { errorMessage, errorReason, toApiError } from '../../../core/http/api-error';
@@ -9,6 +9,7 @@ import { UserService } from '../../../core/api/user.service';
   selector: 'app-user-login',
   templateUrl: './user-login.component.html',
   styleUrls: ['../auth-form.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class UserLoginComponent implements OnDestroy {

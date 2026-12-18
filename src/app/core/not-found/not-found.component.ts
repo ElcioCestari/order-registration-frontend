@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 /** Any URL no route matches, e.g. an old or mistyped link: a message instead of a blank page. */
 @Component({
@@ -15,6 +15,7 @@ import { Component } from '@angular/core';
     </mat-card>
   `,
   styles: ['.not-found { margin: 10px; }'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class NotFoundComponent {}

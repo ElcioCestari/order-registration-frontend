@@ -12,7 +12,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { ProductService } from '../../core/api/product.service';
 import { UserService } from '../../core/api/user.service';
 import { HomeComponent, HomeView, Metric, RecentOrders, shortcutsFor } from './home.component';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 
 const order = (id: string): Order => ({
   id,
@@ -211,7 +211,7 @@ describe('ProductService.count', () => {
   it('reads one product of the status and returns how many there are', () => {
     TestBed.configureTestingModule({
       imports: [],
-      providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+      providers: [provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting()]
     });
     const http = TestBed.inject(HttpTestingController);
     let count: number | undefined;

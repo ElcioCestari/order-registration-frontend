@@ -16,7 +16,7 @@ import { CartComponent } from './features/cart/cart/cart.component';
 import { CatalogComponent } from './features/catalog/catalog/catalog.component';
 import { OrderComponent } from './features/orders/order/order.component';
 import { UserUpdateComponent } from './features/admin/users/user-update/user-update.component';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 
 describe('App routes', () => {
   let router: Router;
@@ -38,7 +38,7 @@ describe('App routes', () => {
       imports: [RouterTestingModule.withRoutes(counted), NoopAnimationsModule],
       providers: [
         { provide: SnackbarService, useValue: snackBar },
-        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClient(withXhr(), withInterceptorsFromDi()),
         provideHttpClientTesting()
       ]
     });

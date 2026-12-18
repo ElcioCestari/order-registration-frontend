@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AppComponent } from './app.component';
 import { SnackbarService } from './core/services/snackbar.service';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 
 describe('AppComponent', () => {
   let router: Router;
@@ -23,7 +23,7 @@ describe('AppComponent', () => {
           { path: 'broken', loadChildren: failWith(new Error('a bug')) }
         ])
       ],
-      providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+      providers: [provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting()]
     });
     router = TestBed.inject(Router);
     registry = TestBed.inject(MatIconRegistry);

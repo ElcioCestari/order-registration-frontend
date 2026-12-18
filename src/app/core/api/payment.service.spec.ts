@@ -4,7 +4,7 @@ import { environment } from '../../../environments/environment';
 import { Payment } from '../model/payment';
 import { mayHaveBeenPaid, PaymentResponse } from './payment-api';
 import { PaymentService } from './payment.service';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 
 const URL = `${environment.apiUrl}/payments`;
 
@@ -23,7 +23,7 @@ describe('PaymentService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [],
-      providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+      providers: [provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting()]
     });
     http = TestBed.inject(HttpTestingController);
     service = TestBed.inject(PaymentService);
