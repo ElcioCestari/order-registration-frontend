@@ -14,20 +14,20 @@ describe('navGroupsFor', () => {
   });
 
   it('shows the administration pages to an admin', () => {
-    expect(labels([Role.ADMIN])).toEqual(['Administração: Produtos, Usuários']);
+    expect(labels([Role.ADMIN])).toEqual(['Administração: Produtos, Usuários, Pedidos']);
   });
 
   it('shows both groups to a user with both roles, store first', () => {
     expect(labels([Role.CUSTOMER, Role.ADMIN])).toEqual([
       'Loja: Catálogo, Carrinho, Meus pedidos',
-      'Administração: Produtos, Usuários'
+      'Administração: Produtos, Usuários, Pedidos'
     ]);
   });
 
   it('links to section roots, so the item stays active on their inner pages', () => {
     const links = navGroupsFor([Role.ADMIN]).flatMap(group => group.items.map(item => item.link));
 
-    expect(links).toEqual(['/admin/products', '/admin/users']);
+    expect(links).toEqual(['/admin/products', '/admin/users', '/admin/orders']);
   });
 
   it('ignores roles it does not know', () => {

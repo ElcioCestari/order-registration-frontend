@@ -1,0 +1,142 @@
+:host {
+  display: block;
+}
+
+.card {
+  background-color: var(--color-surface);
+  border: var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+}
+
+.items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item,
+.total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin: 0;
+  padding: var(--space-4);
+  font: var(--text-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.item {
+  border-bottom: var(--border);
+}
+
+.name {
+  margin: 0;
+  font: var(--text-body-strong);
+  overflow-wrap: anywhere;
+}
+
+.units {
+  color: var(--color-text-secondary);
+  font: var(--text-small);
+}
+
+.subtotal {
+  font: var(--text-body-strong);
+  white-space: nowrap;
+}
+
+.amount {
+  font: var(--text-price);
+}
+
+.id {
+  margin: var(--space-4) 0 0;
+  color: var(--color-text-muted);
+  font: var(--text-small);
+  overflow-wrap: anywhere;
+}
+
+.timeline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+  font: var(--text-body);
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+}
+
+.marker {
+  width: 10px;
+  height: 10px;
+  border: 2px solid currentColor;
+  border-radius: var(--radius-full);
+}
+
+.is-done .marker {
+  background-color: currentColor;
+}
+
+.is-current {
+  color: var(--color-text);
+  font: var(--text-body-strong);
+}
+
+.tone-success {
+  color: var(--color-success-text);
+}
+
+.tone-error {
+  color: var(--color-error-text);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.info {
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+}
+
+.heading {
+  margin: 0 0 var(--space-2);
+  font: var(--text-body-strong);
+}
+
+.detail {
+  margin: 0;
+  font: var(--text-body);
+}
+
+dl.detail {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-4);
+}
+
+dd {
+  margin: 0;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+  font: var(--text-body);
+}

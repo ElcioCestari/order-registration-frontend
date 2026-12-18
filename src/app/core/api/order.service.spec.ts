@@ -70,6 +70,7 @@ describe('OrderService', () => {
 
     expect(placed).toEqual({
       id: 'o1',
+      customerId: 'c1',
       status: 'PENDING_PAYMENT',
       items: [{ productId: 'p1', productName: 'Mouse', unitPrice: 49.9, quantity: 2, subtotal: 99.8 }],
       total: 99.8,
