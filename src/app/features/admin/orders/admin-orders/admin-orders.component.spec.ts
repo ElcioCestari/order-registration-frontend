@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of, Subject, throwError } from 'rxjs';
@@ -102,6 +103,31 @@ describe('AdminOrdersComponent', () => {
       'Pagamento recusado',
       'Expirado'
     ]);
+  });
+
+  it('opens already filtered when the URL says which status, as the home’s indicators do', () => {
+    TestBed.overrideProvider(ActivatedRoute, {
+      useValue: { snapshot: { queryParamMap: convertToParamMap({ status: 'EXPIRED' }) } }
+    });
+    create();
+
+    expect(service.readPage).toHaveBeenCalledOnceWith(0, 10, { status: 'EXPIRED', customerId: undefined });
+    expect(chips().map(chip => chip.getAttribute('aria-pressed'))).toEqual([
+      'false',
+      'false',
+      'false',
+      'false',
+      'true'
+    ]);
+  });
+
+  it('ignores a status in the URL that it does not know', () => {
+    TestBed.overrideProvider(ActivatedRoute, {
+      useValue: { snapshot: { queryParamMap: convertToParamMap({ status: 'NOPE' }) } }
+    });
+    create();
+
+    expect(service.readPage).toHaveBeenCalledOnceWith(0, 10, { status: undefined, customerId: undefined });
   });
 
   it('filters by customer, keeping the status', () => {

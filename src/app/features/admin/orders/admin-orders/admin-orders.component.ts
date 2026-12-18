@@ -1,4 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AdminOrderService } from '../../../../core/api/admin-order.service';
 import { UserService } from '../../../../core/api/user.service';
@@ -44,7 +45,10 @@ export class AdminOrdersComponent implements OnInit, OnDestroy {
   private request?: Subscription;
   private readonly usersRequest: Subscription;
 
-  constructor(private readonly service: AdminOrderService, users: UserService) {
+  constructor(private readonly service: AdminOrderService, users: UserService, route: ActivatedRoute) {
+    // the home's indicators link here with ?status=…: anything else in the URL is ignored
+    const asked = route.snapshot.queryParamMap.get('status');
+    this.status = STATUS_FILTERS.find(filter => filter.value === asked)?.value;
     this.usersRequest = users.read().subscribe({
       next: list => {
         this.customers = list.filter(user => user.id);

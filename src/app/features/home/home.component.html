@@ -20,7 +20,7 @@
       <ng-container *ngIf="metrics$ | async as metrics">
         <ul class="metrics" aria-label="Indicadores">
           <li *ngFor="let item of metrics">
-            <a class="metric" [routerLink]="item.link">
+            <a class="metric" [routerLink]="item.link" [queryParams]="item.query">
               <mat-icon class="metric-icon" aria-hidden="true">{{ item.icon }}</mat-icon>
               <span class="metric-label">{{ item.label }}</span>
               <span class="metric-value" [attr.aria-busy]="item.value === null && !item.error">

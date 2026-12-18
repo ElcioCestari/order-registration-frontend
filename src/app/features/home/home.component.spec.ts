@@ -1,6 +1,7 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Observable, of, Subject, throwError } from 'rxjs';
+import { AdminOrderService } from '../../core/api/admin-order.service';
 import { OrderService } from '../../core/api/order.service';
 import { Order } from '../../core/model/order';
 import { Page } from '../../core/model/page';
@@ -36,6 +37,7 @@ describe('HomeComponent', () => {
   let products: jasmine.SpyObj<ProductService>;
   let users: jasmine.SpyObj<UserService>;
   let orders: jasmine.SpyObj<OrderService>;
+  let adminOrders: jasmine.SpyObj<AdminOrderService>;
   let component: HomeComponent;
 
   beforeEach(() => {
@@ -46,7 +48,11 @@ describe('HomeComponent', () => {
     users = jasmine.createSpyObj<UserService>('UserService', { read: of([{} as User, {} as User]) });
     orders = jasmine.createSpyObj<OrderService>('OrderService', ['readPage']);
     orders.readPage.and.returnValue(of(pageOf([order('o1'), order('o2')])));
-    component = new HomeComponent(auth, products, users, orders);
+    adminOrders = jasmine.createSpyObj<AdminOrderService>('AdminOrderService', ['count']);
+    adminOrders.count.and.callFake(status =>
+      of(({ PENDING_PAYMENT: 5, CONFIRMED: 20, PAYMENT_FAILED: 2, EXPIRED: 1 } as const)[status])
+    );
+    component = new HomeComponent(auth, products, users, orders, adminOrders);
   });
 
   afterEach(() => sessionStorage.clear());
@@ -67,6 +73,7 @@ describe('HomeComponent', () => {
     expect(latest(component.metrics$)).toEqual([]);
     expect(products.count).not.toHaveBeenCalled();
     expect(users.read).not.toHaveBeenCalled();
+    expect(adminOrders.count).not.toHaveBeenCalled();
   });
 
   it('gives a customer the catalog and no numbers', () => {
@@ -85,7 +92,24 @@ describe('HomeComponent', () => {
     expect(values).toEqual([
       ['Produtos à venda', 12],
       ['Produtos fora do catálogo', 3],
-      ['Usuários', 2]
+      ['Usuários', 2],
+      ['Aguardando pagamento', 5],
+      ['Confirmado', 20],
+      ['Pagamento recusado', 2],
+      ['Expirado', 1]
+    ]);
+  });
+
+  it('links each order number to the orders list already filtered by its status', () => {
+    signIn(Role.ADMIN);
+
+    const orderMetrics = latest(component.metrics$).slice(3);
+
+    expect(orderMetrics.map(item => [item.link, item.query])).toEqual([
+      ['/admin/orders', { status: 'PENDING_PAYMENT' }],
+      ['/admin/orders', { status: 'CONFIRMED' }],
+      ['/admin/orders', { status: 'PAYMENT_FAILED' }],
+      ['/admin/orders', { status: 'EXPIRED' }]
     ]);
   });
 
@@ -96,11 +120,11 @@ describe('HomeComponent', () => {
     const seen: Metric[][] = [];
     const subscription = component.metrics$.subscribe(metrics => seen.push(metrics));
 
-    expect(seen[0].map(item => item.value)).toEqual([null, null, null]);
-    expect(seen[seen.length - 1].map(item => item.value)).toEqual([null, null, 2]);
+    expect(seen[0].map(item => item.value)).toEqual([null, null, 2, 5, 20, 2, null]);
+    expect(seen[seen.length - 1].map(item => item.value)).toEqual([null, null, 2, 5, 20, 2, 1]);
 
     answer.next(7);
-    expect(seen[seen.length - 1].map(item => item.value)).toEqual([7, 7, 2]);
+    expect(seen[seen.length - 1].map(item => item.value)).toEqual([7, 7, 2, 5, 20, 2, 1]);
     subscription.unsubscribe();
   });
 
@@ -111,14 +135,14 @@ describe('HomeComponent', () => {
     const subscription = component.metrics$.subscribe(metrics => seen.push(metrics));
 
     const failed = seen[seen.length - 1];
-    expect(failed.map(item => item.value)).toEqual([12, 3, null]);
+    expect(failed.map(item => item.value)).toEqual([12, 3, null, 5, 20, 2, 1]);
     expect(component.hasError(failed)).toBeTrue();
 
     users.read.and.returnValue(of([{} as User]));
     component.retry();
 
     const retried = seen[seen.length - 1];
-    expect(retried.map(item => item.value)).toEqual([12, 3, 1]);
+    expect(retried.map(item => item.value)).toEqual([12, 3, 1, 5, 20, 2, 1]);
     expect(component.hasError(retried)).toBeFalse();
     subscription.unsubscribe();
   });
