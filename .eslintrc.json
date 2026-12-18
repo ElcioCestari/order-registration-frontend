@@ -23,7 +23,9 @@
         "@angular-eslint/no-host-metadata-property": "off",
         // the app is organized in NgModules (standalone is optional, a refactor of its own): since Angular 19 the
         // migration writes `standalone: false` on every component, and this rule would flag each one
-        "@angular-eslint/prefer-standalone": "off"
+        "@angular-eslint/prefer-standalone": "off",
+        // constructor injection stays: many specs build the components with `new` and pass the dependencies
+        "@angular-eslint/prefer-inject": "off"
       }
     },
     {
