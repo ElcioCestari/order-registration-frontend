@@ -44,7 +44,7 @@ propostas por passo): https://claude.ai/artifact/CeQJfczr567wX8EYaT19SA (doc pri
 passos 1–16 concluídos).
 
 - Forma de trabalho: um conceito por passo, relatório ao fim (arquivos, decisões, testes, pendências) e pausa para revisão.
-- Estado (atualizar a cada PR): etapa 3 (jornada de compra): 3.1–3.3 no `main`; 3.4 checkout (`feat/checkout`) e
-  3.5 pagamento (`feat/payment`) em PR; depois 3.6 Meus pedidos, 3.7 home do CUSTOMER e a etapa 4 (admin).
-  O backend só recebe trabalho novo depois do front.
+- Estado (atualizar a cada PR): etapa 3 (jornada de compra): 3.1–3.5 no `main` (checkout #32, pagamento #34).
+  Próximo: 3.6 Meus pedidos (lista `GET /orders`, detalhe, timeline, "Comprar novamente"), depois 3.7 home do CUSTOMER
+  e a etapa 4 (admin). O backend só recebe trabalho novo depois do front.
 - Testes locais: precisam de Chrome (`CHROME_BIN`) e Node 16.
