@@ -1,6 +1,6 @@
 import { ConfirmData } from '../../../../shared/ui/confirm-dialog.component';
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
 import { Router } from '@angular/router';
 import { of, Subject, throwError } from 'rxjs';
 import { Role } from '../../../../core/model/role';
