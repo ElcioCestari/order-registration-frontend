@@ -67,3 +67,7 @@
   font: var(--text-small);
   overflow-wrap: anywhere;
 }
+
+.pay {
+  margin: var(--space-4) 0 0;
+}

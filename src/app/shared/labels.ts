@@ -12,12 +12,22 @@ const ROLES: Record<string, string> = {
   CUSTOMER: 'Cliente'
 };
 
+const PAYMENT_METHODS: Record<string, string> = {
+  PIX: 'Pix',
+  CREDIT_CARD: 'Cartão de crédito',
+  DEBIT_CARD: 'Cartão de débito'
+};
+
 export function categoryLabel(category: string | null | undefined): string {
   return category ? CATEGORIES[category] ?? category : '';
 }
 
 export function roleLabel(role: string): string {
   return ROLES[role] ?? role;
+}
+
+export function paymentMethodLabel(method: string | null | undefined): string {
+  return method ? PAYMENT_METHODS[method] ?? method : '';
 }
 
 /** "Administrador, Cliente" for ["ADMIN", "CUSTOMER"]. */

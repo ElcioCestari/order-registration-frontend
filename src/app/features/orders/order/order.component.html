@@ -23,6 +23,10 @@
     </p>
   </section>
 
+  <p *ngIf="order.status === 'PENDING_PAYMENT'" class="pay">
+    <a mat-flat-button color="primary" [routerLink]="['/orders', order.id, 'payment']">Pagar agora</a>
+  </p>
+
   <p class="id">Número do pedido: {{ order.id }}</p>
 </ng-container>
 

@@ -150,7 +150,8 @@ export class CartComponent implements OnInit, OnDestroy {
       return;
     }
     // emptied only after the page changes, or it would say "Seu carrinho está vazio" for a moment
-    this.router.navigate(['/orders', order.id]).finally(() => this.cart.ordered(lines));
+    // straight to the payment: the order only waits 15 minutes for it
+    this.router.navigate(['/orders', order.id, 'payment']).finally(() => this.cart.ordered(lines));
   }
 
   private notPlaced(error: unknown): void {

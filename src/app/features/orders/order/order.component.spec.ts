@@ -4,6 +4,7 @@ import { Subject } from 'rxjs';
 import { OrderService } from '../../../core/api/order.service';
 import { LOCALE_PROVIDERS } from '../../../core/locale';
 import { Order, OrderStatus } from '../../../core/model/order';
+import { RouterTestingModule } from '@angular/router/testing';
 import { SharedModule } from '../../../shared/shared.module';
 import { OrderComponent } from './order.component';
 
@@ -32,7 +33,7 @@ describe('OrderComponent', () => {
     orders = jasmine.createSpyObj<OrderService>('OrderService', ['read']);
     orders.read.and.callFake(() => (answer = new Subject<Order>()));
     TestBed.configureTestingModule({
-      imports: [SharedModule],
+      imports: [SharedModule, RouterTestingModule],
       declarations: [OrderComponent],
       providers: [
         ...LOCALE_PROVIDERS,
@@ -54,6 +55,15 @@ describe('OrderComponent', () => {
     expect(text('.amount')).toBe('R$ 99,80');
     expect(text('app-status-badge')).toContain('Aguardando pagamento');
     expect(text('.notice')).toContain('à espera do pagamento');
+  });
+
+  it('offers to pay only while the order waits for it', () => {
+    show('PENDING_PAYMENT');
+    expect(page().querySelector('.pay a')?.getAttribute('href')).toBe('/orders/o1/payment');
+    expect(text('.pay a')).toBe('Pagar agora');
+
+    show('CONFIRMED');
+    expect(page().querySelector('.pay')).toBeNull();
   });
 
   it('only says the products wait for the payment while they do', () => {

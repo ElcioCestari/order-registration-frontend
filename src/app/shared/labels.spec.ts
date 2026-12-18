@@ -1,6 +1,6 @@
 import { Category } from '../core/model/category';
 import { Role } from '../core/model/role';
-import { categoryLabel, rolesLabel, statusDisplay } from './labels';
+import { categoryLabel, paymentMethodLabel, rolesLabel, statusDisplay } from './labels';
 
 describe('labels', () => {
   describe('categoryLabel (B14)', () => {
@@ -16,6 +16,16 @@ describe('labels', () => {
     it('shows nothing for a missing value', () => {
       expect(categoryLabel(undefined)).toBe('');
       expect(categoryLabel(null)).toBe('');
+    });
+  });
+
+  describe('paymentMethodLabel', () => {
+    it('names the methods in Portuguese and leaves an unknown one as it came', () => {
+      expect(paymentMethodLabel('PIX')).toBe('Pix');
+      expect(paymentMethodLabel('CREDIT_CARD')).toBe('Cartão de crédito');
+      expect(paymentMethodLabel('DEBIT_CARD')).toBe('Cartão de débito');
+      expect(paymentMethodLabel('BOLETO')).toBe('BOLETO');
+      expect(paymentMethodLabel(undefined)).toBe('');
     });
   });
 
