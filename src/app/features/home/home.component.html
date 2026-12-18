@@ -36,6 +36,34 @@
       </ng-container>
     </ng-container>
 
+    <ng-container *ngIf="recentOrders$ | async as recent">
+      <section aria-labelledby="recent-title">
+        <h2 id="recent-title" class="section-title">Últimos pedidos</h2>
+        <p *ngIf="recent.loading" class="recent-note" aria-busy="true">Carregando seus pedidos…</p>
+        <p *ngIf="recent.error" class="recent-note recent-error" role="alert">
+          Não foi possível carregar os pedidos. {{ recent.error }}
+          <button type="button" mat-button color="primary" (click)="retry()">Tentar de novo</button>
+        </p>
+        <p *ngIf="!recent.loading && !recent.error && recent.orders.length === 0" class="recent-note">
+          Você ainda não fez pedidos. <a routerLink="/catalog">Ver o catálogo</a>
+        </p>
+        <ul *ngIf="recent.orders.length" class="recent" aria-label="Últimos pedidos">
+          <li *ngFor="let order of recent.orders">
+            <a class="order" [routerLink]="['/orders', order.id]">
+              <span class="order-number">{{ shortId(order) }}</span>
+              <span class="order-date">{{ order.createdAt | date: 'short' }}</span>
+              <span class="order-total">{{ order.total | currency }}</span>
+              <span class="order-status" [style.color]="colorOf(order)">
+                <mat-icon *ngIf="statusOf(order).icon" aria-hidden="true">{{ statusOf(order).icon }}</mat-icon>
+                {{ statusOf(order).label }}
+              </span>
+            </a>
+          </li>
+        </ul>
+        <a *ngIf="recent.orders.length" class="all-orders" routerLink="/orders">Ver todos os pedidos</a>
+      </section>
+    </ng-container>
+
     <section *ngIf="view.shortcuts.length" aria-labelledby="shortcuts-title">
       <h2 id="shortcuts-title" class="section-title">Atalhos</h2>
       <ul class="shortcuts">

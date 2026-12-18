@@ -1,6 +1,20 @@
 import { Component } from '@angular/core';
-import { catchError, combineLatest, map, Observable, of, startWith, Subject, switchMap } from 'rxjs';
+import {
+  catchError,
+  combineLatest,
+  distinctUntilChanged,
+  map,
+  Observable,
+  of,
+  startWith,
+  Subject,
+  switchMap
+} from 'rxjs';
+import { OrderService } from '../../core/api/order.service';
+import { errorReason } from '../../core/http/api-error';
+import { Order } from '../../core/model/order';
 import { Role } from '../../core/model/role';
+import { StatusDisplay, statusDisplay } from '../../shared/labels';
 import { AuthService, Session } from '../../core/services/auth.service';
 import { ProductService } from '../../core/api/product.service';
 import { UserService } from '../../core/api/user.service';
@@ -20,6 +34,16 @@ export interface Shortcut {
   link: string;
 }
 
+/** The customer's latest orders: loading until read, and the reason when they could not be. */
+export interface RecentOrders {
+  loading: boolean;
+  orders: Order[];
+  error?: string;
+}
+
+/** How many orders the home shows: the rest is one click away, in "Meus pedidos". */
+export const RECENT_ORDERS = 3;
+
 export interface HomeView {
   session: Session | null;
   admin: boolean;
@@ -28,8 +52,8 @@ export interface HomeView {
 
 /**
  * The first page, by profile (plan 10.4). A visitor gets the store and "Entrar", and no API call: every
- * endpoint but the sign-up needs a login. A customer gets a greeting and the catalog. An ADMIN gets real
- * numbers, each read on its own, so one failing does not hide the others. Orders join in steps 3 and 4.
+ * endpoint but the sign-up needs a login. A customer gets a greeting, the catalog and the latest orders. An ADMIN gets real
+ * numbers, each read on its own, so one failing does not hide the others.
  */
 @Component({
   selector: 'app-home',
@@ -62,11 +86,46 @@ export class HomeComponent {
     )
   );
 
+  /** Only a customer's: anyone else gets nothing and sends no request. Read again on retry. */
+  readonly recentOrders$: Observable<RecentOrders | null> = combineLatest([
+    this.auth.current$.pipe(
+      map(session => !!session?.authorities.includes(Role.CUSTOMER)),
+      distinctUntilChanged()
+    ),
+    this.reload$.pipe(startWith(undefined))
+  ]).pipe(
+    switchMap(([customer]) =>
+      customer
+        ? this.orders.readPage(0, RECENT_ORDERS).pipe(
+            map(page => ({ loading: false, orders: page.content })),
+            catchError(error => of({ loading: false, orders: [], error: errorReason(error) })),
+            startWith({ loading: true, orders: [] })
+          )
+        : of(null)
+    )
+  );
+
   constructor(
     private readonly auth: AuthService,
     private readonly products: ProductService,
-    private readonly users: UserService
+    private readonly users: UserService,
+    private readonly orders: OrderService
   ) {}
+
+  statusOf(order: Order): StatusDisplay {
+    return statusDisplay('order', order.status);
+  }
+
+  /** The status's text color, from the tokens' state palette. */
+  colorOf(order: Order): string {
+    const { tone } = this.statusOf(order);
+    return tone === 'neutral' ? 'var(--color-text-secondary)' : `var(--color-${tone}-text)`;
+  }
+
+  /** The short number the orders list shows. */
+  shortId(order: Order): string {
+    return order.id.slice(0, 8);
+  }
 
   hasError(metrics: Metric[]): boolean {
     return metrics.some(item => item.error);
@@ -90,7 +149,10 @@ function metric(label: string, icon: string, link: string, source: Observable<nu
 export function shortcutsFor(roles: readonly string[]): Shortcut[] {
   const shortcuts: Shortcut[] = [];
   if (roles.includes(Role.CUSTOMER)) {
-    shortcuts.push({ label: 'Ver o catálogo', icon: 'storefront', link: '/catalog' });
+    shortcuts.push(
+      { label: 'Ver o catálogo', icon: 'storefront', link: '/catalog' },
+      { label: 'Meus pedidos', icon: 'receipt_long', link: '/orders' }
+    );
   }
   if (roles.includes(Role.ADMIN)) {
     shortcuts.push(
