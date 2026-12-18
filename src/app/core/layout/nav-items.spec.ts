@@ -10,7 +10,7 @@ describe('navGroupsFor', () => {
   });
 
   it('shows the store to a customer', () => {
-    expect(labels([Role.CUSTOMER])).toEqual(['Loja: Catálogo, Carrinho']);
+    expect(labels([Role.CUSTOMER])).toEqual(['Loja: Catálogo, Carrinho, Meus pedidos']);
   });
 
   it('shows the administration pages to an admin', () => {
@@ -19,7 +19,7 @@ describe('navGroupsFor', () => {
 
   it('shows both groups to a user with both roles, store first', () => {
     expect(labels([Role.CUSTOMER, Role.ADMIN])).toEqual([
-      'Loja: Catálogo, Carrinho',
+      'Loja: Catálogo, Carrinho, Meus pedidos',
       'Administração: Produtos, Usuários'
     ]);
   });

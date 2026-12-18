@@ -3,9 +3,25 @@
 </app-page-header>
 
 <ng-container *ngIf="order; else notLoaded">
-  <p *ngIf="order.status === 'PENDING_PAYMENT'" class="notice">
+  <p *ngIf="order.status === 'PENDING_PAYMENT' && !finalizing" class="notice">
     Recebemos o seu pedido. Os produtos ficam reservados por cerca de 15 minutos, à espera do pagamento.
   </p>
+
+  <p *ngIf="finalizing" class="notice">
+    Finalizando seu pedido… O pagamento foi aprovado e o pedido se atualiza em instantes.
+  </p>
+
+  <ol class="timeline" aria-label="Andamento do pedido">
+    <li
+      *ngFor="let step of timeline"
+      class="step"
+      [ngClass]="['is-' + step.state, step.tone ? 'tone-' + step.tone : '']"
+    >
+      <span class="marker" aria-hidden="true"></span>
+      {{ step.label }}
+      <span *ngIf="step.state === 'current'" class="visually-hidden">(etapa atual)</span>
+    </li>
+  </ol>
 
   <section class="card" aria-label="Produtos do pedido">
     <ul class="items">
@@ -23,9 +39,43 @@
     </p>
   </section>
 
+  <section class="card payment" aria-label="Pagamento">
+    <h2 class="heading">Pagamento</h2>
+    <p *ngIf="paymentError" class="detail">
+      Não foi possível carregar o pagamento. {{ paymentError }}
+      <button type="button" mat-button (click)="loadPayment()">Tentar novamente</button>
+    </p>
+    <p *ngIf="!paymentError && !paymentRead" class="detail">Carregando o pagamento…</p>
+    <p *ngIf="paymentRead && !payment" class="detail">Nenhum pagamento registrado</p>
+    <dl *ngIf="payment" class="detail">
+      <dt>Status</dt>
+      <dd><app-status-badge kind="payment" [value]="payment.status"></app-status-badge></dd>
+      <ng-container *ngIf="payment.method">
+        <dt>Forma</dt>
+        <dd>{{ methodLabel(payment.method) }}</dd>
+      </ng-container>
+      <dt>Valor</dt>
+      <dd>{{ payment.amount | currency }}</dd>
+      <dt>Data</dt>
+      <dd>{{ payment.createdAt | date: 'short' }}</dd>
+    </dl>
+  </section>
+
   <p *ngIf="order.status === 'PENDING_PAYMENT'" class="pay">
     <a mat-flat-button color="primary" [routerLink]="['/orders', order.id, 'payment']">Pagar agora</a>
   </p>
+
+  <p *ngIf="canBuyAgain" class="pay">
+    <button type="button" mat-flat-button color="primary" [disabled]="buying" (click)="buyAgain()">
+      Comprar novamente
+    </button>
+  </p>
+
+  <div *ngIf="notAdded.length > 0" class="notice" role="status">
+    Não foi possível colocar no carrinho: {{ notAdded.join(', ') }}. Eles não estão mais à venda ou não cabem no
+    carrinho.
+    <a *ngIf="partlyBought" [routerLink]="['/cart']">Ir ao carrinho</a>
+  </div>
 
   <p class="id">Número do pedido: {{ order.id }}</p>
 </ng-container>

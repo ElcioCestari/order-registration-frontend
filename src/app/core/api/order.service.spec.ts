@@ -2,6 +2,7 @@ import { HttpClientTestingModule, HttpTestingController, TestRequest } from '@an
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { environment } from '../../../environments/environment';
 import { Order } from '../model/order';
+import { Page } from '../model/page';
 import { Role } from '../model/role';
 import { AuthService } from '../services/auth.service';
 import { mayHaveBeenPlaced, OrderResponse, outOfStockProduct } from './order-api';
@@ -161,5 +162,17 @@ describe('OrderService', () => {
     http.expectOne(`${URL}/o1`).flush(response);
 
     expect(placed?.total).toBe(99.8);
+  });
+
+  it('reads a page of orders, from the first page as zero, with the amounts as numbers', () => {
+    let result: Page<Order> | undefined;
+    service.readPage(2, 10).subscribe(page => (result = page));
+    const request = http.expectOne(r => r.url === URL);
+    expect(request.request.urlWithParams).toContain('page=2');
+    expect(request.request.urlWithParams).toContain('size=10');
+    request.flush({ content: [response], totalElements: 21, totalPages: 3, number: 2, size: 10 });
+
+    expect(result?.totalElements).toBe(21);
+    expect(result?.content[0].total).toBe(99.8);
   });
 });

@@ -4,6 +4,7 @@ import { filter, map, Observable, retry, takeUntil, throwError, timeout, timer }
 import { environment } from '../../../environments/environment';
 import { toApiError } from '../http/api-error';
 import { Order } from '../model/order';
+import { Page } from '../model/page';
 import { AuthService } from '../services/auth.service';
 import { mayHaveBeenPlaced, OrderResponse, toOrder, toOrderRequest } from './order-api';
 
@@ -44,6 +45,17 @@ export class OrderService {
         map(toOrder),
         takeUntil(this.auth.current$.pipe(filter(session => session?.username !== username)))
       );
+  }
+
+  /**
+   * The customer's own orders, the newest first (the API sorts them).
+   *
+   * @param page zero-based, as the API expects
+   */
+  readPage(page: number, size: number): Observable<Page<Order>> {
+    return this.http
+      .get<Page<OrderResponse>>(this.url, { params: { page, size } })
+      .pipe(map(response => ({ ...response, content: response.content.map(toOrder) })));
   }
 
   /** One of the customer's own orders; 404 for anyone else's. */
