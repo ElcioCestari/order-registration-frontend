@@ -22,7 +22,7 @@ const SORTS = [
   { id: 'price-asc', label: 'Menor preço', api: 'unitPurchaseSale,asc,name' },
   { id: 'price-desc', label: 'Maior preço', api: 'unitPurchaseSale,desc,name' }
 ] as const;
-type Sort = typeof SORTS[number];
+type Sort = (typeof SORTS)[number];
 
 // the API has no product pictures, so the category stands in for one
 const CATEGORY_ICONS: Record<string, string> = { ELETRONIC: 'devices' };

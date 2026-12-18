@@ -52,7 +52,7 @@
     <li>
       <a class="order" [routerLink]="['/orders', order.id]">
         <span class="order-number">{{ shortId(order) }}</span>
-        <span class="order-date">{{ order.createdAt | date: 'short' }}</span>
+        <span class="order-date">{{ order.createdAt | date : 'short' }}</span>
         <span class="order-total">{{ order.total | currency }}</span>
         <span class="order-status" [style.color]="colorOf(order)">
           @if (statusOf(order).icon) {

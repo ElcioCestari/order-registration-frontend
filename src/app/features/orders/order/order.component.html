@@ -1,4 +1,4 @@
-<app-page-header title="Pedido" [subtitle]="order ? 'Feito em ' + (order.createdAt | date: 'short') : undefined">
+<app-page-header title="Pedido" [subtitle]="order ? 'Feito em ' + (order.createdAt | date : 'short') : undefined">
   @if (order) {
   <app-status-badge kind="order" [value]="order.status"></app-status-badge>
   }
@@ -61,7 +61,7 @@
     <dt>Valor</dt>
     <dd>{{ payment.amount | currency }}</dd>
     <dt>Data</dt>
-    <dd>{{ payment.createdAt | date: 'short' }}</dd>
+    <dd>{{ payment.createdAt | date : 'short' }}</dd>
   </dl>
   }
 </section>
