@@ -4,8 +4,3 @@
   flex-direction: column;
   margin-top: 5px;
 }
-.actions {
-  display: flex;
-  flex-direction: row;
-  justify-content: flex-end;
-}

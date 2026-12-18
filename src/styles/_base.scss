@@ -103,7 +103,9 @@ a {
 
 // "New" on a phone: a floating button in the lower right corner, where the thumb reaches. Lists show it
 // below 600 px only, and the page header's button above that, never both.
-.fab-mobile {
+// With the element in the selector: the MDC button's own `position: relative` would win over a bare class.
+button.fab-mobile,
+a.fab-mobile {
   position: fixed;
   right: var(--space-4);
   bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));

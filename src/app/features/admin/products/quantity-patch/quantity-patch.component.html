@@ -1,7 +1,8 @@
 <form #productForm="ngForm" (ngSubmit)="update()">
   <div class="container">
-    <div class="input-fields">
-      <mat-form-field>
+    <!-- the directives bring the padding: the MDC dialog no longer pads its container -->
+    <div mat-dialog-content class="input-fields">
+      <mat-form-field appearance="outline">
         <mat-label>Quantidade física de {{ data.name }}</mat-label>
         <!-- disabled until the current stock arrives: never edit over a guessed starting value -->
         <input
@@ -28,7 +29,7 @@
         <mat-error *ngIf="quantity.hasError('integer')">Use um número inteiro</mat-error>
       </mat-form-field>
     </div>
-    <div class="actions">
+    <div mat-dialog-actions align="end" class="actions">
       <button type="button" mat-raised-button (click)="cancel()" [disabled]="saving">cancelar</button>
       <button type="submit" mat-raised-button [disabled]="productForm.invalid || !canSave" color="primary">
         {{ saving ? 'salvando…' : 'salvar' }}

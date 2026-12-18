@@ -80,8 +80,16 @@ $primary: mat.define-palette($_blue, 600, 100, 700);
 $accent: mat.define-palette($_blue, 600, 100, 700);
 $warn: mat.define-palette($_red, 600, 100, 700);
 
+// The MDC scale adds letter-spacing to the text of every component; these are the legacy sizes and weights
+// the app was designed with, without it.
 $typography: mat.define-typography-config(
-  $font-family: 'Inter, system-ui, -apple-system, "Segoe UI", sans-serif'
+  $font-family: 'Inter, system-ui, -apple-system, "Segoe UI", sans-serif',
+  $subtitle-1: mat.define-typography-level(16px, 24px, 400, $letter-spacing: normal),
+  $subtitle-2: mat.define-typography-level(14px, 20px, 500, $letter-spacing: normal),
+  $body-1: mat.define-typography-level(14px, 20px, 400, $letter-spacing: normal),
+  $body-2: mat.define-typography-level(14px, 20px, 400, $letter-spacing: normal),
+  $caption: mat.define-typography-level(12px, 20px, 400, $letter-spacing: normal),
+  $button: mat.define-typography-level(14px, 14px, 500, $letter-spacing: normal)
 );
 
 $theme: mat.define-light-theme(
