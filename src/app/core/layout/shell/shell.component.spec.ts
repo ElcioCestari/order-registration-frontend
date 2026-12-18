@@ -116,7 +116,7 @@ describe('ShellComponent', () => {
 
       expect(text('.avatar')).toEqual(['ET']);
       expect(text('.user-name')).toEqual(['elcio.taira']);
-      expect(text('.item span')).toEqual(['Catálogo', 'Carrinho']);
+      expect(text('.item span')).toEqual(['Catálogo', 'Carrinho', 'Meus pedidos']);
     });
 
     it('counts the units in the cart of a customer, up to 99', () => {

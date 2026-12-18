@@ -18,7 +18,8 @@ const STORE: NavGroup = {
   label: 'Loja',
   items: [
     { label: 'Catálogo', icon: 'storefront', link: '/catalog' },
-    { label: 'Carrinho', icon: 'shopping_cart', link: '/cart' }
+    { label: 'Carrinho', icon: 'shopping_cart', link: '/cart' },
+    { label: 'Meus pedidos', icon: 'receipt_long', link: '/orders' }
   ]
 };
 
@@ -32,7 +33,7 @@ const ADMINISTRATION: NavGroup = {
 
 /**
  * The sidebar's groups for a user's roles. Only shows what the route guards allow, and nothing to a
- * visitor: every page but the login needs a session. Orders join the store group in step 3.
+ * visitor: every page but the login needs a session.
  */
 export function navGroupsFor(authorities: readonly string[]): NavGroup[] {
   const groups: NavGroup[] = [];

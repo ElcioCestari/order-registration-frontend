@@ -1,0 +1,19 @@
+:host {
+  display: block;
+}
+
+.orders {
+  width: 100%;
+  background-color: var(--color-surface);
+  border: var(--border);
+}
+
+.number {
+  font: var(--text-body-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.total {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
