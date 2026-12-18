@@ -13,8 +13,8 @@ import { rolesLabel } from '../../../../shared/labels';
   template: `
     <fieldset class="roles" [disabled]="disabled">
       <legend class="legend">Perfis</legend>
+      @for (role of roles; track role) {
       <mat-checkbox
-        *ngFor="let role of roles"
         class="role"
         [checked]="value.includes(role.value)"
         [disabled]="disabled"
@@ -23,6 +23,7 @@ import { rolesLabel } from '../../../../shared/labels';
         <span class="name">{{ role.label }}</span>
         <span class="description">{{ role.description }}</span>
       </mat-checkbox>
+      }
     </fieldset>
   `,
   styles: [

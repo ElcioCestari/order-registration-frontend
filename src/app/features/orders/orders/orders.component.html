@@ -1,28 +1,26 @@
 <app-page-header title="Meus pedidos" subtitle="Acompanhe o que você comprou"></app-page-header>
 
 <div class="results" [attr.aria-busy]="loading">
-  <app-loading *ngIf="loading" label="Carregando seus pedidos"></app-loading>
-
+  @if (loading) {
+  <app-loading label="Carregando seus pedidos"></app-loading>
+  } @if (loadError && !loading) {
   <app-error-state
-    *ngIf="loadError && !loading"
     title="Não foi possível carregar os pedidos"
     [message]="loadError"
     (retry)="load(page)"
   ></app-error-state>
-
+  } @if (isEmpty) {
   <app-empty-state
-    *ngIf="isEmpty"
     icon="receipt_long"
     title="Você ainda não fez pedidos"
     message="Os pedidos que você fizer aparecem aqui."
   ></app-empty-state>
-
-  <table *ngIf="orders.length > 0" mat-table [dataSource]="orders" class="orders" aria-label="Meus pedidos">
+  } @if (orders.length > 0) {
+  <table mat-table [dataSource]="orders" class="orders" aria-label="Meus pedidos">
     <ng-container matColumnDef="createdAt">
       <th mat-header-cell *matHeaderCellDef>Data</th>
       <td mat-cell *matCellDef="let order">{{ order.createdAt | date: 'short' }}</td>
     </ng-container>
-
     <ng-container matColumnDef="number">
       <th mat-header-cell *matHeaderCellDef>Pedido</th>
       <td mat-cell *matCellDef="let order">
@@ -38,31 +36,28 @@
         </button>
       </td>
     </ng-container>
-
     <ng-container matColumnDef="items">
       <th mat-header-cell *matHeaderCellDef>Itens</th>
       <td mat-cell *matCellDef="let order">{{ units(order) | number }}</td>
     </ng-container>
-
     <ng-container matColumnDef="total">
       <th mat-header-cell *matHeaderCellDef>Total</th>
       <td mat-cell *matCellDef="let order" class="total">{{ order.total | currency }}</td>
     </ng-container>
-
     <ng-container matColumnDef="status">
       <th mat-header-cell *matHeaderCellDef>Status</th>
       <td mat-cell *matCellDef="let order">
         <app-status-badge kind="order" [value]="order.status"></app-status-badge>
       </td>
     </ng-container>
-
     <tr mat-header-row *matHeaderRowDef="columns"></tr>
     <tr mat-row *matRowDef="let row; columns: columns"></tr>
   </table>
+  }
 </div>
 
+@if (totalElements > PAGE_SIZE) {
 <mat-paginator
-  *ngIf="totalElements > PAGE_SIZE"
   aria-label="Páginas dos pedidos"
   [length]="totalElements"
   [pageIndex]="page"
@@ -70,3 +65,4 @@
   [hidePageSize]="true"
   (page)="load($event.pageIndex)"
 ></mat-paginator>
+}

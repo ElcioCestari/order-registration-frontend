@@ -1,164 +1,153 @@
-<ng-container *ngIf="{ handset: isHandset$ | async } as view">
-  <app-page-header title="Produtos" subtitle="Gerencie o catálogo, os preços e o estoque">
-    <!-- on a phone, the floating button below takes its place -->
-    <button type="button" *ngIf="!view.handset" mat-flat-button color="primary" (click)="newProduct()">
-      <mat-icon aria-hidden="true">add</mat-icon>
-      Novo produto
-    </button>
-  </app-page-header>
-
-  <section class="card" [class.has-fab]="view.handset" aria-labelledby="product-count">
-    <div class="toolbar">
-      <div class="chips" role="group" aria-label="Filtrar por status">
-        <button
-          *ngFor="let filter of filters"
-          type="button"
-          class="chip"
-          [attr.aria-pressed]="status === filter.value"
-          (click)="filterByStatus(filter.value)"
-        >
-          {{ filter.label }}
-        </button>
-      </div>
-      <span id="product-count" class="count">
-        {{ totalElements }} {{ totalElements === 1 ? 'produto' : 'produtos' }}
-      </span>
-    </div>
-
-    <!-- on top of the rows of the previous page, which stay until the new one arrives -->
-    <app-loading *ngIf="loading" class="loading" label="Carregando produtos"></app-loading>
-
-    <app-error-state
-      *ngIf="loadError"
-      title="Não foi possível carregar os produtos"
-      [message]="loadErrorReason"
-      (retry)="retry()"
-    ></app-error-state>
-
-    <app-empty-state
-      *ngIf="isEmpty"
-      icon="inventory_2"
-      [title]="status ? 'Nenhum produto neste filtro' : 'Nenhum produto cadastrado'"
-      [message]="
-        status ? 'Escolha outro status para ver mais.' : 'Cadastre o primeiro produto para ele aparecer no catálogo.'
-      "
-    >
-      <button *ngIf="!status" type="button" mat-stroked-button color="primary" (click)="newProduct()">
-        Novo produto
-      </button>
-    </app-empty-state>
-
-    <ng-container *ngIf="list.data.length > 0">
-      <!-- wide screens: a table -->
-      <div *ngIf="!view.handset" class="table-scroll">
-        <table
-          mat-table
-          matSort
-          [matSortActive]="sort?.active ?? ''"
-          [matSortDirection]="sort?.direction ?? ''"
-          (matSortChange)="sortBy($event)"
-          [dataSource]="list"
-          class="table"
-          aria-label="Lista de produtos"
-        >
-          <ng-container matColumnDef="name">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header scope="col">Nome</th>
-            <td mat-cell *matCellDef="let product" class="name">{{ product.name }}</td>
-          </ng-container>
-
-          <ng-container matColumnDef="category">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header scope="col">Categoria</th>
-            <td mat-cell *matCellDef="let product">{{ product.category | categoryLabel }}</td>
-          </ng-container>
-
-          <ng-container matColumnDef="buy">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header scope="col" class="numeric">Custo</th>
-            <td mat-cell *matCellDef="let product" class="numeric">{{ product.unitPurchasePrice | currency }}</td>
-          </ng-container>
-
-          <ng-container matColumnDef="sell">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header scope="col" class="numeric">Venda</th>
-            <td mat-cell *matCellDef="let product" class="numeric">{{ product.unitPurchaseSale | currency }}</td>
-          </ng-container>
-
-          <ng-container matColumnDef="available">
-            <th mat-header-cell *matHeaderCellDef scope="col" class="numeric">Estoque</th>
-            <td mat-cell *matCellDef="let product" class="numeric">
-              <ng-container *ngTemplateOutlet="stockCell; context: { $implicit: product }"></ng-container>
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="status">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header scope="col">Status</th>
-            <td mat-cell *matCellDef="let product">
-              <!-- a product saved before statuses existed has none, and is active -->
-              <app-status-badge kind="product" [value]="product.status || 'ACTIVE'"></app-status-badge>
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="actions">
-            <th mat-header-cell *matHeaderCellDef scope="col" aria-label="Ações"></th>
-            <td mat-cell *matCellDef="let product" class="actions">
-              <ng-container *ngTemplateOutlet="actionsMenu; context: { $implicit: product }"></ng-container>
-            </td>
-          </ng-container>
-
-          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-        </table>
-      </div>
-
-      <!-- phones: one card per product, nothing to scroll sideways -->
-      <ul *ngIf="view.handset" class="cards" aria-label="Lista de produtos">
-        <li *ngFor="let product of list.data" class="product-card">
-          <div class="card-top">
-            <span class="name">{{ product.name }}</span>
-            <ng-container *ngTemplateOutlet="actionsMenu; context: { $implicit: product }"></ng-container>
-          </div>
-          <span class="meta">{{ product.category | categoryLabel }}</span>
-          <div class="card-bottom">
-            <span class="price">{{ product.unitPurchaseSale | currency }}</span>
-            <ng-container *ngTemplateOutlet="stockCell; context: { $implicit: product }"></ng-container>
-            <app-status-badge kind="product" [value]="product.status || 'ACTIVE'"></app-status-badge>
-          </div>
-        </li>
-      </ul>
-    </ng-container>
-
-    <mat-paginator
-      *ngIf="totalElements > 0"
-      aria-label="Páginas de produtos"
-      (page)="pageNavigations($event)"
-      [length]="totalElements"
-      [pageIndex]="pageIndex"
-      [pageSize]="pageSize"
-      [pageSizeOptions]="[5, 10, 20]"
-    ></mat-paginator>
-  </section>
-
-  <button
-    type="button"
-    *ngIf="view.handset"
-    mat-fab
-    color="primary"
-    class="fab-mobile"
-    aria-label="Novo produto"
-    (click)="newProduct()"
-  >
+@if ({ handset: isHandset$ | async }; as view) {
+<app-page-header title="Produtos" subtitle="Gerencie o catálogo, os preços e o estoque">
+  <!-- on a phone, the floating button below takes its place -->
+  @if (!view.handset) {
+  <button type="button" mat-flat-button color="primary" (click)="newProduct()">
     <mat-icon aria-hidden="true">add</mat-icon>
+    Novo produto
   </button>
-</ng-container>
+  }
+</app-page-header>
+<section class="card" [class.has-fab]="view.handset" aria-labelledby="product-count">
+  <div class="toolbar">
+    <div class="chips" role="group" aria-label="Filtrar por status">
+      @for (filter of filters; track filter) {
+      <button
+        type="button"
+        class="chip"
+        [attr.aria-pressed]="status === filter.value"
+        (click)="filterByStatus(filter.value)"
+      >
+        {{ filter.label }}
+      </button>
+      }
+    </div>
+    <span id="product-count" class="count">
+      {{ totalElements }} {{ totalElements === 1 ? 'produto' : 'produtos' }}
+    </span>
+  </div>
+  <!-- on top of the rows of the previous page, which stay until the new one arrives -->
+  @if (loading) {
+  <app-loading class="loading" label="Carregando produtos"></app-loading>
+  } @if (loadError) {
+  <app-error-state
+    title="Não foi possível carregar os produtos"
+    [message]="loadErrorReason"
+    (retry)="retry()"
+  ></app-error-state>
+  } @if (isEmpty) {
+  <app-empty-state
+    icon="inventory_2"
+    [title]="status ? 'Nenhum produto neste filtro' : 'Nenhum produto cadastrado'"
+    [message]="
+      status ? 'Escolha outro status para ver mais.' : 'Cadastre o primeiro produto para ele aparecer no catálogo.'
+    "
+  >
+    @if (!status) {
+    <button type="button" mat-stroked-button color="primary" (click)="newProduct()">Novo produto</button>
+    }
+  </app-empty-state>
+  } @if (list.data.length > 0) {
+  <!-- wide screens: a table -->
+  @if (!view.handset) {
+  <div class="table-scroll">
+    <table
+      mat-table
+      matSort
+      [matSortActive]="sort?.active ?? ''"
+      [matSortDirection]="sort?.direction ?? ''"
+      (matSortChange)="sortBy($event)"
+      [dataSource]="list"
+      class="table"
+      aria-label="Lista de produtos"
+    >
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header scope="col">Nome</th>
+        <td mat-cell *matCellDef="let product" class="name">{{ product.name }}</td>
+      </ng-container>
+      <ng-container matColumnDef="category">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header scope="col">Categoria</th>
+        <td mat-cell *matCellDef="let product">{{ product.category | categoryLabel }}</td>
+      </ng-container>
+      <ng-container matColumnDef="buy">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header scope="col" class="numeric">Custo</th>
+        <td mat-cell *matCellDef="let product" class="numeric">{{ product.unitPurchasePrice | currency }}</td>
+      </ng-container>
+      <ng-container matColumnDef="sell">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header scope="col" class="numeric">Venda</th>
+        <td mat-cell *matCellDef="let product" class="numeric">{{ product.unitPurchaseSale | currency }}</td>
+      </ng-container>
+      <ng-container matColumnDef="available">
+        <th mat-header-cell *matHeaderCellDef scope="col" class="numeric">Estoque</th>
+        <td mat-cell *matCellDef="let product" class="numeric">
+          <ng-container *ngTemplateOutlet="stockCell; context: { $implicit: product }"></ng-container>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header scope="col">Status</th>
+        <td mat-cell *matCellDef="let product">
+          <!-- a product saved before statuses existed has none, and is active -->
+          <app-status-badge kind="product" [value]="product.status || 'ACTIVE'"></app-status-badge>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef scope="col" aria-label="Ações"></th>
+        <td mat-cell *matCellDef="let product" class="actions">
+          <ng-container *ngTemplateOutlet="actionsMenu; context: { $implicit: product }"></ng-container>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    </table>
+  </div>
+  }
+  <!-- phones: one card per product, nothing to scroll sideways -->
+  @if (view.handset) {
+  <ul class="cards" aria-label="Lista de produtos">
+    @for (product of list.data; track product) {
+    <li class="product-card">
+      <div class="card-top">
+        <span class="name">{{ product.name }}</span>
+        <ng-container *ngTemplateOutlet="actionsMenu; context: { $implicit: product }"></ng-container>
+      </div>
+      <span class="meta">{{ product.category | categoryLabel }}</span>
+      <div class="card-bottom">
+        <span class="price">{{ product.unitPurchaseSale | currency }}</span>
+        <ng-container *ngTemplateOutlet="stockCell; context: { $implicit: product }"></ng-container>
+        <app-status-badge kind="product" [value]="product.status || 'ACTIVE'"></app-status-badge>
+      </div>
+    </li>
+    }
+  </ul>
+  } } @if (totalElements > 0) {
+  <mat-paginator
+    aria-label="Páginas de produtos"
+    (page)="pageNavigations($event)"
+    [length]="totalElements"
+    [pageIndex]="pageIndex"
+    [pageSize]="pageSize"
+    [pageSizeOptions]="[5, 10, 20]"
+  ></mat-paginator>
+  }
+</section>
+@if (view.handset) {
+<button type="button" mat-fab color="primary" class="fab-mobile" aria-label="Novo produto" (click)="newProduct()">
+  <mat-icon aria-hidden="true">add</mat-icon>
+</button>
+} }
 
 <ng-template #stockCell let-product>
+  @if (stock.get(product.id); as item) {
   <span
-    *ngIf="stock.get(product.id) as item; else noStock"
     class="stock"
     [class.low]="isLowStock(item)"
     [matTooltip]="'físico ' + item.physical + ' · reservado ' + item.reserved"
   >
     {{ item.available }} {{ item.available === 1 ? 'disponível' : 'disponíveis' }}
   </span>
-  <ng-template #noStock><span class="stock unknown" matTooltip="Estoque não carregado">—</span></ng-template>
+  } @else {
+  <span class="stock unknown" matTooltip="Estoque não carregado">—</span>
+  }
 </ng-template>
 
 <ng-template #actionsMenu let-product>
@@ -180,13 +169,16 @@
       <mat-icon aria-hidden="true">inventory</mat-icon>
       <span>Ajustar estoque</span>
     </button>
-    <button type="button" *ngIf="product.status !== 'INACTIVE'" mat-menu-item (click)="deactivate(product)">
+    @if (product.status !== 'INACTIVE') {
+    <button type="button" mat-menu-item (click)="deactivate(product)">
       <mat-icon aria-hidden="true">visibility_off</mat-icon>
       <span>Inativar</span>
     </button>
-    <button type="button" *ngIf="product.status === 'INACTIVE'" mat-menu-item (click)="activate(product)">
+    } @if (product.status === 'INACTIVE') {
+    <button type="button" mat-menu-item (click)="activate(product)">
       <mat-icon aria-hidden="true">visibility</mat-icon>
       <span>Reativar</span>
     </button>
+    }
   </mat-menu>
 </ng-template>

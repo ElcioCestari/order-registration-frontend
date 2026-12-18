@@ -57,7 +57,9 @@ export class LoadingComponent {
   template: `
     <mat-icon class="icon" aria-hidden="true">{{ icon }}</mat-icon>
     <h2 class="title">{{ title }}</h2>
-    <p *ngIf="message" class="message">{{ message }}</p>
+    @if (message) {
+    <p class="message">{{ message }}</p>
+    }
     <div class="actions"><ng-content></ng-content></div>
   `,
   styles: [STATE_STYLES],

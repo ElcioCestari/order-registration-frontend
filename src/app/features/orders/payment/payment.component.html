@@ -3,117 +3,118 @@
   [subtitle]="order ? 'Pedido ' + (order.id | slice: 0:8) : undefined"
 ></app-page-header>
 
-<ng-container *ngIf="order; else notLoaded">
-  <section class="card" aria-label="Resumo do pedido">
-    <ul class="items">
-      <li *ngFor="let item of order.items" class="item">
-        <span class="name"
-          >{{ item.productName }} <span class="units">× {{ item.quantity | number }}</span></span
-        >
-        <span class="subtotal">{{ item.subtotal | currency }}</span>
-      </li>
-    </ul>
-    <p class="total">
-      <span>Total</span>
-      <strong class="amount">{{ order.total | currency }}</strong>
-    </p>
-  </section>
-
-  <p *ngIf="notice" class="panel info" role="status">{{ notice }}</p>
-
-  <!-- one live region for the outcome: a screen reader says what became of the payment -->
-  <div class="outcome" role="status" aria-live="polite">
-    <ng-container [ngSwitch]="step">
-      <section *ngSwitchCase="'choose'" class="card choose" aria-label="Forma de pagamento">
-        <p class="hint">
-          Aguardando pagamento: conclua em até cerca de 15 minutos ou o pedido expira e os produtos voltam ao estoque.
-        </p>
-        <mat-radio-group
-          class="methods"
-          aria-label="Forma de pagamento"
-          [value]="method"
-          [disabled]="paying"
-          (change)="choose($event.value)"
-        >
-          <mat-radio-button *ngFor="let option of methods" class="method" [value]="option">
-            {{ methodLabel(option) }}
-          </mat-radio-button>
-        </mat-radio-group>
-        <p class="simulated">Pagamento simulado: nenhum dado de cartão é pedido.</p>
-        <p *ngIf="payError" class="panel error" role="alert">{{ payError }}</p>
-        <button mat-flat-button color="primary" type="button" [disabled]="!method || paying" (click)="pay()">
-          {{ paying ? 'Pagando…' : 'Pagar ' + (order.total | currency) }}
-        </button>
-      </section>
-
-      <section *ngSwitchCase="'processing'" class="panel info">
-        <mat-icon aria-hidden="true">sync</mat-icon>
-        <div>
-          <h2>Estamos confirmando o seu pagamento</h2>
-          <p>
-            Você pode sair desta tela: o resultado aparece na página do pedido.
-            <span *ngIf="payment?.method">Forma de pagamento: {{ methodLabel(payment?.method) }}.</span>
-          </p>
-        </div>
-      </section>
-
-      <section *ngSwitchCase="'finalizing'" class="panel info">
-        <mat-icon aria-hidden="true">sync</mat-icon>
-        <div>
-          <h2>Finalizando o seu pedido…</h2>
-          <p>O pagamento foi respondido e o pedido está sendo atualizado. Isso leva poucos instantes.</p>
-        </div>
-      </section>
-
-      <section *ngSwitchCase="'approved'" class="panel success">
-        <mat-icon aria-hidden="true">check_circle</mat-icon>
-        <div>
-          <h2>Pedido confirmado</h2>
-          <p>Pagamento aprovado. Obrigado pela compra!</p>
-        </div>
-      </section>
-
-      <section *ngSwitchCase="'rejected'" class="panel error">
-        <mat-icon aria-hidden="true">cancel</mat-icon>
-        <div>
-          <h2>Pagamento recusado</h2>
-          <p>O pedido foi cancelado e os produtos voltaram ao estoque. Só há uma tentativa de pagamento por pedido.</p>
-        </div>
-      </section>
-
-      <section *ngSwitchCase="'expired'" class="panel neutral">
-        <mat-icon aria-hidden="true">timer_off</mat-icon>
-        <div>
-          <h2>O prazo para pagar acabou</h2>
-          <p>O pedido expirou e os produtos voltaram ao estoque. Você pode fazer um novo pedido.</p>
-        </div>
-      </section>
-    </ng-container>
-  </div>
-
-  <div *ngIf="stalled" class="panel info">
-    <mat-icon aria-hidden="true">hourglass_empty</mat-icon>
-    <div>
-      <h2>Ainda sem resposta</h2>
-      <p>O pedido continua aguardando o resultado do pagamento.</p>
-      <button mat-stroked-button type="button" (click)="follow()">Atualizar</button>
-    </div>
-  </div>
-
-  <p class="links">
-    <a mat-stroked-button [routerLink]="['/orders', id]">Ver o pedido</a>
-    <a *ngIf="step !== 'choose' && step !== 'processing' && step !== 'finalizing'" mat-button routerLink="/catalog">
-      Continuar comprando
-    </a>
+@if (order) {
+<section class="card" aria-label="Resumo do pedido">
+  <ul class="items">
+    @for (item of order.items; track item) {
+    <li class="item">
+      <span class="name"
+        >{{ item.productName }} <span class="units">× {{ item.quantity | number }}</span></span
+      >
+      <span class="subtotal">{{ item.subtotal | currency }}</span>
+    </li>
+    }
+  </ul>
+  <p class="total">
+    <span>Total</span>
+    <strong class="amount">{{ order.total | currency }}</strong>
   </p>
-</ng-container>
-
-<ng-template #notLoaded>
-  <app-error-state
-    *ngIf="loadError; else loading"
-    title="Não foi possível carregar o pedido"
-    [message]="loadError"
-    (retry)="load()"
-  ></app-error-state>
-  <ng-template #loading><app-loading label="Carregando o pedido"></app-loading></ng-template>
-</ng-template>
+</section>
+@if (notice) {
+<p class="panel info" role="status">{{ notice }}</p>
+}
+<!-- one live region for the outcome: a screen reader says what became of the payment -->
+<div class="outcome" role="status" aria-live="polite">
+  @switch (step) { @case ('choose') {
+  <section class="card choose" aria-label="Forma de pagamento">
+    <p class="hint">
+      Aguardando pagamento: conclua em até cerca de 15 minutos ou o pedido expira e os produtos voltam ao estoque.
+    </p>
+    <mat-radio-group
+      class="methods"
+      aria-label="Forma de pagamento"
+      [value]="method"
+      [disabled]="paying"
+      (change)="choose($event.value)"
+    >
+      @for (option of methods; track option) {
+      <mat-radio-button class="method" [value]="option">
+        {{ methodLabel(option) }}
+      </mat-radio-button>
+      }
+    </mat-radio-group>
+    <p class="simulated">Pagamento simulado: nenhum dado de cartão é pedido.</p>
+    @if (payError) {
+    <p class="panel error" role="alert">{{ payError }}</p>
+    }
+    <button mat-flat-button color="primary" type="button" [disabled]="!method || paying" (click)="pay()">
+      {{ paying ? 'Pagando…' : 'Pagar ' + (order.total | currency) }}
+    </button>
+  </section>
+  } @case ('processing') {
+  <section class="panel info">
+    <mat-icon aria-hidden="true">sync</mat-icon>
+    <div>
+      <h2>Estamos confirmando o seu pagamento</h2>
+      <p>
+        Você pode sair desta tela: o resultado aparece na página do pedido. @if (payment?.method) {
+        <span>Forma de pagamento: {{ methodLabel(payment?.method) }}.</span>
+        }
+      </p>
+    </div>
+  </section>
+  } @case ('finalizing') {
+  <section class="panel info">
+    <mat-icon aria-hidden="true">sync</mat-icon>
+    <div>
+      <h2>Finalizando o seu pedido…</h2>
+      <p>O pagamento foi respondido e o pedido está sendo atualizado. Isso leva poucos instantes.</p>
+    </div>
+  </section>
+  } @case ('approved') {
+  <section class="panel success">
+    <mat-icon aria-hidden="true">check_circle</mat-icon>
+    <div>
+      <h2>Pedido confirmado</h2>
+      <p>Pagamento aprovado. Obrigado pela compra!</p>
+    </div>
+  </section>
+  } @case ('rejected') {
+  <section class="panel error">
+    <mat-icon aria-hidden="true">cancel</mat-icon>
+    <div>
+      <h2>Pagamento recusado</h2>
+      <p>O pedido foi cancelado e os produtos voltaram ao estoque. Só há uma tentativa de pagamento por pedido.</p>
+    </div>
+  </section>
+  } @case ('expired') {
+  <section class="panel neutral">
+    <mat-icon aria-hidden="true">timer_off</mat-icon>
+    <div>
+      <h2>O prazo para pagar acabou</h2>
+      <p>O pedido expirou e os produtos voltaram ao estoque. Você pode fazer um novo pedido.</p>
+    </div>
+  </section>
+  } }
+</div>
+@if (stalled) {
+<div class="panel info">
+  <mat-icon aria-hidden="true">hourglass_empty</mat-icon>
+  <div>
+    <h2>Ainda sem resposta</h2>
+    <p>O pedido continua aguardando o resultado do pagamento.</p>
+    <button mat-stroked-button type="button" (click)="follow()">Atualizar</button>
+  </div>
+</div>
+}
+<p class="links">
+  <a mat-stroked-button [routerLink]="['/orders', id]">Ver o pedido</a>
+  @if (step !== 'choose' && step !== 'processing' && step !== 'finalizing') {
+  <a mat-button routerLink="/catalog"> Continuar comprando </a>
+  }
+</p>
+} @else { @if (loadError) {
+<app-error-state title="Não foi possível carregar o pedido" [message]="loadError" (retry)="load()"></app-error-state>
+} @else {
+<app-loading label="Carregando o pedido"></app-loading>
+} }

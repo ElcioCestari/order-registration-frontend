@@ -8,12 +8,19 @@
       <mat-label>Usuário</mat-label>
       <input matInput formControlName="username" autocomplete="off" required />
       <mat-hint>O nome usado para entrar. Até {{ USERNAME_MAX }} caracteres.</mat-hint>
-      <mat-error *ngIf="form.get('username')?.hasError('required')">Informe o usuário</mat-error>
-      <mat-error *ngIf="form.get('username')?.hasError('blank')">O usuário não pode ter só espaços</mat-error>
-      <mat-error *ngIf="form.get('username')?.hasError('colon')">O usuário não pode ter dois-pontos (:)</mat-error>
-      <mat-error *ngIf="form.get('username')?.hasError('maxlength')">No máximo {{ USERNAME_MAX }} caracteres</mat-error>
-      <mat-error *ngIf="form.get('username')?.hasError('taken')">Já existe um usuário com esse nome</mat-error>
-      <mat-error *ngIf="form.get('username')?.getError('server') as message">{{ message }}</mat-error>
+      @if (form.get('username')?.hasError('required')) {
+      <mat-error>Informe o usuário</mat-error>
+      } @if (form.get('username')?.hasError('blank')) {
+      <mat-error>O usuário não pode ter só espaços</mat-error>
+      } @if (form.get('username')?.hasError('colon')) {
+      <mat-error>O usuário não pode ter dois-pontos (:)</mat-error>
+      } @if (form.get('username')?.hasError('maxlength')) {
+      <mat-error>No máximo {{ USERNAME_MAX }} caracteres</mat-error>
+      } @if (form.get('username')?.hasError('taken')) {
+      <mat-error>Já existe um usuário com esse nome</mat-error>
+      } @if (form.get('username')?.getError('server'); as message) {
+      <mat-error>{{ message }}</mat-error>
+      }
     </mat-form-field>
 
     <mat-form-field appearance="outline">
@@ -36,26 +43,23 @@
         <mat-icon aria-hidden="true">{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
       </button>
       <mat-hint>De {{ PASSWORD_MIN }} a {{ PASSWORD_MAX }} caracteres.</mat-hint>
-      <mat-error *ngIf="form.get('password')?.hasError('required')">Informe a senha</mat-error>
-      <mat-error *ngIf="form.get('password')?.hasError('minlength')"
-        >Pelo menos {{ PASSWORD_MIN }} caracteres</mat-error
-      >
-      <mat-error *ngIf="form.get('password')?.hasError('maxBytes')">
-        Senha longa demais: até {{ PASSWORD_MAX }} caracteres, menos se tiver acentos
-      </mat-error>
-      <mat-error *ngIf="form.get('password')?.getError('server') as message">{{ message }}</mat-error>
+      @if (form.get('password')?.hasError('required')) {
+      <mat-error>Informe a senha</mat-error>
+      } @if (form.get('password')?.hasError('minlength')) {
+      <mat-error>Pelo menos {{ PASSWORD_MIN }} caracteres</mat-error>
+      } @if (form.get('password')?.hasError('maxBytes')) {
+      <mat-error> Senha longa demais: até {{ PASSWORD_MAX }} caracteres, menos se tiver acentos </mat-error>
+      } @if (form.get('password')?.getError('server'); as message) {
+      <mat-error>{{ message }}</mat-error>
+      }
     </mat-form-field>
   </section>
 
   <section class="form-section">
     <app-role-picker formControlName="authorities"></app-role-picker>
-    <p
-      *ngIf="form.get('authorities')?.touched && form.get('authorities')?.hasError('required')"
-      class="field-error"
-      role="alert"
-    >
-      Escolha pelo menos um perfil
-    </p>
+    @if (form.get('authorities')?.touched && form.get('authorities')?.hasError('required')) {
+    <p class="field-error" role="alert">Escolha pelo menos um perfil</p>
+    }
   </section>
 
   <div class="form-actions">
