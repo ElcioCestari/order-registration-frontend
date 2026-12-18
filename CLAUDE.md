@@ -44,6 +44,8 @@ propostas por passo): https://claude.ai/artifact/CeQJfczr567wX8EYaT19SA (doc pri
 passos 1–16 concluídos).
 
 - Forma de trabalho: um conceito por passo, relatório ao fim (arquivos, decisões, testes, pendências) e pausa para revisão.
-- Estado (atualizar a cada PR): etapas 3 (jornada de compra) e 4.1–4.3 (admin) no `main`; 4.4 usuários (busca local) em
-  PR, o que fecha a etapa 4. Depois, etapa 5 (atualização tecnológica). O backend só recebe trabalho novo depois do front.
+- Estado (atualizar a cada PR): etapas 3 e 4 completas no `main`. Etapa 5 (atualização tecnológica, um major por PR):
+  5.1 alinhar o Angular 13 (core 13.4, cli/build-angular 13.3.11, material/cdk 13.3.9) em PR; depois 5.2 (14), 5.3 (15,
+  migração MDC do Material, a de maior risco visual), 5.4 (16 e 17) e 5.5 (versão ativa, Node 22). A linha de base visual
+  (capturas das telas) fica fora do repositório. O backend só recebe trabalho novo depois do front.
 - Testes locais: precisam de Chrome (`CHROME_BIN`) e Node 16.
