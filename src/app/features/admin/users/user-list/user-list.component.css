@@ -101,3 +101,12 @@ td {
 .hidden {
   display: none;
 }
+
+.search {
+  padding: var(--space-3) var(--space-4) 0;
+}
+
+.search-field {
+  width: 100%;
+  max-width: 360px;
+}

@@ -17,7 +17,30 @@
       (retry)="retry()"
     ></app-error-state>
 
-    <ng-container *ngIf="list.data.length > 0">
+    <div *ngIf="list.data.length > 0" class="search">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Buscar usuário</mat-label>
+        <input
+          #searchInput
+          matInput
+          type="search"
+          autocomplete="off"
+          [value]="search"
+          (input)="searchBy(searchInput.value)"
+        />
+        <mat-icon matSuffix aria-hidden="true">search</mat-icon>
+        <mat-hint>Por usuário, nome, e-mail ou perfil</mat-hint>
+      </mat-form-field>
+    </div>
+
+    <app-empty-state
+      *ngIf="noMatch"
+      icon="search_off"
+      title="Nenhum usuário encontrado"
+      [message]="'Nada para “' + search.trim() + '”. Tente outro nome ou e-mail.'"
+    ></app-empty-state>
+
+    <ng-container *ngIf="list.data.length > 0 && !noMatch">
       <div *ngIf="!view.handset" class="table-scroll">
         <table mat-table [dataSource]="list" class="table" aria-label="Lista de usuários">
           <ng-container matColumnDef="username">
@@ -76,7 +99,7 @@
     </ng-container>
 
     <mat-paginator
-      [class.hidden]="list.data.length === 0"
+      [class.hidden]="list.data.length === 0 || noMatch"
       aria-label="Páginas de usuários"
       [pageSize]="10"
       [pageSizeOptions]="[5, 10, 20]"

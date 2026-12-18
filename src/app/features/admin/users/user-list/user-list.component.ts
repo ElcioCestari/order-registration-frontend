@@ -11,8 +11,27 @@ import { AuthService } from '../../../../core/services/auth.service';
 import { errorReason } from '../../../../core/http/api-error';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
 import { confirmAction } from '../../../../shared/ui/confirm-dialog.component';
+import { rolesLabel } from '../../../../shared/labels';
 import { isLastAdmin } from '../admin-rules';
 import { UserService } from '../../../../core/api/user.service';
+
+/** Lowercase and without accents, so "jose" finds "José" and "ADMIN" finds "admin". */
+export function normalizeSearch(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+/** Whether the search is in the user's name, e-mail or roles (as they are shown, in Portuguese). */
+export function matchesSearch(user: User, search: string): boolean {
+  const words = normalizeSearch(search).split(/\s+/).filter(Boolean);
+  const text = normalizeSearch(
+    [user.username, user.name ?? '', user.email ?? '', rolesLabel(user.authorities)].join(' ')
+  );
+  return words.every(word => text.includes(word));
+}
 
 @Component({
   selector: 'app-user-list',
@@ -24,6 +43,8 @@ export class UserListComponent implements OnInit, OnDestroy {
   readonly list = new MatTableDataSource<User>([]);
   /** Below 600 px: cards instead of the table, and "Novo usuário" as a floating button within thumb reach. */
   readonly isHandset$ = this.responsive.observe('(max-width: 599.98px)').pipe(map(state => state.matches));
+  /** What the ADMIN typed to narrow the list: done here, as the API has no search and the list comes whole. */
+  search = '';
   loading = false;
   loadError = false;
   /** Why it did not load. */
@@ -48,12 +69,24 @@ export class UserListComponent implements OnInit, OnDestroy {
     private readonly auth: AuthService
   ) {}
 
+  /** Narrows the list as the text is typed; the paginator goes back to the first page by itself. */
+  searchBy(text: string): void {
+    this.search = text;
+    this.list.filter = text.trim();
+  }
+
+  /** There are users, but none for the search. */
+  get noMatch(): boolean {
+    return this.list.data.length > 0 && this.list.filteredData.length === 0;
+  }
+
   /** The row of the logged-in user, marked "você": deleting it signs you out. */
   isMe(user: User): boolean {
     return user.username === this.auth.session?.username;
   }
 
   ngOnInit(): void {
+    this.list.filterPredicate = matchesSearch;
     this.load();
   }
 
