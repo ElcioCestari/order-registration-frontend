@@ -139,12 +139,42 @@ describe('ProductListComponent', () => {
 
       component.retry();
       expect(products.read).toHaveBeenCalledTimes(3);
-      expect(products.read.calls.mostRecent().args).toEqual([10, 2]);
+      expect(products.read.calls.mostRecent().args).toEqual([10, 2, { status: undefined, sort: undefined }]);
       reads[2].next(page(page3, 2));
       stocks[1].next([stockOf('c', 3)]);
 
       expect(component.loadError).toBeFalse();
       expect(component.list.data).toEqual(page3);
+    });
+
+    it('filters by status from the first page, and keeps the filter while paging', () => {
+      component.pageNavigations({ pageIndex: 2, pageSize: 10, length: 30 });
+
+      component.filterByStatus('INACTIVE');
+      expect(products.read.calls.mostRecent().args).toEqual([10, 0, { status: 'INACTIVE', sort: undefined }]);
+
+      component.pageNavigations({ pageIndex: 1, pageSize: 10, length: 30 });
+      expect(products.read.calls.mostRecent().args).toEqual([10, 1, { status: 'INACTIVE', sort: undefined }]);
+
+      component.filterByStatus(undefined);
+      expect(products.read.calls.mostRecent().args).toEqual([10, 0, { status: undefined, sort: undefined }]);
+    });
+
+    it('sorts by the column the API knows it as, from the first page, and drops the sort when the column is cleared', () => {
+      component.pageNavigations({ pageIndex: 2, pageSize: 10, length: 30 });
+
+      component.sortBy({ active: 'buy', direction: 'desc' });
+      expect(products.read.calls.mostRecent().args).toEqual([
+        10,
+        0,
+        { status: undefined, sort: 'unitPurchasePrice,desc' }
+      ]);
+
+      component.sortBy({ active: 'sell', direction: 'asc' });
+      expect(products.read.calls.mostRecent().args[2]).toEqual({ status: undefined, sort: 'unitPurchaseSale,asc' });
+
+      component.sortBy({ active: 'sell', direction: '' });
+      expect(products.read.calls.mostRecent().args[2]).toEqual({ status: undefined, sort: undefined });
     });
 
     it('keeps paging after a failure (the error does not end the stream)', () => {
@@ -173,7 +203,7 @@ describe('ProductListComponent', () => {
       component.pageNavigations({ pageIndex: 2, pageSize: 10, length: 30 });
       reads[1].next(page([], 2, 20));
 
-      expect(products.read.calls.mostRecent().args).toEqual([10, 1]);
+      expect(products.read.calls.mostRecent().args).toEqual([10, 1, { status: undefined, sort: undefined }]);
       reads[2].next(page(page2, 1, 20));
       stocks[1].next([]);
       expect(component.pageIndex).toBe(1);

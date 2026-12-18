@@ -1,10 +1,16 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Page } from '../model/page';
 import { NewProduct, Product, ProductStatus } from '../model/product';
 import { CatalogProductResponse, ProductResponse, toProduct, toProductRequest } from './product-api';
+
+/** What the ADMIN's list asks of the API besides the page. */
+export interface ProductFilter {
+  status?: ProductStatus;
+  sort?: string;
+}
 
 /**
  * The API serves products in two views: /products, the read-only catalog every profile sees (no cost price),
@@ -44,9 +50,17 @@ export class ProductService {
    * The management view, with the cost price and the inactive products (ADMIN only).
    *
    * @param page zero-based, as the API expects
+   * @param filter only the products with the status; sorted as "unitPurchaseSale,desc" (the API's default is the name)
    */
-  read(size: number, page: number): Observable<Page<Product>> {
-    return this.http.get<Page<ProductResponse>>(this.adminUrl, { params: { size, page } }).pipe(map(toProductPage));
+  read(size: number, page: number, { status, sort }: ProductFilter = {}): Observable<Page<Product>> {
+    let params = new HttpParams().set('size', size).set('page', page);
+    if (status) {
+      params = params.set('status', status);
+    }
+    if (sort) {
+      params = params.set('sort', sort);
+    }
+    return this.http.get<Page<ProductResponse>>(this.adminUrl, { params }).pipe(map(toProductPage));
   }
 
   /**

@@ -3,13 +3,14 @@ import { Router } from '@angular/router';
 import { ProductService } from '../../../../core/api/product.service';
 import { InventoryService } from '../inventory.service';
 import { Inventory } from '../../../../core/model/inventory';
-import { Product } from '../../../../core/model/product';
+import { Product, ProductStatus } from '../../../../core/model/product';
 import { errorReason } from '../../../../core/http/api-error';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { confirmAction } from '../../../../shared/ui/confirm-dialog.component';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { PageEvent } from '@angular/material/paginator';
+import { Sort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
 import { QuantityPatchComponent, QuantityPatchData } from '../quantity-patch/quantity-patch.component';
 import { catchError, finalize, map, Observable, of, Subject, switchMap, take, takeUntil, tap } from 'rxjs';
@@ -21,6 +22,22 @@ interface PageRequest {
   index: number;
   size: number;
 }
+
+/** The list's columns that the API can sort by, and the field each one is. */
+const SORT_FIELDS: Record<string, string> = {
+  name: 'name',
+  category: 'category',
+  buy: 'unitPurchasePrice',
+  sell: 'unitPurchaseSale',
+  status: 'status'
+};
+
+/** The status chips: "all" first. */
+export const STATUS_FILTERS: readonly { value?: ProductStatus; label: string }[] = [
+  { label: 'Todos' },
+  { value: 'ACTIVE', label: 'Ativos' },
+  { value: 'INACTIVE', label: 'Inativos' }
+];
 
 /** What one page request ended with: the page and its stock, or the error that prevented it. */
 interface PageResult {
@@ -41,6 +58,7 @@ export const LOW_STOCK = 5;
 })
 export class ProductListComponent implements OnInit, OnDestroy {
   list = new MatTableDataSource<Product>([]);
+  readonly filters = STATUS_FILTERS;
   readonly displayedColumns = ['name', 'category', 'buy', 'sell', 'available', 'status', 'actions'];
   /** Stock of the products on the current page, by product id. */
   stock = new Map<string, Inventory>();
@@ -48,6 +66,11 @@ export class ProductListComponent implements OnInit, OnDestroy {
   readonly isHandset$ = this.responsive.observe('(max-width: 599.98px)').pipe(map(state => state.matches));
   /** Rows with a dialog open or a request in flight; their buttons are disabled. */
   readonly pending = new PendingActions();
+
+  /** Only the products with this status; all of them when undefined. */
+  status?: ProductStatus;
+  /** The column the API sorts by, with its direction; the API's own order (by name) when undefined. */
+  sort?: Sort;
 
   // server-side pagination (page index is zero-based, like the API)
   pageIndex = 0;
@@ -102,6 +125,23 @@ export class ProductListComponent implements OnInit, OnDestroy {
     this.pageRequests.next({ index: this.pageIndex, size: this.pageSize });
   }
 
+  /** Back to the first page: what was on page 3 of everything is not on page 3 of the inactive ones. */
+  filterByStatus(status?: ProductStatus): void {
+    this.status = status;
+    this.pageRequests.next({ index: 0, size: this.pageSize });
+  }
+
+  sortBy(sort: Sort): void {
+    this.sort = sort.direction ? sort : undefined;
+    this.pageRequests.next({ index: 0, size: this.pageSize });
+  }
+
+  /** "unitPurchaseSale,desc" for the API; nothing without a sorted column. */
+  private get sortParam(): string | undefined {
+    const field = this.sort && SORT_FIELDS[this.sort.active];
+    return field ? `${field},${this.sort?.direction}` : undefined;
+  }
+
   /** After a failed page: asks for the same page again. */
   retry(): void {
     this.load();
@@ -113,7 +153,7 @@ export class ProductListComponent implements OnInit, OnDestroy {
    * reached the outer stream would end it, and the paginator would stop working.
    */
   private fetch(request: PageRequest): Observable<PageResult> {
-    return this.service.read(request.size, request.index).pipe(
+    return this.service.read(request.size, request.index, { status: this.status, sort: this.sortParam }).pipe(
       switchMap(page =>
         page.content.length === 0
           ? of<PageResult>({ request, page, stock: [] })
@@ -154,7 +194,7 @@ export class ProductListComponent implements OnInit, OnDestroy {
     }
   }
 
-  /** The API answered with no products at all: not while loading, and not after a failure. */
+  /** The API answered with no products at all (with the filter on, of that status): not while loading, and not after a failure. */
   get isEmpty(): boolean {
     return !this.loading && !this.loadError && this.list.data.length === 0;
   }

@@ -103,6 +103,18 @@ describe('product API', () => {
       expect(page?.totalElements).toBe(1);
     });
 
+    it('asks the ADMIN view only for the status and the order that were chosen', () => {
+      service.read(10, 0).subscribe();
+      const all = http.expectOne(req => req.url === `${environment.apiUrl}/admin/products`);
+      expect(all.request.params.toString()).toBe('size=10&page=0');
+      all.flush({ content: [], totalElements: 0 });
+
+      service.read(5, 2, { status: 'INACTIVE', sort: 'unitPurchasePrice,desc' }).subscribe();
+      const some = http.expectOne(req => req.url === `${environment.apiUrl}/admin/products`);
+      expect(some.request.params.toString()).toBe('size=5&page=2&status=INACTIVE&sort=unitPurchasePrice,desc');
+      some.flush({ content: [], totalElements: 0 });
+    });
+
     it('reads the catalog in the order asked for', () => {
       let page: Page<Product> | undefined;
       service.readCatalog(12, 1, 'unitPurchaseSale,desc,name').subscribe(result => (page = result));

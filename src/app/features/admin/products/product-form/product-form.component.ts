@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from
 import { FormBuilder, Validators } from '@angular/forms';
 import { PRICE_MAX, STOCK_MAX } from '../../../../core/api/limits';
 import { FieldErrors } from '../../../../core/http/api-error';
+import { CategoryService } from '../../../../core/api/category.service';
 import { Category } from '../../../../core/model/category';
 import { Product } from '../../../../core/model/product';
 import { showFieldErrors } from '../../../../shared/server-errors';
@@ -41,7 +42,8 @@ export class ProductFormComponent implements OnChanges {
   @Output() readonly save = new EventEmitter<ProductFormValue>();
   @Output() readonly cancel = new EventEmitter<void>();
 
-  readonly categories = Object.values(Category);
+  /** From the API; the ones this app knows until they arrive. */
+  categories: Category[] = Object.values(Category);
   readonly PRICE_MAX = PRICE_MAX;
   readonly STOCK_MAX = STOCK_MAX;
 
@@ -56,7 +58,9 @@ export class ProductFormComponent implements OnChanges {
     initialStock: [null, [Validators.min(0), Validators.max(STOCK_MAX), integer]]
   });
 
-  constructor(private readonly fb: FormBuilder) {}
+  constructor(private readonly fb: FormBuilder, categories: CategoryService) {
+    categories.read().subscribe(keys => (this.categories = keys));
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['product'] && this.product) {
