@@ -118,6 +118,61 @@ describe('UserListComponent', () => {
     });
   });
 
+  describe('searching', () => {
+    const people = [
+      { id: '1', username: 'ana', name: 'Ana Souza', email: 'ana@loja.com', authorities: [Role.CUSTOMER] },
+      { id: '2', username: 'jose', name: 'José Lima', email: null, authorities: [Role.ADMIN] },
+      { id: '3', username: 'bia', name: null, email: 'bia@loja.com', authorities: [Role.CUSTOMER, Role.ADMIN] }
+    ] as User[];
+
+    beforeEach(() => {
+      users.read.and.returnValue(of(people));
+      component.ngOnInit();
+    });
+
+    const shown = () => component.list.filteredData.map(user => user.username);
+
+    it('shows everyone until something is typed', () => {
+      expect(shown()).toEqual(['ana', 'jose', 'bia']);
+      expect(component.noMatch).toBeFalse();
+    });
+
+    it('finds by username, name, e-mail or role, ignoring case and accents', () => {
+      component.searchBy('JOSE');
+      expect(shown()).toEqual(['jose']);
+      component.searchBy('souza');
+      expect(shown()).toEqual(['ana']);
+      component.searchBy('@loja');
+      expect(shown()).toEqual(['ana', 'bia']);
+      component.searchBy('administrador');
+      expect(shown()).toEqual(['jose', 'bia']);
+    });
+
+    it('needs every word, in any order', () => {
+      component.searchBy('lima josé');
+      expect(shown()).toEqual(['jose']);
+      component.searchBy('ana lima');
+      expect(shown()).toEqual([]);
+    });
+
+    it('says when nobody matches, and goes back to everyone when cleared', () => {
+      component.searchBy('zzz');
+      expect(component.noMatch).toBeTrue();
+
+      component.searchBy('  ');
+      expect(component.noMatch).toBeFalse();
+      expect(shown().length).toBe(3);
+    });
+
+    it('keeps the search when the list is read again after a deletion', () => {
+      component.searchBy('ana');
+      users.read.and.returnValue(of(people.slice(0, 2)));
+      component.retry();
+
+      expect(shown()).toEqual(['ana']);
+    });
+  });
+
   describe('deleting once', () => {
     it('opens one confirmation on a double click and deletes once', () => {
       component.delete(user);
