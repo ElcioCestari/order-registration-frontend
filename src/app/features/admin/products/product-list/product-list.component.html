@@ -9,6 +9,17 @@
 
   <section class="card" [class.has-fab]="view.handset" aria-labelledby="product-count">
     <div class="toolbar">
+      <div class="chips" role="group" aria-label="Filtrar por status">
+        <button
+          *ngFor="let filter of filters"
+          type="button"
+          class="chip"
+          [attr.aria-pressed]="status === filter.value"
+          (click)="filterByStatus(filter.value)"
+        >
+          {{ filter.label }}
+        </button>
+      </div>
       <span id="product-count" class="count">
         {{ totalElements }} {{ totalElements === 1 ? 'produto' : 'produtos' }}
       </span>
@@ -27,33 +38,46 @@
     <app-empty-state
       *ngIf="isEmpty"
       icon="inventory_2"
-      title="Nenhum produto cadastrado"
-      message="Cadastre o primeiro produto para ele aparecer no catálogo."
+      [title]="status ? 'Nenhum produto neste filtro' : 'Nenhum produto cadastrado'"
+      [message]="
+        status ? 'Escolha outro status para ver mais.' : 'Cadastre o primeiro produto para ele aparecer no catálogo.'
+      "
     >
-      <button type="button" mat-stroked-button color="primary" (click)="newProduct()">Novo produto</button>
+      <button *ngIf="!status" type="button" mat-stroked-button color="primary" (click)="newProduct()">
+        Novo produto
+      </button>
     </app-empty-state>
 
     <ng-container *ngIf="list.data.length > 0">
       <!-- wide screens: a table -->
       <div *ngIf="!view.handset" class="table-scroll">
-        <table mat-table [dataSource]="list" class="table" aria-label="Lista de produtos">
+        <table
+          mat-table
+          matSort
+          [matSortActive]="sort?.active ?? ''"
+          [matSortDirection]="sort?.direction ?? ''"
+          (matSortChange)="sortBy($event)"
+          [dataSource]="list"
+          class="table"
+          aria-label="Lista de produtos"
+        >
           <ng-container matColumnDef="name">
-            <th mat-header-cell *matHeaderCellDef scope="col">Nome</th>
+            <th mat-header-cell *matHeaderCellDef mat-sort-header scope="col">Nome</th>
             <td mat-cell *matCellDef="let product" class="name">{{ product.name }}</td>
           </ng-container>
 
           <ng-container matColumnDef="category">
-            <th mat-header-cell *matHeaderCellDef scope="col">Categoria</th>
+            <th mat-header-cell *matHeaderCellDef mat-sort-header scope="col">Categoria</th>
             <td mat-cell *matCellDef="let product">{{ product.category | categoryLabel }}</td>
           </ng-container>
 
           <ng-container matColumnDef="buy">
-            <th mat-header-cell *matHeaderCellDef scope="col" class="numeric">Custo</th>
+            <th mat-header-cell *matHeaderCellDef mat-sort-header scope="col" class="numeric">Custo</th>
             <td mat-cell *matCellDef="let product" class="numeric">{{ product.unitPurchasePrice | currency }}</td>
           </ng-container>
 
           <ng-container matColumnDef="sell">
-            <th mat-header-cell *matHeaderCellDef scope="col" class="numeric">Venda</th>
+            <th mat-header-cell *matHeaderCellDef mat-sort-header scope="col" class="numeric">Venda</th>
             <td mat-cell *matCellDef="let product" class="numeric">{{ product.unitPurchaseSale | currency }}</td>
           </ng-container>
 
@@ -65,7 +89,7 @@
           </ng-container>
 
           <ng-container matColumnDef="status">
-            <th mat-header-cell *matHeaderCellDef scope="col">Status</th>
+            <th mat-header-cell *matHeaderCellDef mat-sort-header scope="col">Status</th>
             <td mat-cell *matCellDef="let product">
               <!-- a product saved before statuses existed has none, and is active -->
               <app-status-badge kind="product" [value]="product.status || 'ACTIVE'"></app-status-badge>

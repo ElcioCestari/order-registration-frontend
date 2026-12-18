@@ -1,5 +1,7 @@
 import { SimpleChange } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
+import { of, Subject } from 'rxjs';
+import { CategoryService } from '../../../../core/api/category.service';
 import { Category } from '../../../../core/model/category';
 import { Product } from '../../../../core/model/product';
 import { ProductFormComponent, ProductFormValue } from './product-form.component';
@@ -8,8 +10,10 @@ describe('ProductFormComponent', () => {
   let component: ProductFormComponent;
   let emitted: ProductFormValue[];
 
+  const categories = jasmine.createSpyObj<CategoryService>('CategoryService', { read: of(Object.values(Category)) });
+
   beforeEach(() => {
-    component = new ProductFormComponent(new FormBuilder());
+    component = new ProductFormComponent(new FormBuilder(), categories);
     emitted = [];
     component.save.subscribe(value => emitted.push(value));
   });
@@ -19,6 +23,19 @@ describe('ProductFormComponent', () => {
   }
 
   const errorsOf = (field: string) => component.form.get(field)?.errors;
+
+  it('offers the categories the API lists, and the known ones until they arrive', () => {
+    expect(component.categories).toEqual([Category.ELETRONIC, Category.NOT_DEFINED]);
+
+    const later = new Subject<Category[]>();
+    categories.read.and.returnValue(later);
+    const waiting = new ProductFormComponent(new FormBuilder(), categories);
+    expect(waiting.categories).toEqual([Category.ELETRONIC, Category.NOT_DEFINED]);
+
+    later.next(['ELETRONIC', 'NOT_DEFINED', 'FUTURE'] as Category[]);
+    expect(waiting.categories.length).toBe(3);
+    categories.read.and.returnValue(of(Object.values(Category)));
+  });
 
   describe('validations aligned with the backend (B7)', () => {
     it('takes a filled-in product', () => {

@@ -10,6 +10,7 @@ import { MatPaginatorIntl, MatPaginatorModule } from '@angular/material/paginato
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
+import { MatSortModule } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { PageHeaderModule } from './page-header.module';
@@ -37,6 +38,7 @@ const MATERIAL = [
   MatProgressBarModule,
   MatRadioModule,
   MatSelectModule,
+  MatSortModule,
   MatTableModule,
   MatTooltipModule
 ];
