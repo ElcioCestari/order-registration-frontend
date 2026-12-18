@@ -27,7 +27,8 @@ const ADMINISTRATION: NavGroup = {
   label: 'Administração',
   items: [
     { label: 'Produtos', icon: 'inventory_2', link: '/admin/products' },
-    { label: 'Usuários', icon: 'group', link: '/admin/users' }
+    { label: 'Usuários', icon: 'group', link: '/admin/users' },
+    { label: 'Pedidos', icon: 'receipt_long', link: '/admin/orders' }
   ]
 };
 

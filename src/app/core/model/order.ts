@@ -11,6 +11,8 @@ export interface OrderItem {
 
 export interface Order {
   id: string;
+  /** Who placed it: only the ADMIN's views of orders need it, and the customer's own orders all have the same. */
+  customerId?: string;
   status: OrderStatus;
   items: OrderItem[];
   total: number;

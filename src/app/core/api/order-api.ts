@@ -28,9 +28,10 @@ export function toOrderRequest(lines: readonly { productId: string; quantity: nu
   return { items: lines.map(({ productId, quantity }) => ({ productId, quantity })) };
 }
 
-export function toOrder({ id, status, items, total, createdAt }: OrderResponse): Order {
+export function toOrder({ id, customerId, status, items, total, createdAt }: OrderResponse): Order {
   return {
     id,
+    customerId,
     status,
     items: items.map(item => ({
       ...item,

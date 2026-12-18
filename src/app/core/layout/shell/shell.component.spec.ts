@@ -100,7 +100,7 @@ describe('ShellComponent', () => {
       expect(sidenav().opened).toBeTrue();
       expect(menuButton()).toBeNull();
       expect(text('.group-label')).toEqual(['Administração']);
-      expect(text('.item span')).toEqual(['Produtos', 'Usuários']);
+      expect(text('.item span')).toEqual(['Produtos', 'Usuários', 'Pedidos']);
     });
 
     it('shows a visitor no sidebar and an "Entrar" button', () => {
