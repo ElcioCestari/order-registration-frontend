@@ -1,18 +1,41 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Observable, of, Subject, throwError } from 'rxjs';
+import { OrderService } from '../../core/api/order.service';
+import { Order } from '../../core/model/order';
+import { Page } from '../../core/model/page';
 import { environment } from '../../../environments/environment';
 import { Role } from '../../core/model/role';
 import { User } from '../../core/model/user';
 import { AuthService } from '../../core/services/auth.service';
 import { ProductService } from '../../core/api/product.service';
 import { UserService } from '../../core/api/user.service';
-import { HomeComponent, HomeView, Metric, shortcutsFor } from './home.component';
+import { HomeComponent, HomeView, Metric, RecentOrders, shortcutsFor } from './home.component';
+
+const order = (id: string): Order => ({
+  id,
+  status: 'PENDING_PAYMENT',
+  items: [],
+  total: 10,
+  createdAt: '2026-12-14T15:00:00Z'
+});
+
+const pageOf = (content: Order[]): Page<Order> => ({
+  content,
+  totalElements: content.length,
+  totalPages: 1,
+  number: 0,
+  size: 3,
+  first: true,
+  last: true,
+  empty: content.length === 0
+});
 
 describe('HomeComponent', () => {
   let auth: AuthService;
   let products: jasmine.SpyObj<ProductService>;
   let users: jasmine.SpyObj<UserService>;
+  let orders: jasmine.SpyObj<OrderService>;
   let component: HomeComponent;
 
   beforeEach(() => {
@@ -21,7 +44,9 @@ describe('HomeComponent', () => {
     products = jasmine.createSpyObj<ProductService>('ProductService', ['count']);
     products.count.and.callFake(status => of(status === 'ACTIVE' ? 12 : 3));
     users = jasmine.createSpyObj<UserService>('UserService', { read: of([{} as User, {} as User]) });
-    component = new HomeComponent(auth, products, users);
+    orders = jasmine.createSpyObj<OrderService>('OrderService', ['readPage']);
+    orders.readPage.and.returnValue(of(pageOf([order('o1'), order('o2')])));
+    component = new HomeComponent(auth, products, users, orders);
   });
 
   afterEach(() => sessionStorage.clear());
@@ -98,9 +123,53 @@ describe('HomeComponent', () => {
     subscription.unsubscribe();
   });
 
+  describe('recent orders', () => {
+    it('are the three latest of a customer, and only theirs', () => {
+      signIn(Role.CUSTOMER);
+
+      const recent = latest(component.recentOrders$) as RecentOrders;
+
+      expect(orders.readPage).toHaveBeenCalledOnceWith(0, 3);
+      expect(recent.orders.map(item => item.id)).toEqual(['o1', 'o2']);
+      expect(recent.loading).toBeFalse();
+    });
+
+    it('are not read for a visitor or an ADMIN', () => {
+      expect(latest(component.recentOrders$)).toBeNull();
+      signIn(Role.ADMIN);
+      expect(latest(component.recentOrders$)).toBeNull();
+      expect(orders.readPage).not.toHaveBeenCalled();
+    });
+
+    it('show loading first, then a reason when they fail, and read again on retry', () => {
+      const answer = new Subject<Page<Order>>();
+      orders.readPage.and.returnValue(answer);
+      signIn(Role.CUSTOMER);
+      const seen: (RecentOrders | null)[] = [];
+      const subscription = component.recentOrders$.subscribe(next => seen.push(next));
+
+      expect(seen[seen.length - 1]?.loading).toBeTrue();
+      answer.error({ status: 500 });
+      expect(seen[seen.length - 1]?.error).toBeTruthy();
+
+      orders.readPage.and.returnValue(of(pageOf([order('o3')])));
+      component.retry();
+      expect(seen[seen.length - 1]?.orders.map(item => item.id)).toEqual(['o3']);
+      expect(seen[seen.length - 1]?.error).toBeUndefined();
+      subscription.unsubscribe();
+    });
+
+    it('are empty, without error, for a customer who never ordered', () => {
+      orders.readPage.and.returnValue(of(pageOf([])));
+      signIn(Role.CUSTOMER);
+
+      expect(latest(component.recentOrders$)).toEqual({ loading: false, orders: [] });
+    });
+  });
+
   describe('shortcuts', () => {
     it('are the catalog for a customer', () => {
-      expect(shortcutsFor([Role.CUSTOMER]).map(item => item.link)).toEqual(['/catalog']);
+      expect(shortcutsFor([Role.CUSTOMER]).map(item => item.link)).toEqual(['/catalog', '/orders']);
     });
 
     it('are the create pages for an ADMIN', () => {
