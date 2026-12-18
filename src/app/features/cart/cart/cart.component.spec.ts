@@ -201,7 +201,7 @@ describe('CartComponent', () => {
       expect(orders.place).toHaveBeenCalledOnceWith(lines, cart.orderKey(lines));
       placing.next({ id: 'o1' } as Order);
 
-      expect(navigate).toHaveBeenCalledOnceWith(['/orders', 'o1']);
+      expect(navigate).toHaveBeenCalledOnceWith(['/orders', 'o1', 'payment']);
       expect(cart.lines).toEqual(lines);
       await fixture.whenStable();
       expect(cart.lines).toEqual([]);
