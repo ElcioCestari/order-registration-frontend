@@ -14,7 +14,7 @@
       <mat-label>E-mail</mat-label>
       <input matInput type="email" formControlName="email" autocomplete="email" required />
       <mat-error *ngIf="form.get('email')?.hasError('required')">Informe o seu e-mail</mat-error>
-      <mat-error *ngIf="form.get('email')?.hasError('email')">Confira o e-mail: exemplo@provedor.com</mat-error>
+      <mat-error *ngIf="form.get('email')?.hasError('email')">Confira o e-mail: exemplo&#64;provedor.com</mat-error>
       <mat-error *ngIf="form.get('email')?.hasError('maxlength')">E-mail longo demais</mat-error>
       <mat-error *ngIf="form.get('email')?.getError('server') as message">{{ message }}</mat-error>
     </mat-form-field>
