@@ -1,5 +1,11 @@
-import { HTTP_INTERCEPTORS, HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import {
+  HTTP_INTERCEPTORS,
+  HttpClient,
+  HttpErrorResponse,
+  provideHttpClient,
+  withInterceptorsFromDi
+} from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
@@ -25,13 +31,14 @@ describe('AuthInterceptorService', () => {
     router = jasmine.createSpyObj<Router>('Router', ['navigate'], { url: '/admin/products' });
 
     TestBed.configureTestingModule({
-      // HttpClientTestingModule replaces the real backend: requests are captured, not sent
-      imports: [HttpClientTestingModule],
+      imports: [],
       providers: [
         // registered as in AppModule, so the requests go through the real interceptor chain
         { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptorService, multi: true },
         { provide: SnackbarService, useValue: snackBar },
-        { provide: Router, useValue: router }
+        { provide: Router, useValue: router },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting()
       ]
     });
     http = TestBed.inject(HttpClient);

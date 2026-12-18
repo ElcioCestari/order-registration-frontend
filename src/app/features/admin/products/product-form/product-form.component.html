@@ -78,7 +78,7 @@
 
   <div class="form-actions">
     <!-- while saving, cancelling would leave a product that is still being created -->
-    <button type="button" mat-button (click)="cancel.emit()" [disabled]="saving">Cancelar</button>
+    <button type="button" mat-button (click)="cancelled.emit()" [disabled]="saving">Cancelar</button>
     <button type="submit" mat-flat-button color="primary" [disabled]="saving">
       {{ saving ? 'Salvando…' : mode === 'create' ? 'Cadastrar produto' : 'Salvar alterações' }}
     </button>

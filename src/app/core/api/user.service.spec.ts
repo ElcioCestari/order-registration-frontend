@@ -1,10 +1,11 @@
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { Role } from '../model/role';
 import { AuthService } from '../services/auth.service';
 import { basicAuthHeader, UserService } from './user.service';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 const LOGIN_URL = `${environment.apiUrl}/users/login`;
 
@@ -32,8 +33,12 @@ describe('UserService login', () => {
   beforeEach(() => {
     sessionStorage.clear();
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [{ provide: Router, useValue: jasmine.createSpyObj<Router>('Router', ['navigate']) }]
+      imports: [],
+      providers: [
+        { provide: Router, useValue: jasmine.createSpyObj<Router>('Router', ['navigate']) },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting()
+      ]
     });
     service = TestBed.inject(UserService);
     backend = TestBed.inject(HttpTestingController);
@@ -97,8 +102,12 @@ describe('UserService refreshSession', () => {
   beforeEach(() => {
     sessionStorage.clear();
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [{ provide: Router, useValue: jasmine.createSpyObj<Router>('Router', ['navigate']) }]
+      imports: [],
+      providers: [
+        { provide: Router, useValue: jasmine.createSpyObj<Router>('Router', ['navigate']) },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting()
+      ]
     });
     service = TestBed.inject(UserService);
     backend = TestBed.inject(HttpTestingController);

@@ -1,8 +1,9 @@
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { environment } from '../../../environments/environment';
 import { AdminOrderService } from './admin-order.service';
 import { OrderResponse } from './order-api';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 const URL = `${environment.apiUrl}/admin/orders`;
 const response: OrderResponse = {
@@ -19,7 +20,10 @@ describe('AdminOrderService', () => {
   let http: HttpTestingController;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [HttpClientTestingModule] });
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+    });
     service = TestBed.inject(AdminOrderService);
     http = TestBed.inject(HttpTestingController);
   });

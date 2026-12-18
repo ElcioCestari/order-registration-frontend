@@ -40,7 +40,7 @@ export class ProductFormComponent implements OnChanges {
   /** What the API refused in the last save, shown on the fields. */
   @Input() fieldErrors: FieldErrors = {};
   @Output() readonly save = new EventEmitter<ProductFormValue>();
-  @Output() readonly cancel = new EventEmitter<void>();
+  @Output() readonly cancelled = new EventEmitter<void>();
 
   /** From the API; the ones this app knows until they arrive. */
   categories: Category[] = Object.values(Category);

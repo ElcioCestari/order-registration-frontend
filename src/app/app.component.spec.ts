@@ -1,10 +1,11 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AppComponent } from './app.component';
 import { SnackbarService } from './core/services/snackbar.service';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('AppComponent', () => {
   let router: Router;
@@ -16,13 +17,13 @@ describe('AppComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         MatIconModule,
-        HttpClientTestingModule,
         RouterTestingModule.withRoutes([
           // what webpack throws when the file of a lazy module cannot be downloaded
           { path: 'gone', loadChildren: failWith(Object.assign(new Error('gone'), { name: 'ChunkLoadError' })) },
           { path: 'broken', loadChildren: failWith(new Error('a bug')) }
         ])
-      ]
+      ],
+      providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
     });
     router = TestBed.inject(Router);
     registry = TestBed.inject(MatIconRegistry);
