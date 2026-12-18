@@ -42,6 +42,14 @@ export class AdminOrderService {
       .pipe(map(response => ({ ...response, content: response.content.map(toOrder) })));
   }
 
+  /**
+   * How many orders have the status, from one page of one item: the API counts them for the pagination, so
+   * no dashboard endpoint is needed.
+   */
+  count(status: OrderStatus): Observable<number> {
+    return this.readPage(0, 1, { status }).pipe(map(page => page.totalElements));
+  }
+
   read(id: string): Observable<Order> {
     return this.http.get<OrderResponse>(`${this.url}/${id}`).pipe(map(toOrder));
   }

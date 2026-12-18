@@ -10,9 +10,10 @@ import {
   Subject,
   switchMap
 } from 'rxjs';
+import { AdminOrderService } from '../../core/api/admin-order.service';
 import { OrderService } from '../../core/api/order.service';
 import { errorReason } from '../../core/http/api-error';
-import { Order } from '../../core/model/order';
+import { Order, OrderStatus } from '../../core/model/order';
 import { Role } from '../../core/model/role';
 import { StatusDisplay, statusDisplay } from '../../shared/labels';
 import { AuthService, Session } from '../../core/services/auth.service';
@@ -24,6 +25,8 @@ export interface Metric {
   label: string;
   icon: string;
   link: string;
+  /** The list's filter this number stands for, so the link opens it already filtered. */
+  query?: { status: OrderStatus };
   value: number | null;
   error: boolean;
 }
@@ -80,7 +83,12 @@ export class HomeComponent {
         ? combineLatest([
             metric('Produtos à venda', 'storefront', '/admin/products', this.products.count('ACTIVE')),
             metric('Produtos fora do catálogo', 'visibility_off', '/admin/products', this.products.count('INACTIVE')),
-            metric('Usuários', 'group', '/admin/users', this.users.read().pipe(map(list => list.length)))
+            metric('Usuários', 'group', '/admin/users', this.users.read().pipe(map(list => list.length))),
+            ...ORDER_METRICS.map(({ status, icon }) =>
+              metric(statusDisplay('order', status).label, icon, '/admin/orders', this.adminOrders.count(status), {
+                status
+              })
+            )
           ])
         : of([])
     )
@@ -109,7 +117,8 @@ export class HomeComponent {
     private readonly auth: AuthService,
     private readonly products: ProductService,
     private readonly users: UserService,
-    private readonly orders: OrderService
+    private readonly orders: OrderService,
+    private readonly adminOrders: AdminOrderService
   ) {}
 
   statusOf(order: Order): StatusDisplay {
@@ -136,8 +145,22 @@ export class HomeComponent {
   }
 }
 
-function metric(label: string, icon: string, link: string, source: Observable<number>): Observable<Metric> {
-  const base = { label, icon, link };
+/** The ADMIN's order counts: one per status, in the order an order goes through them. */
+const ORDER_METRICS: readonly { status: OrderStatus; icon: string }[] = [
+  { status: 'PENDING_PAYMENT', icon: 'schedule' },
+  { status: 'CONFIRMED', icon: 'check_circle' },
+  { status: 'PAYMENT_FAILED', icon: 'cancel' },
+  { status: 'EXPIRED', icon: 'timer_off' }
+];
+
+function metric(
+  label: string,
+  icon: string,
+  link: string,
+  source: Observable<number>,
+  query?: { status: OrderStatus }
+): Observable<Metric> {
+  const base = { label, icon, link, query };
   return source.pipe(
     map(value => ({ ...base, value, error: false })),
     catchError(() => of({ ...base, value: null, error: true })),

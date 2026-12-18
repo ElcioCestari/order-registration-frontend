@@ -50,6 +50,17 @@ describe('AdminOrderService', () => {
     expect([customer, total]).toEqual(['c1', 99.8]);
   });
 
+  it('counts the orders of a status from the total of a page of one', () => {
+    let count: number | undefined;
+    service.count('CONFIRMED').subscribe(value => (count = value));
+    const request = http.expectOne(r => r.url === URL);
+    expect(request.request.urlWithParams).toContain('status=CONFIRMED');
+    expect(request.request.urlWithParams).toContain('size=1');
+    request.flush({ content: [response], totalElements: 42 });
+
+    expect(count).toBe(42);
+  });
+
   it('reads one order', () => {
     let id: string | undefined;
     service.read('o1').subscribe(order => (id = order.id));
