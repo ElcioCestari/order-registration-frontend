@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AdminOrderService } from '../../../../core/api/admin-order.service';
@@ -23,7 +23,9 @@ export const STATUS_FILTERS: readonly { value?: OrderStatus; label: string }[] =
 @Component({
   selector: 'app-admin-orders',
   templateUrl: './admin-orders.component.html',
-  styleUrls: ['./admin-orders.component.css']
+  styleUrls: ['./admin-orders.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class AdminOrdersComponent implements OnInit, OnDestroy {
   readonly PAGE_SIZE = PAGE_SIZE;

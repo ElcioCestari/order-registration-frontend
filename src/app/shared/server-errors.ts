@@ -1,4 +1,4 @@
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { FieldErrors } from '../core/http/api-error';
 
 /**
@@ -6,7 +6,7 @@ import { FieldErrors } from '../core/http/api-error';
  * runs the validators again on the next change to the field, which drops the error: it was about the old
  * value. Fields the form does not have are skipped, so the caller still shows a general message.
  */
-export function showFieldErrors(form: FormGroup, fieldErrors: FieldErrors): void {
+export function showFieldErrors(form: UntypedFormGroup, fieldErrors: FieldErrors): void {
   for (const [field, message] of Object.entries(fieldErrors)) {
     const control = form.get(field);
     // setErrors replaces: keep what the validators already found

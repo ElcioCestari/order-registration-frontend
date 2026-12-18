@@ -1,5 +1,13 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
-import { FormBuilder, Validators } from '@angular/forms';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges,
+  ChangeDetectionStrategy
+} from '@angular/core';
+import { UntypedFormBuilder, Validators } from '@angular/forms';
 import { PRICE_MAX, STOCK_MAX } from '../../../../core/api/limits';
 import { FieldErrors } from '../../../../core/http/api-error';
 import { CategoryService } from '../../../../core/api/category.service';
@@ -30,7 +38,9 @@ const toNumber = (value: unknown): number | null =>
 @Component({
   selector: 'app-product-form',
   templateUrl: './product-form.component.html',
-  styleUrls: ['./product-form.component.css']
+  styleUrls: ['./product-form.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class ProductFormComponent implements OnChanges {
   @Input() mode: 'create' | 'edit' = 'create';
@@ -40,7 +50,7 @@ export class ProductFormComponent implements OnChanges {
   /** What the API refused in the last save, shown on the fields. */
   @Input() fieldErrors: FieldErrors = {};
   @Output() readonly save = new EventEmitter<ProductFormValue>();
-  @Output() readonly cancel = new EventEmitter<void>();
+  @Output() readonly cancelled = new EventEmitter<void>();
 
   /** From the API; the ones this app knows until they arrive. */
   categories: Category[] = Object.values(Category);
@@ -58,7 +68,7 @@ export class ProductFormComponent implements OnChanges {
     initialStock: [null, [Validators.min(0), Validators.max(STOCK_MAX), integer]]
   });
 
-  constructor(private readonly fb: FormBuilder, categories: CategoryService) {
+  constructor(private readonly fb: UntypedFormBuilder, categories: CategoryService) {
     categories.read().subscribe(keys => (this.categories = keys));
   }
 

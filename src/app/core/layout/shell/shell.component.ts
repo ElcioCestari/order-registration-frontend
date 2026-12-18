@@ -1,5 +1,5 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { combineLatest, filter, map, startWith } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
@@ -25,7 +25,9 @@ export interface ShellRouteData {
 @Component({
   selector: 'app-shell',
   templateUrl: './shell.component.html',
-  styleUrls: ['./shell.component.css']
+  styleUrls: ['./shell.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class ShellComponent {
   // read again after every navigation: the deepest route decides, since that is the page on screen

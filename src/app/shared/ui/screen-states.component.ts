@@ -44,7 +44,8 @@ const STATE_STYLES = `
   styles: [':host { display: block; }'],
   // a live region: a screen reader says "carregando" instead of silence
   host: { role: 'status', '[attr.aria-label]': 'label' },
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class LoadingComponent {
   @Input() label = 'Carregando';
@@ -56,11 +57,14 @@ export class LoadingComponent {
   template: `
     <mat-icon class="icon" aria-hidden="true">{{ icon }}</mat-icon>
     <h2 class="title">{{ title }}</h2>
-    <p *ngIf="message" class="message">{{ message }}</p>
+    @if (message) {
+    <p class="message">{{ message }}</p>
+    }
     <div class="actions"><ng-content></ng-content></div>
   `,
   styles: [STATE_STYLES],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class EmptyStateComponent {
   @Input() icon = 'inbox';
@@ -84,7 +88,8 @@ export class EmptyStateComponent {
   `,
   styles: [STATE_STYLES, '.icon.error { color: var(--color-error-solid); }'],
   host: { role: 'alert' },
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class ErrorStateComponent {
   @Input() title = 'Não foi possível carregar';

@@ -1,80 +1,86 @@
-<ng-container *ngIf="view$ | async as view">
-  <!-- visitor: what the store is, and the way in -->
-  <section *ngIf="!view.session" class="hero" aria-labelledby="hero-title">
-    <span class="overline">Brothers Electronics</span>
-    <h1 id="hero-title" class="hero-title">Eletrônicos com preço justo, do catálogo à sua porta.</h1>
-    <p class="hero-text">Crie a sua conta ou entre para ver o catálogo e fazer pedidos.</p>
-    <div class="hero-actions">
-      <a mat-flat-button color="primary" routerLink="/sign-up">Criar conta</a>
-      <a mat-stroked-button routerLink="/login">Entrar</a>
-    </div>
-  </section>
-
-  <ng-container *ngIf="view.session as session">
-    <app-page-header
-      [title]="'Olá, ' + session.username"
-      [subtitle]="view.admin ? 'Um resumo da loja agora' : 'O que você quer fazer hoje?'"
-    ></app-page-header>
-
-    <ng-container *ngIf="view.admin">
-      <ng-container *ngIf="metrics$ | async as metrics">
-        <ul class="metrics" aria-label="Indicadores">
-          <li *ngFor="let item of metrics">
-            <a class="metric" [routerLink]="item.link" [queryParams]="item.query">
-              <mat-icon class="metric-icon" aria-hidden="true">{{ item.icon }}</mat-icon>
-              <span class="metric-label">{{ item.label }}</span>
-              <span class="metric-value" [attr.aria-busy]="item.value === null && !item.error">
-                {{ item.error ? '—' : item.value === null ? '…' : (item.value | number) }}
-              </span>
-            </a>
-          </li>
-        </ul>
-        <p *ngIf="hasError(metrics)" class="metrics-error" role="alert">
-          Alguns números não puderam ser carregados.
-          <button type="button" mat-button color="primary" (click)="retry()">Tentar de novo</button>
-        </p>
-      </ng-container>
-    </ng-container>
-
-    <ng-container *ngIf="recentOrders$ | async as recent">
-      <section aria-labelledby="recent-title">
-        <h2 id="recent-title" class="section-title">Últimos pedidos</h2>
-        <p *ngIf="recent.loading" class="recent-note" aria-busy="true">Carregando seus pedidos…</p>
-        <p *ngIf="recent.error" class="recent-note recent-error" role="alert">
-          Não foi possível carregar os pedidos. {{ recent.error }}
-          <button type="button" mat-button color="primary" (click)="retry()">Tentar de novo</button>
-        </p>
-        <p *ngIf="!recent.loading && !recent.error && recent.orders.length === 0" class="recent-note">
-          Você ainda não fez pedidos. <a routerLink="/catalog">Ver o catálogo</a>
-        </p>
-        <ul *ngIf="recent.orders.length" class="recent" aria-label="Últimos pedidos">
-          <li *ngFor="let order of recent.orders">
-            <a class="order" [routerLink]="['/orders', order.id]">
-              <span class="order-number">{{ shortId(order) }}</span>
-              <span class="order-date">{{ order.createdAt | date: 'short' }}</span>
-              <span class="order-total">{{ order.total | currency }}</span>
-              <span class="order-status" [style.color]="colorOf(order)">
-                <mat-icon *ngIf="statusOf(order).icon" aria-hidden="true">{{ statusOf(order).icon }}</mat-icon>
-                {{ statusOf(order).label }}
-              </span>
-            </a>
-          </li>
-        </ul>
-        <a *ngIf="recent.orders.length" class="all-orders" routerLink="/orders">Ver todos os pedidos</a>
-      </section>
-    </ng-container>
-
-    <section *ngIf="view.shortcuts.length" aria-labelledby="shortcuts-title">
-      <h2 id="shortcuts-title" class="section-title">Atalhos</h2>
-      <ul class="shortcuts">
-        <li *ngFor="let item of view.shortcuts">
-          <a class="shortcut" [routerLink]="item.link">
-            <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
-            <span>{{ item.label }}</span>
-            <mat-icon class="chevron" aria-hidden="true">chevron_right</mat-icon>
-          </a>
-        </li>
-      </ul>
-    </section>
-  </ng-container>
-</ng-container>
+@if (view$ | async; as view) {
+<!-- visitor: what the store is, and the way in -->
+@if (!view.session) {
+<section class="hero" aria-labelledby="hero-title">
+  <span class="overline">Brothers Electronics</span>
+  <h1 id="hero-title" class="hero-title">Eletrônicos com preço justo, do catálogo à sua porta.</h1>
+  <p class="hero-text">Crie a sua conta ou entre para ver o catálogo e fazer pedidos.</p>
+  <div class="hero-actions">
+    <a mat-flat-button color="primary" routerLink="/sign-up">Criar conta</a>
+    <a mat-stroked-button routerLink="/login">Entrar</a>
+  </div>
+</section>
+} @if (view.session; as session) {
+<app-page-header
+  [title]="'Olá, ' + session.username"
+  [subtitle]="view.admin ? 'Um resumo da loja agora' : 'O que você quer fazer hoje?'"
+></app-page-header>
+@if (view.admin) { @if (metrics$ | async; as metrics) {
+<ul class="metrics" aria-label="Indicadores">
+  @for (item of metrics; track item) {
+  <li>
+    <a class="metric" [routerLink]="item.link" [queryParams]="item.query">
+      <mat-icon class="metric-icon" aria-hidden="true">{{ item.icon }}</mat-icon>
+      <span class="metric-label">{{ item.label }}</span>
+      <span class="metric-value" [attr.aria-busy]="item.value === null && !item.error">
+        {{ item.error ? '—' : item.value === null ? '…' : (item.value | number) }}
+      </span>
+    </a>
+  </li>
+  }
+</ul>
+@if (hasError(metrics)) {
+<p class="metrics-error" role="alert">
+  Alguns números não puderam ser carregados.
+  <button type="button" mat-button color="primary" (click)="retry()">Tentar de novo</button>
+</p>
+} } } @if (recentOrders$ | async; as recent) {
+<section aria-labelledby="recent-title">
+  <h2 id="recent-title" class="section-title">Últimos pedidos</h2>
+  @if (recent.loading) {
+  <p class="recent-note" aria-busy="true">Carregando seus pedidos…</p>
+  } @if (recent.error) {
+  <p class="recent-note recent-error" role="alert">
+    Não foi possível carregar os pedidos. {{ recent.error }}
+    <button type="button" mat-button color="primary" (click)="retry()">Tentar de novo</button>
+  </p>
+  } @if (!recent.loading && !recent.error && recent.orders.length === 0) {
+  <p class="recent-note">Você ainda não fez pedidos. <a routerLink="/catalog">Ver o catálogo</a></p>
+  } @if (recent.orders.length) {
+  <ul class="recent" aria-label="Últimos pedidos">
+    @for (order of recent.orders; track order) {
+    <li>
+      <a class="order" [routerLink]="['/orders', order.id]">
+        <span class="order-number">{{ shortId(order) }}</span>
+        <span class="order-date">{{ order.createdAt | date : 'short' }}</span>
+        <span class="order-total">{{ order.total | currency }}</span>
+        <span class="order-status" [style.color]="colorOf(order)">
+          @if (statusOf(order).icon) {
+          <mat-icon aria-hidden="true">{{ statusOf(order).icon }}</mat-icon>
+          }
+          {{ statusOf(order).label }}
+        </span>
+      </a>
+    </li>
+    }
+  </ul>
+  } @if (recent.orders.length) {
+  <a class="all-orders" routerLink="/orders">Ver todos os pedidos</a>
+  }
+</section>
+} @if (view.shortcuts.length) {
+<section aria-labelledby="shortcuts-title">
+  <h2 id="shortcuts-title" class="section-title">Atalhos</h2>
+  <ul class="shortcuts">
+    @for (item of view.shortcuts; track item) {
+    <li>
+      <a class="shortcut" [routerLink]="item.link">
+        <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+        <span>{{ item.label }}</span>
+        <mat-icon class="chevron" aria-hidden="true">chevron_right</mat-icon>
+      </a>
+    </li>
+    }
+  </ul>
+</section>
+} } }

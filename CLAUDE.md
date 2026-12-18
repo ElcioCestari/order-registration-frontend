@@ -1,14 +1,14 @@
 # order-registration-frontend
 
-Frontend Angular 13 / Angular Material 13 da API `../order-registration-api`. Plano geral e estado das etapas:
+Frontend Angular 22 / Angular Material 22 (NgModules, zone.js) da API `../order-registration-api`. Plano geral e estado das etapas:
 `FRONTEND_EVOLUTION_PLAN.md` (a numeração "PR 3.4" etc. vem de lá).
 
-## Comandos (Node 16 no CI e no Dockerfile; Angular 13 não suporta Node mais novo)
+## Comandos (Node 22 no CI e no Dockerfile; o Angular 22 pede Node 22.22.3 ou mais novo)
 
 - `npm ci`
 - `npm run test:ci` — Karma/Jasmine headless
 - `npm run lint` (`--max-warnings 0`) e `npm run format:check` — ambos falham o CI; `npm run format` aplica o Prettier
-- `npx ng build` — build de produção com budgets
+- `npx ng build` — build de produção (builder `application`/esbuild, saída em `dist/.../browser`) com budgets
 - `npm start` — dev server em :4200; API em `src/environments/*` (em produção, `API_URL` via `docker/40-runtime-config.sh`)
 
 ## Estrutura
@@ -44,6 +44,10 @@ propostas por passo): https://claude.ai/artifact/CeQJfczr567wX8EYaT19SA (doc pri
 passos 1–16 concluídos).
 
 - Forma de trabalho: um conceito por passo, relatório ao fim (arquivos, decisões, testes, pendências) e pausa para revisão.
-- Estado (atualizar a cada PR): etapas 3 (jornada de compra) e 4.1–4.3 (admin) no `main`; 4.4 usuários (busca local) em
-  PR, o que fecha a etapa 4. Depois, etapa 5 (atualização tecnológica). O backend só recebe trabalho novo depois do front.
-- Testes locais: precisam de Chrome (`CHROME_BIN`) e Node 16.
+- Estado (atualizar a cada PR): etapas 3 e 4 completas no `main`. Etapa 5 (atualização tecnológica) feita em um PR só, em
+  saltos de um major (13.4 → 14 → 15 → MDC do Material → 16 → 17 com builder esbuild → 18 → 19 → 20 → 21 → 22, TypeScript 6,
+  ESLint 9 com `eslint.config.js`). A linha de base visual (capturas do Angular 13) fica fora do repositório.
+  Pendências da etapa 5: migrar o Karma para `@angular/build:karma` (o builder webpack está deprecado), OnPush e standalone
+  (as regras de lint `prefer-on-push-component-change-detection`, `prefer-standalone` e `prefer-inject` estão desligadas),
+  control flow já convertido pela migração do 21. O backend só recebe trabalho novo depois do front.
+- Testes locais: precisam de Chrome (`CHROME_BIN`) e Node 22.22.3 ou mais novo.

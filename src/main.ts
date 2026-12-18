@@ -1,4 +1,4 @@
-import { enableProdMode } from '@angular/core';
+import { enableProdMode, provideZoneChangeDetection } from '@angular/core';
 import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
 
 import { AppModule } from './app/app.module';
@@ -28,6 +28,8 @@ fetch('assets/config.json', { cache: 'no-store' })
       showStartupError('Configuração ausente: defina API_URL ao iniciar a imagem Docker (assets/config.json).');
       throw new Error('No API URL: assets/config.json is missing or has no apiUrl');
     }
-    return platformBrowserDynamic().bootstrapModule(AppModule);
+    return platformBrowserDynamic().bootstrapModule(AppModule, {
+      applicationProviders: [provideZoneChangeDetection()]
+    });
   })
   .catch(err => console.error(err));

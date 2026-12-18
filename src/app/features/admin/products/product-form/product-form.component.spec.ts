@@ -1,5 +1,5 @@
 import { SimpleChange } from '@angular/core';
-import { FormBuilder } from '@angular/forms';
+import { UntypedFormBuilder } from '@angular/forms';
 import { of, Subject } from 'rxjs';
 import { CategoryService } from '../../../../core/api/category.service';
 import { Category } from '../../../../core/model/category';
@@ -13,7 +13,7 @@ describe('ProductFormComponent', () => {
   const categories = jasmine.createSpyObj<CategoryService>('CategoryService', { read: of(Object.values(Category)) });
 
   beforeEach(() => {
-    component = new ProductFormComponent(new FormBuilder(), categories);
+    component = new ProductFormComponent(new UntypedFormBuilder(), categories);
     emitted = [];
     component.save.subscribe(value => emitted.push(value));
   });
@@ -29,7 +29,7 @@ describe('ProductFormComponent', () => {
 
     const later = new Subject<Category[]>();
     categories.read.and.returnValue(later);
-    const waiting = new ProductFormComponent(new FormBuilder(), categories);
+    const waiting = new ProductFormComponent(new UntypedFormBuilder(), categories);
     expect(waiting.categories).toEqual([Category.ELETRONIC, Category.NOT_DEFINED]);
 
     later.next(['ELETRONIC', 'NOT_DEFINED', 'FUTURE'] as Category[]);

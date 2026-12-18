@@ -1,10 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 /** Any URL no route matches, e.g. an old or mistyped link: a message instead of a blank page. */
 @Component({
   selector: 'app-not-found',
   template: `
-    <mat-card class="not-found">
+    <mat-card appearance="outlined" class="not-found">
       <mat-card-title>Página não encontrada</mat-card-title>
       <mat-card-content>
         <p>O endereço que você abriu não existe ou mudou de lugar.</p>
@@ -14,6 +14,8 @@ import { Component } from '@angular/core';
       </mat-card-actions>
     </mat-card>
   `,
-  styles: ['.not-found { margin: 10px; }']
+  styles: ['.not-found { margin: 10px; }'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class NotFoundComponent {}

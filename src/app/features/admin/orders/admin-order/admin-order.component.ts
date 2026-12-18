@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { AdminOrderService } from '../../../../core/api/admin-order.service';
@@ -13,7 +13,9 @@ import { timelineOf, TimelineStep } from '../../../orders/order-timeline';
 @Component({
   selector: 'app-admin-order',
   templateUrl: './admin-order.component.html',
-  styleUrls: ['./admin-order.component.css']
+  styleUrls: ['./admin-order.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class AdminOrderComponent implements OnInit, OnDestroy {
   readonly methodLabel = paymentMethodLabel;

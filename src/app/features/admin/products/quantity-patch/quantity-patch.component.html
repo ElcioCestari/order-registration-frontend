@@ -1,7 +1,8 @@
 <form #productForm="ngForm" (ngSubmit)="update()">
   <div class="container">
-    <div class="input-fields">
-      <mat-form-field>
+    <!-- the directives bring the padding: the MDC dialog no longer pads its container -->
+    <div mat-dialog-content class="input-fields">
+      <mat-form-field appearance="outline">
         <mat-label>Quantidade física de {{ data.name }}</mat-label>
         <!-- disabled until the current stock arrives: never edit over a guessed starting value -->
         <input
@@ -17,18 +18,24 @@
           required
           #quantity="ngModel"
         />
-        <mat-hint *ngIf="physical !== undefined && reserved > 0">{{ reserved }} reservado(s) para pedidos</mat-hint>
-        <mat-hint *ngIf="physical === undefined && !loadError">lendo o estoque atual…</mat-hint>
-        <mat-hint *ngIf="loadError">não foi possível ler o estoque atual; feche e tente de novo</mat-hint>
-        <mat-error *ngIf="quantity.hasError('required')">Informe a quantidade</mat-error>
-        <mat-error *ngIf="quantity.hasError('min')"
-          >Mínimo {{ reserved }} (o que está reservado para pedidos)</mat-error
-        >
-        <mat-error *ngIf="quantity.hasError('max')">No máximo {{ STOCK_MAX | number }} unidades</mat-error>
-        <mat-error *ngIf="quantity.hasError('integer')">Use um número inteiro</mat-error>
+        @if (physical !== undefined && reserved > 0) {
+        <mat-hint>{{ reserved }} reservado(s) para pedidos</mat-hint>
+        } @if (physical === undefined && !loadError) {
+        <mat-hint>lendo o estoque atual…</mat-hint>
+        } @if (loadError) {
+        <mat-hint>não foi possível ler o estoque atual; feche e tente de novo</mat-hint>
+        } @if (quantity.hasError('required')) {
+        <mat-error>Informe a quantidade</mat-error>
+        } @if (quantity.hasError('min')) {
+        <mat-error>Mínimo {{ reserved }} (o que está reservado para pedidos)</mat-error>
+        } @if (quantity.hasError('max')) {
+        <mat-error>No máximo {{ STOCK_MAX | number }} unidades</mat-error>
+        } @if (quantity.hasError('integer')) {
+        <mat-error>Use um número inteiro</mat-error>
+        }
       </mat-form-field>
     </div>
-    <div class="actions">
+    <div mat-dialog-actions align="end" class="actions">
       <button type="button" mat-raised-button (click)="cancel()" [disabled]="saving">cancelar</button>
       <button type="submit" mat-raised-button [disabled]="productForm.invalid || !canSave" color="primary">
         {{ saving ? 'salvando…' : 'salvar' }}

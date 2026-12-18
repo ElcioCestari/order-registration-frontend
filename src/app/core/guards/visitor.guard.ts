@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivate, Router, UrlTree } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
 /**
@@ -9,7 +9,7 @@ import { AuthService } from '../services/auth.service';
 @Injectable({
   providedIn: 'root'
 })
-export class VisitorGuard implements CanActivate {
+export class VisitorGuard {
   constructor(private readonly auth: AuthService, private readonly router: Router) {}
 
   canActivate(route: ActivatedRouteSnapshot): boolean | UrlTree {

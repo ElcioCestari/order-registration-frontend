@@ -1,64 +1,73 @@
 <app-page-header title="Catálogo" subtitle="Produtos disponíveis para pedido">
-  <mat-form-field *ngIf="totalElements > 0" appearance="outline" class="sort">
+  @if (totalElements > 0) {
+  <mat-form-field appearance="outline" class="sort">
     <mat-label>Ordenar por</mat-label>
     <mat-select [value]="view.sort" (valueChange)="sortBy($event)">
-      <mat-option *ngFor="let sort of sorts" [value]="sort">{{ sort.label }}</mat-option>
+      @for (sort of sorts; track sort) {
+      <mat-option [value]="sort">{{ sort.label }}</mat-option>
+      }
     </mat-select>
   </mat-form-field>
+  }
 </app-page-header>
 
 <div class="results" [attr.aria-busy]="loading">
   <!-- over the products of the previous page, which stay until the new ones arrive -->
-  <app-loading *ngIf="loading" class="loading" label="Carregando produtos"></app-loading>
-
+  @if (loading) {
+  <app-loading class="loading" label="Carregando produtos"></app-loading>
+  } @if (loadError && !loading) {
   <app-error-state
-    *ngIf="loadError && !loading"
     class="state"
     title="Não foi possível carregar os produtos"
     [message]="loadError"
     (retry)="retry()"
   ></app-error-state>
-
+  } @if (isEmpty) {
   <app-empty-state
-    *ngIf="isEmpty"
     class="state"
     icon="storefront"
     title="Nenhum produto disponível"
     message="Volte mais tarde."
   ></app-empty-state>
-
-  <ul *ngIf="products.length > 0" class="grid" aria-label="Produtos">
-    <li *ngFor="let product of products; trackBy: byId" class="product">
+  } @if (products.length > 0) {
+  <ul class="grid" aria-label="Produtos">
+    @for (product of products; track byId($index, product)) {
+    <li class="product">
       <div class="picture">
         <mat-icon class="icon" aria-hidden="true">{{ iconOf(product) }}</mat-icon>
       </div>
       <div class="info">
         <span class="category">{{ product.category | categoryLabel }}</span>
         <h2 class="name">{{ product.name }}</h2>
-        <p *ngIf="product.description" class="description">{{ product.description }}</p>
+        @if (product.description) {
+        <p class="description">{{ product.description }}</p>
+        }
         <div class="buy">
           <span class="price">{{ product.unitPurchaseSale | currency }}</span>
-          <ng-container *ngIf="canBuy">
-            <span *ngIf="(inCart$ | async)?.get(product.id) as units" class="in-cart">{{ units }} no carrinho</span>
-            <button
-              type="button"
-              mat-stroked-button
-              color="primary"
-              class="add"
-              [attr.aria-label]="'Adicionar ' + product.name + ' ao carrinho'"
-              (click)="addToCart(product)"
-            >
-              Adicionar
-            </button>
-          </ng-container>
+          @if (canBuy) { @if ((inCart$ | async)?.get(product.id); as units) {
+          <span class="in-cart">{{ units }} no carrinho</span>
+          }
+          <button
+            type="button"
+            mat-stroked-button
+            color="primary"
+            class="add"
+            [attr.aria-label]="'Adicionar ' + product.name + ' ao carrinho'"
+            (click)="addToCart(product)"
+          >
+            Adicionar
+          </button>
+          }
         </div>
       </div>
     </li>
+    }
   </ul>
+  }
 </div>
 
+@if (totalElements > PAGE_SIZE) {
 <mat-paginator
-  *ngIf="totalElements > PAGE_SIZE"
   class="paginator"
   aria-label="Páginas do catálogo"
   [length]="totalElements"
@@ -67,3 +76,4 @@
   [hidePageSize]="true"
   (page)="goToPage($event)"
 ></mat-paginator>
+}

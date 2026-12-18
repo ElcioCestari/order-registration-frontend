@@ -1,4 +1,4 @@
-import { FormBuilder } from '@angular/forms';
+import { UntypedFormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { Role } from '../../../../core/model/role';
@@ -19,7 +19,7 @@ describe('UserCreateComponent', () => {
     users = jasmine.createSpyObj<UserService>('UserService', { save: saved });
     snackBar = jasmine.createSpyObj<SnackbarService>('SnackbarService', ['show', 'showError']);
     router = jasmine.createSpyObj<Router>('Router', ['navigate']);
-    component = new UserCreateComponent(new FormBuilder(), users, snackBar, router);
+    component = new UserCreateComponent(new UntypedFormBuilder(), users, snackBar, router);
   });
 
   const fill = (values: Record<string, unknown> = {}) =>

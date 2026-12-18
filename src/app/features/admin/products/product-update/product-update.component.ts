@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { take } from 'rxjs';
 import { Product } from '../../../../core/model/product';
@@ -9,7 +9,9 @@ import { ProductFormValue } from '../product-form/product-form.component';
 
 @Component({
   selector: 'app-product-update',
-  templateUrl: './product-update.component.html'
+  templateUrl: './product-update.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class ProductUpdateComponent implements OnInit, OnDestroy {
   /**

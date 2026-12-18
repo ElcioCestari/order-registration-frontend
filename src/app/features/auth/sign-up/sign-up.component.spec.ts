@@ -1,4 +1,4 @@
-import { FormBuilder } from '@angular/forms';
+import { UntypedFormBuilder } from '@angular/forms';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { UserService } from '../../../core/api/user.service';
@@ -20,7 +20,7 @@ describe('SignUpComponent', () => {
     const route = {
       snapshot: { queryParamMap: convertToParamMap(returnUrl ? { returnUrl } : {}) }
     } as unknown as ActivatedRoute;
-    return new SignUpComponent(new FormBuilder(), users, snackBar, router, route);
+    return new SignUpComponent(new UntypedFormBuilder(), users, snackBar, router, route);
   }
 
   beforeEach(() => {

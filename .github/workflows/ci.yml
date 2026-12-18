@@ -10,11 +10,11 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
-      # Angular 13 only supports Node 12/14/16 (same version as the Dockerfile)
-      - name: Install Node 16
+      # Angular 17 needs Node 18.13 or newer (same major as the Dockerfile)
+      - name: Install Node 22
         uses: actions/setup-node@v6
         with:
-          node-version: 16
+          node-version: 22
           cache: npm
       # npm ci installs exactly what package-lock.json says and fails if it is out of sync with package.json
       - name: Install dependencies

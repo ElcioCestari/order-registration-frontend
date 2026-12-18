@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { NewProduct, Product } from '../../../../core/model/product';
 import { Router } from '@angular/router';
 import { ProductService } from '../../../../core/api/product.service';
@@ -21,7 +21,9 @@ function toNewProduct(value: ProductFormValue): NewProduct {
 
 @Component({
   selector: 'app-product-create',
-  templateUrl: './product-create.component.html'
+  templateUrl: './product-create.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class ProductCreateComponent implements OnDestroy {
   /**

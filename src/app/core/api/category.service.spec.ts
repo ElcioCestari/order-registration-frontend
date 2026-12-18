@@ -1,8 +1,9 @@
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { environment } from '../../../environments/environment';
 import { Category } from '../model/category';
 import { CategoryService } from './category.service';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 
 const URL = `${environment.apiUrl}/categories`;
 
@@ -12,7 +13,10 @@ describe('CategoryService', () => {
   let read: Category[] | undefined;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [HttpClientTestingModule] });
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting()]
+    });
     service = TestBed.inject(CategoryService);
     http = TestBed.inject(HttpTestingController);
     read = undefined;

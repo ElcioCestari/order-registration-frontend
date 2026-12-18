@@ -1,4 +1,4 @@
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { environment } from '../../../environments/environment';
 import { Category } from '../model/category';
@@ -6,6 +6,7 @@ import { Page } from '../model/page';
 import { Product } from '../model/product';
 import { ProductService } from './product.service';
 import { CatalogProductResponse, parsePrice, ProductResponse, toProduct, toProductRequest } from './product-api';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 
 describe('product API', () => {
   const adminResponse: ProductResponse = {
@@ -84,7 +85,10 @@ describe('product API', () => {
     let service: ProductService;
 
     beforeEach(() => {
-      TestBed.configureTestingModule({ imports: [HttpClientTestingModule] });
+      TestBed.configureTestingModule({
+        imports: [],
+        providers: [provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting()]
+      });
       http = TestBed.inject(HttpTestingController);
       service = TestBed.inject(ProductService);
     });

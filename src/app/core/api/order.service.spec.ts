@@ -1,4 +1,4 @@
-import { HttpClientTestingModule, HttpTestingController, TestRequest } from '@angular/common/http/testing';
+import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { environment } from '../../../environments/environment';
 import { Order } from '../model/order';
@@ -7,6 +7,7 @@ import { Role } from '../model/role';
 import { AuthService } from '../services/auth.service';
 import { mayHaveBeenPlaced, OrderResponse, outOfStockProduct } from './order-api';
 import { OrderService } from './order.service';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 
 const URL = `${environment.apiUrl}/orders`;
 const ana = { username: 'ana', authorities: [Role.CUSTOMER], authHeader: 'x' };
@@ -33,7 +34,10 @@ describe('OrderService', () => {
 
   beforeEach(() => {
     sessionStorage.clear();
-    TestBed.configureTestingModule({ imports: [HttpClientTestingModule] });
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting()]
+    });
     http = TestBed.inject(HttpTestingController);
     service = TestBed.inject(OrderService);
     TestBed.inject(AuthService).start(ana);

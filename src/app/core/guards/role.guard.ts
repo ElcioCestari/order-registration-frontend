@@ -1,14 +1,5 @@
 import { Injectable } from '@angular/core';
-import {
-  ActivatedRouteSnapshot,
-  CanActivate,
-  CanActivateChild,
-  CanLoad,
-  Route,
-  Router,
-  RouterStateSnapshot,
-  UrlTree
-} from '@angular/router';
+import { ActivatedRouteSnapshot, Route, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 import { SnackbarService } from '../services/snackbar.service';
 
@@ -19,7 +10,7 @@ import { SnackbarService } from '../services/snackbar.service';
 @Injectable({
   providedIn: 'root'
 })
-export class RoleGuard implements CanActivate, CanActivateChild, CanLoad {
+export class RoleGuard {
   constructor(
     private readonly auth: AuthService,
     private readonly router: Router,

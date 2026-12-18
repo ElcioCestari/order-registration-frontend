@@ -1,5 +1,7 @@
 /* the card, sections and actions come from the global form classes (styles/_base.scss) */
+/* the MDC form field no longer pads what sits before the value */
 .prefix {
+  padding-left: var(--space-4);
   color: var(--color-text-muted);
 }
 

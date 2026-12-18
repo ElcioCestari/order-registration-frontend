@@ -1,7 +1,7 @@
 <header class="topbar">
+  @if (showMenuButton) {
   <button
     type="button"
-    *ngIf="showMenuButton"
     mat-icon-button
     class="menu-button"
     aria-label="Abrir menu de navegação"
@@ -9,6 +9,7 @@
   >
     <mat-icon aria-hidden="true">menu</mat-icon>
   </button>
+  }
 
   <a class="brand" routerLink="/" aria-label="Brothers Electronics, página inicial">
     <span class="brand-mark" aria-hidden="true"></span>
@@ -17,46 +18,39 @@
 
   <span class="spacer"></span>
 
-  <ng-container *ngIf="isCustomer$ | async">
-    <!-- in an object because *ngIf would hide the link at 0 -->
-    <a
-      *ngIf="{ units: (units$ | async) || 0 } as cart"
-      mat-icon-button
-      class="cart"
-      routerLink="/cart"
-      [attr.aria-label]="cart.units === 1 ? 'Carrinho, 1 unidade' : 'Carrinho, ' + cart.units + ' unidades'"
-    >
-      <mat-icon aria-hidden="true">shopping_cart</mat-icon>
-      <!-- not matBadge: its circle has a fixed size, and cut "99+" to "9…" -->
-      <span *ngIf="cart.units > 0" class="units" aria-hidden="true">{{ cart.units > 99 ? '99+' : cart.units }}</span>
-    </a>
-  </ng-container>
-
-  <ng-container *ngIf="user$ | async as user; else visitor">
-    <button
-      type="button"
-      class="user-button"
-      [matMenuTriggerFor]="userMenu"
-      [attr.aria-label]="'Conta de ' + user.name"
-    >
-      <span class="avatar" aria-hidden="true">{{ user.initials }}</span>
-      <span class="user-name">{{ user.name }}</span>
-      <mat-icon aria-hidden="true">expand_more</mat-icon>
+  @if (isCustomer$ | async) {
+  <!-- in an object because *ngIf would hide the link at 0 -->
+  @if ({ units: (units$ | async) || 0 }; as cart) {
+  <a
+    mat-icon-button
+    class="cart"
+    routerLink="/cart"
+    [attr.aria-label]="cart.units === 1 ? 'Carrinho, 1 unidade' : 'Carrinho, ' + cart.units + ' unidades'"
+  >
+    <mat-icon aria-hidden="true">shopping_cart</mat-icon>
+    <!-- not matBadge: its circle has a fixed size, and cut "99+" to "9…" -->
+    @if (cart.units > 0) {
+    <span class="units" aria-hidden="true">{{ cart.units > 99 ? '99+' : cart.units }}</span>
+    }
+  </a>
+  } } @if (user$ | async; as user) {
+  <button type="button" class="user-button" [matMenuTriggerFor]="userMenu" [attr.aria-label]="'Conta de ' + user.name">
+    <span class="avatar" aria-hidden="true">{{ user.initials }}</span>
+    <span class="user-name">{{ user.name }}</span>
+    <mat-icon aria-hidden="true">expand_more</mat-icon>
+  </button>
+  <mat-menu #userMenu="matMenu" xPosition="before">
+    <div class="menu-identity">
+      <span class="menu-name">{{ user.name }}</span>
+      <span class="menu-role">{{ user.role }}</span>
+    </div>
+    <mat-divider></mat-divider>
+    <button type="button" mat-menu-item (click)="logout()">
+      <mat-icon aria-hidden="true">logout</mat-icon>
+      <span>Sair</span>
     </button>
-    <mat-menu #userMenu="matMenu" xPosition="before">
-      <div class="menu-identity">
-        <span class="menu-name">{{ user.name }}</span>
-        <span class="menu-role">{{ user.role }}</span>
-      </div>
-      <mat-divider></mat-divider>
-      <button type="button" mat-menu-item (click)="logout()">
-        <mat-icon aria-hidden="true">logout</mat-icon>
-        <span>Sair</span>
-      </button>
-    </mat-menu>
-  </ng-container>
-
-  <ng-template #visitor>
-    <a mat-flat-button color="primary" routerLink="/login">Entrar</a>
-  </ng-template>
+  </mat-menu>
+  } @else {
+  <a mat-flat-button color="primary" routerLink="/login">Entrar</a>
+  }
 </header>

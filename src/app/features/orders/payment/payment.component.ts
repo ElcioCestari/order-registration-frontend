@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map, Observable, Subject, Subscription, switchMap, takeUntil } from 'rxjs';
 import { mayHaveBeenPaid } from '../../../core/api/payment-api';
@@ -30,7 +30,9 @@ export type PaymentStep = 'choose' | 'processing' | 'finalizing' | 'approved' | 
 @Component({
   selector: 'app-payment',
   templateUrl: './payment.component.html',
-  styleUrls: ['./payment.component.css']
+  styleUrls: ['./payment.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class PaymentComponent implements OnInit, OnDestroy {
   readonly methods: readonly PaymentMethod[] = ['PIX', 'CREDIT_CARD', 'DEBIT_CARD'];

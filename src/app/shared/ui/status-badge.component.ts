@@ -6,8 +6,11 @@ import { StatusKind, statusDisplay } from '../labels';
   selector: 'app-status-badge',
   template: `
     <span class="badge" [ngClass]="'tone-' + display.tone">
-      <mat-icon *ngIf="display.icon" class="icon" aria-hidden="true">{{ display.icon }}</mat-icon>
-      <span *ngIf="!display.icon" class="dot" aria-hidden="true"></span>
+      @if (display.icon) {
+      <mat-icon class="icon" aria-hidden="true">{{ display.icon }}</mat-icon>
+      } @if (!display.icon) {
+      <span class="dot" aria-hidden="true"></span>
+      }
       {{ display.label }}
     </span>
   `,
@@ -62,7 +65,8 @@ import { StatusKind, statusDisplay } from '../labels';
       }
     `
   ],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class StatusBadgeComponent {
   @Input() kind: StatusKind = 'product';

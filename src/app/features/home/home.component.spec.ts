@@ -1,4 +1,4 @@
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Observable, of, Subject, throwError } from 'rxjs';
 import { AdminOrderService } from '../../core/api/admin-order.service';
@@ -12,6 +12,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { ProductService } from '../../core/api/product.service';
 import { UserService } from '../../core/api/user.service';
 import { HomeComponent, HomeView, Metric, RecentOrders, shortcutsFor } from './home.component';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 
 const order = (id: string): Order => ({
   id,
@@ -208,7 +209,10 @@ describe('HomeComponent', () => {
 
 describe('ProductService.count', () => {
   it('reads one product of the status and returns how many there are', () => {
-    TestBed.configureTestingModule({ imports: [HttpClientTestingModule] });
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting()]
+    });
     const http = TestBed.inject(HttpTestingController);
     let count: number | undefined;
 

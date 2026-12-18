@@ -5,7 +5,8 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from 
   selector: 'app-quantity-input',
   templateUrl: './quantity-input.component.html',
   styleUrls: ['./quantity-input.component.css'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class QuantityInputComponent {
   @Input() value = 1;

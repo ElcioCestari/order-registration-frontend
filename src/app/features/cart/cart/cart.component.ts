@@ -1,5 +1,5 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
-import { Component, ElementRef, OnDestroy, OnInit } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, forkJoin, map, Observable, of, startWith, Subject, switchMap, takeUntil } from 'rxjs';
 import { ORDER_UNITS_MAX } from '../../../core/api/limits';
@@ -29,7 +29,9 @@ interface Check {
   templateUrl: './cart.component.html',
   styleUrls: ['./cart.component.css'],
   // takes the focus when the button that had it leaves the screen with its product
-  host: { tabindex: '-1' }
+  host: { tabindex: '-1' },
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class CartComponent implements OnInit, OnDestroy {
   readonly UNITS_MAX = ORDER_UNITS_MAX;

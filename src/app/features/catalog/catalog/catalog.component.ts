@@ -1,5 +1,5 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
-import { Component, ElementRef, OnDestroy, OnInit } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { PageEvent } from '@angular/material/paginator';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { catchError, combineLatest, map, Observable, of, startWith, Subject, switchMap, takeUntil, tap } from 'rxjs';
@@ -22,7 +22,7 @@ const SORTS = [
   { id: 'price-asc', label: 'Menor preço', api: 'unitPurchaseSale,asc,name' },
   { id: 'price-desc', label: 'Maior preço', api: 'unitPurchaseSale,desc,name' }
 ] as const;
-type Sort = typeof SORTS[number];
+type Sort = (typeof SORTS)[number];
 
 // the API has no product pictures, so the category stands in for one
 const CATEGORY_ICONS: Record<string, string> = { ELETRONIC: 'devices' };
@@ -48,7 +48,9 @@ interface CatalogResult {
 @Component({
   selector: 'app-catalog',
   templateUrl: './catalog.component.html',
-  styleUrls: ['./catalog.component.css']
+  styleUrls: ['./catalog.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class CatalogComponent implements OnInit, OnDestroy {
   readonly PAGE_SIZE = PAGE_SIZE;

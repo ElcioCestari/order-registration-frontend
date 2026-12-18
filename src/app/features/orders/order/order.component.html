@@ -1,91 +1,91 @@
-<app-page-header title="Pedido" [subtitle]="order ? 'Feito em ' + (order.createdAt | date: 'short') : undefined">
-  <app-status-badge *ngIf="order" kind="order" [value]="order.status"></app-status-badge>
+<app-page-header title="Pedido" [subtitle]="order ? 'Feito em ' + (order.createdAt | date : 'short') : undefined">
+  @if (order) {
+  <app-status-badge kind="order" [value]="order.status"></app-status-badge>
+  }
 </app-page-header>
 
-<ng-container *ngIf="order; else notLoaded">
-  <p *ngIf="order.status === 'PENDING_PAYMENT' && !finalizing" class="notice">
-    Recebemos o seu pedido. Os produtos ficam reservados por cerca de 15 minutos, à espera do pagamento.
-  </p>
-
-  <p *ngIf="finalizing" class="notice">
-    Finalizando seu pedido… O pagamento foi aprovado e o pedido se atualiza em instantes.
-  </p>
-
-  <ol class="timeline" aria-label="Andamento do pedido">
-    <li
-      *ngFor="let step of timeline"
-      class="step"
-      [ngClass]="['is-' + step.state, step.tone ? 'tone-' + step.tone : '']"
-    >
-      <span class="marker" aria-hidden="true"></span>
-      {{ step.label }}
-      <span *ngIf="step.state === 'current'" class="visually-hidden">(etapa atual)</span>
+@if (order) { @if (order.status === 'PENDING_PAYMENT' && !finalizing) {
+<p class="notice">
+  Recebemos o seu pedido. Os produtos ficam reservados por cerca de 15 minutos, à espera do pagamento.
+</p>
+} @if (finalizing) {
+<p class="notice">Finalizando seu pedido… O pagamento foi aprovado e o pedido se atualiza em instantes.</p>
+}
+<ol class="timeline" aria-label="Andamento do pedido">
+  @for (step of timeline; track $index) {
+  <li class="step" [ngClass]="['is-' + step.state, step.tone ? 'tone-' + step.tone : '']">
+    <span class="marker" aria-hidden="true"></span>
+    {{ step.label }}
+    @if (step.state === 'current') {
+    <span class="visually-hidden">(etapa atual)</span>
+    }
+  </li>
+  }
+</ol>
+<section class="card" aria-label="Produtos do pedido">
+  <ul class="items">
+    @for (item of order.items; track item) {
+    <li class="item">
+      <div>
+        <h2 class="name">{{ item.productName }}</h2>
+        <span class="units">{{ item.quantity | number }} × {{ item.unitPrice | currency }}</span>
+      </div>
+      <span class="subtotal">{{ item.subtotal | currency }}</span>
     </li>
-  </ol>
-
-  <section class="card" aria-label="Produtos do pedido">
-    <ul class="items">
-      <li *ngFor="let item of order.items" class="item">
-        <div>
-          <h2 class="name">{{ item.productName }}</h2>
-          <span class="units">{{ item.quantity | number }} × {{ item.unitPrice | currency }}</span>
-        </div>
-        <span class="subtotal">{{ item.subtotal | currency }}</span>
-      </li>
-    </ul>
-    <p class="total">
-      <span>Total</span>
-      <strong class="amount">{{ order.total | currency }}</strong>
-    </p>
-  </section>
-
-  <section class="card payment" aria-label="Pagamento">
-    <h2 class="heading">Pagamento</h2>
-    <p *ngIf="paymentError" class="detail">
-      Não foi possível carregar o pagamento. {{ paymentError }}
-      <button type="button" mat-button (click)="loadPayment()">Tentar novamente</button>
-    </p>
-    <p *ngIf="!paymentError && !paymentRead" class="detail">Carregando o pagamento…</p>
-    <p *ngIf="paymentRead && !payment" class="detail">Nenhum pagamento registrado</p>
-    <dl *ngIf="payment" class="detail">
-      <dt>Status</dt>
-      <dd><app-status-badge kind="payment" [value]="payment.status"></app-status-badge></dd>
-      <ng-container *ngIf="payment.method">
-        <dt>Forma</dt>
-        <dd>{{ methodLabel(payment.method) }}</dd>
-      </ng-container>
-      <dt>Valor</dt>
-      <dd>{{ payment.amount | currency }}</dd>
-      <dt>Data</dt>
-      <dd>{{ payment.createdAt | date: 'short' }}</dd>
-    </dl>
-  </section>
-
-  <p *ngIf="order.status === 'PENDING_PAYMENT'" class="pay">
-    <a mat-flat-button color="primary" [routerLink]="['/orders', order.id, 'payment']">Pagar agora</a>
+    }
+  </ul>
+  <p class="total">
+    <span>Total</span>
+    <strong class="amount">{{ order.total | currency }}</strong>
   </p>
-
-  <p *ngIf="canBuyAgain" class="pay">
-    <button type="button" mat-flat-button color="primary" [disabled]="buying" (click)="buyAgain()">
-      Comprar novamente
-    </button>
+</section>
+<section class="card payment" aria-label="Pagamento">
+  <h2 class="heading">Pagamento</h2>
+  @if (paymentError) {
+  <p class="detail">
+    Não foi possível carregar o pagamento. {{ paymentError }}
+    <button type="button" mat-button (click)="loadPayment()">Tentar novamente</button>
   </p>
-
-  <div *ngIf="notAdded.length > 0" class="notice" role="status">
-    Não foi possível colocar no carrinho: {{ notAdded.join(', ') }}. Eles não estão mais à venda ou não cabem no
-    carrinho.
-    <a *ngIf="partlyBought" [routerLink]="['/cart']">Ir ao carrinho</a>
-  </div>
-
-  <p class="id">Número do pedido: {{ order.id }}</p>
-</ng-container>
-
-<ng-template #notLoaded>
-  <app-error-state
-    *ngIf="loadError; else loading"
-    title="Não foi possível carregar o pedido"
-    [message]="loadError"
-    (retry)="load()"
-  ></app-error-state>
-  <ng-template #loading><app-loading label="Carregando o pedido"></app-loading></ng-template>
-</ng-template>
+  } @if (!paymentError && !paymentRead) {
+  <p class="detail">Carregando o pagamento…</p>
+  } @if (paymentRead && !payment) {
+  <p class="detail">Nenhum pagamento registrado</p>
+  } @if (payment) {
+  <dl class="detail">
+    <dt>Status</dt>
+    <dd><app-status-badge kind="payment" [value]="payment.status"></app-status-badge></dd>
+    @if (payment.method) {
+    <dt>Forma</dt>
+    <dd>{{ methodLabel(payment.method) }}</dd>
+    }
+    <dt>Valor</dt>
+    <dd>{{ payment.amount | currency }}</dd>
+    <dt>Data</dt>
+    <dd>{{ payment.createdAt | date : 'short' }}</dd>
+  </dl>
+  }
+</section>
+@if (order.status === 'PENDING_PAYMENT') {
+<p class="pay">
+  <a mat-flat-button color="primary" [routerLink]="['/orders', order.id, 'payment']">Pagar agora</a>
+</p>
+} @if (canBuyAgain) {
+<p class="pay">
+  <button type="button" mat-flat-button color="primary" [disabled]="buying" (click)="buyAgain()">
+    Comprar novamente
+  </button>
+</p>
+} @if (notAdded.length > 0) {
+<div class="notice" role="status">
+  Não foi possível colocar no carrinho: {{ notAdded.join(', ') }}. Eles não estão mais à venda ou não cabem no carrinho.
+  @if (partlyBought) {
+  <a [routerLink]="['/cart']">Ir ao carrinho</a>
+  }
+</div>
+}
+<p class="id">Número do pedido: {{ order.id }}</p>
+} @else { @if (loadError) {
+<app-error-state title="Não foi possível carregar o pedido" [message]="loadError" (retry)="load()"></app-error-state>
+} @else {
+<app-loading label="Carregando o pedido"></app-loading>
+} }

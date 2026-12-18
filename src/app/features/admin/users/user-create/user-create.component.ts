@@ -1,5 +1,5 @@
-import { Component, OnDestroy } from '@angular/core';
-import { FormBuilder, Validators } from '@angular/forms';
+import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { UntypedFormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { take } from 'rxjs';
 import { PASSWORD_MAX, PASSWORD_MIN, USERNAME_MAX } from '../../../../core/api/limits';
@@ -12,7 +12,9 @@ import { UserService } from '../../../../core/api/user.service';
 
 @Component({
   selector: 'app-user-create',
-  templateUrl: './user-create.component.html'
+  templateUrl: './user-create.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class UserCreateComponent implements OnDestroy {
   readonly USERNAME_MAX = USERNAME_MAX;
@@ -35,7 +37,7 @@ export class UserCreateComponent implements OnDestroy {
   private left = false;
 
   constructor(
-    private readonly fb: FormBuilder,
+    private readonly fb: UntypedFormBuilder,
     private readonly service: UserService,
     private readonly snackBar: SnackbarService,
     private readonly router: Router

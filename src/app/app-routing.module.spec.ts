@@ -1,4 +1,4 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
@@ -16,6 +16,7 @@ import { CartComponent } from './features/cart/cart/cart.component';
 import { CatalogComponent } from './features/catalog/catalog/catalog.component';
 import { OrderComponent } from './features/orders/order/order.component';
 import { UserUpdateComponent } from './features/admin/users/user-update/user-update.component';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 
 describe('App routes', () => {
   let router: Router;
@@ -34,8 +35,12 @@ describe('App routes', () => {
     });
     // no <router-outlet> here: the router loads, matches and guards without creating the components
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule.withRoutes(counted), HttpClientTestingModule, NoopAnimationsModule],
-      providers: [{ provide: SnackbarService, useValue: snackBar }]
+      imports: [RouterTestingModule.withRoutes(counted), NoopAnimationsModule],
+      providers: [
+        { provide: SnackbarService, useValue: snackBar },
+        provideHttpClient(withXhr(), withInterceptorsFromDi()),
+        provideHttpClientTesting()
+      ]
     });
     router = TestBed.inject(Router);
   });

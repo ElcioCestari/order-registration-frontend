@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { MatIconRegistry } from '@angular/material/icon';
 import { NavigationError, Router } from '@angular/router';
 import { filter } from 'rxjs';
@@ -6,7 +6,9 @@ import { SnackbarService } from './core/services/snackbar.service';
 
 @Component({
   selector: 'app-root',
-  templateUrl: './app.component.html'
+  templateUrl: './app.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class AppComponent {
   constructor(iconRegistry: MatIconRegistry, router: Router, snackBar: SnackbarService) {

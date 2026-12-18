@@ -11,7 +11,9 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
   template: `
     <div class="text">
       <h1 class="title">{{ title }}</h1>
-      <p *ngIf="subtitle" class="subtitle">{{ subtitle }}</p>
+      @if (subtitle) {
+      <p class="subtitle">{{ subtitle }}</p>
+      }
     </div>
     <div class="actions"><ng-content></ng-content></div>
   `,
@@ -45,7 +47,8 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
       }
     `
   ],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class PageHeaderComponent {
   @Input() title = '';
