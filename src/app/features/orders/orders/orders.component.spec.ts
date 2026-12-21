@@ -1,3 +1,4 @@
+import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { of, Subject } from 'rxjs';
@@ -59,6 +60,24 @@ describe('OrdersComponent', () => {
         { provide: SnackbarService, useValue: snackbar }
       ]
     });
+  });
+
+  it('shows the orders as cards, not as a table, below 600 px', () => {
+    TestBed.overrideProvider(BreakpointObserver, {
+      useValue: { observe: () => of({ matches: true } as BreakpointState) }
+    });
+    service.readPage.and.returnValue(of(pageOf([order('abcdef12-3456', 'CONFIRMED', [2, 1])])));
+    create();
+
+    expect(page().querySelector('table')).toBeNull();
+    const cards = page().querySelectorAll('li.order-card');
+    expect(cards.length).toBe(1);
+    const card = cards[0].textContent?.replace(/\s+/g, ' ') ?? '';
+    expect(card).toContain(shortId('abcdef12-3456'));
+    expect(card).toContain('3 itens');
+    expect(card).toContain('30,00');
+    expect(cards[0].querySelector('app-status-badge')).not.toBeNull();
+    expect(cards[0].querySelector('a')?.getAttribute('href')).toBe('/orders/abcdef12-3456');
   });
 
   it('lists the orders with the short number, the units, the total and the status', () => {
