@@ -1,0 +1,14 @@
+{
+  "name": "order-registration-e2e",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Testes E2E (Playwright) do Order Registration. Rodam local: veja README.md",
+  "scripts": {
+    "test": "playwright test",
+    "smoke": "playwright test --grep @smoke"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.0",
+    "@types/node": "^22.0.0"
+  }
+}

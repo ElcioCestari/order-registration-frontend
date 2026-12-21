@@ -11,7 +11,8 @@
     "lint": "eslint \"src/**/*.{ts,html}\" --max-warnings 0",
     "lint:fix": "eslint \"src/**/*.{ts,html}\" --fix",
     "format": "prettier \"src/**/*.{ts,html,css,scss}\" --write",
-    "format:check": "prettier \"src/**/*.{ts,html,css,scss}\" --check"
+    "format:check": "prettier \"src/**/*.{ts,html,css,scss}\" --check",
+    "e2e:smoke": "e2e/run-smoke.sh"
   },
   "private": true,
   "dependencies": {
