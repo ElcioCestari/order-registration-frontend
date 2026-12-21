@@ -62,6 +62,17 @@ describe('OrdersComponent', () => {
     });
   });
 
+  it('keeps the table in a box that scrolls, so a narrow page never scrolls sideways', () => {
+    TestBed.overrideProvider(BreakpointObserver, {
+      useValue: { observe: () => of({ matches: false } as BreakpointState) }
+    });
+    service.readPage.and.returnValue(of(pageOf([order('abcdef12-3456', 'CONFIRMED', [2, 1])])));
+    create();
+
+    const box = page().querySelector('div.table-scroll');
+    expect(box?.querySelector('table')).not.toBeNull();
+  });
+
   it('shows the orders as cards, not as a table, below 600 px', () => {
     TestBed.overrideProvider(BreakpointObserver, {
       useValue: { observe: () => of({ matches: true } as BreakpointState) }

@@ -2,6 +2,11 @@
   display: block;
 }
 
+/* between 600 and ~615 px the table is a little wider than the page: it scrolls inside its box */
+.table-scroll {
+  overflow-x: auto;
+}
+
 .orders {
   width: 100%;
   background-color: var(--color-surface);
