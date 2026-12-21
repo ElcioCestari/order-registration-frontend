@@ -1,3 +1,4 @@
+import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -61,6 +62,21 @@ describe('AdminOrdersComponent', () => {
         { provide: UserService, useValue: users }
       ]
     });
+  });
+
+  it('shows the orders as cards, not as a table, below 600 px', () => {
+    TestBed.overrideProvider(BreakpointObserver, {
+      useValue: { observe: () => of({ matches: true } as BreakpointState) }
+    });
+    service.readPage.and.returnValue(of(pageOf([order('abcdef12-0', 'c1')])));
+    create();
+
+    expect(page().querySelector('table')).toBeNull();
+    const cards = page().querySelectorAll('li.order-card');
+    expect(cards.length).toBe(1);
+    expect(cards[0].textContent).toContain('30,00');
+    expect(cards[0].querySelector('app-status-badge')).not.toBeNull();
+    expect(cards[0].querySelector('a')?.getAttribute('href')).toBe('/admin/orders/abcdef12-0');
   });
 
   it('lists every customer’s orders with who placed them', () => {

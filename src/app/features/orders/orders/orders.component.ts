@@ -1,5 +1,6 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { Subject, Subscription } from 'rxjs';
+import { map, Subject, Subscription } from 'rxjs';
 import { OrderService } from '../../../core/api/order.service';
 import { errorReason } from '../../../core/http/api-error';
 import { Order } from '../../../core/model/order';
@@ -21,6 +22,8 @@ export const shortId = (id: string): string => id.slice(0, 8);
 export class OrdersComponent implements OnInit, OnDestroy {
   readonly PAGE_SIZE = PAGE_SIZE;
   readonly columns = ['createdAt', 'number', 'items', 'total', 'status'];
+  /** Below 600 px the table becomes a list of cards; width only, so a phone held sideways counts too. */
+  readonly isHandset$ = this.responsive.observe('(max-width: 599.98px)').pipe(map(state => state.matches));
   readonly shortId = shortId;
 
   orders: Order[] = [];
@@ -33,7 +36,11 @@ export class OrdersComponent implements OnInit, OnDestroy {
   private request?: Subscription;
   private readonly destroyed = new Subject<void>();
 
-  constructor(private readonly service: OrderService, private readonly snackbar: SnackbarService) {}
+  constructor(
+    private readonly service: OrderService,
+    private readonly snackbar: SnackbarService,
+    private readonly responsive: BreakpointObserver
+  ) {}
 
   ngOnInit(): void {
     this.load(0);

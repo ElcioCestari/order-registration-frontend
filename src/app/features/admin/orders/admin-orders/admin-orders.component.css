@@ -58,3 +58,37 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* below 600 px the table becomes a list of cards, like the products and the users */
+.cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background-color: var(--color-surface);
+  border: var(--border);
+}
+
+.order-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border);
+}
+
+.order-card:last-child {
+  border-bottom: 0;
+}
+
+.card-top,
+.card-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.card-date {
+  color: var(--color-text-secondary);
+  font: var(--text-small);
+}
