@@ -27,6 +27,7 @@
   }
 </div>
 
+@if ({ handset: isHandset$ | async }; as view) {
 <div [attr.aria-busy]="loading">
   @if (loading) {
   <app-loading label="Carregando pedidos"></app-loading>
@@ -42,7 +43,7 @@
     [title]="filtered ? 'Nenhum pedido com esses filtros' : 'Ainda não há pedidos'"
     [message]="filtered ? 'Tire um filtro para ver mais.' : undefined"
   ></app-empty-state>
-  } @if (orders.length > 0) {
+  } @if (orders.length > 0) { @if (!view.handset) {
   <table mat-table [dataSource]="orders" class="orders" aria-label="Pedidos">
     <ng-container matColumnDef="createdAt">
       <th mat-header-cell *matHeaderCellDef>Data</th>
@@ -71,10 +72,25 @@
     <tr mat-header-row *matHeaderRowDef="columns"></tr>
     <tr mat-row *matRowDef="let row; columns: columns"></tr>
   </table>
-  }
+  } @else {
+  <ul class="cards" aria-label="Pedidos">
+    @for (order of orders; track order.id) {
+    <li class="order-card">
+      <div class="card-top">
+        <a class="number" [routerLink]="['/admin/orders', order.id]">{{ shortId(order) }}</a>
+        <app-status-badge kind="order" [value]="order.status"></app-status-badge>
+      </div>
+      <div class="card-line">
+        <span>{{ customerOf(order) }}</span>
+        <span class="total">{{ order.total | currency }}</span>
+      </div>
+      <div class="card-date">{{ order.createdAt | date : 'short' }}</div>
+    </li>
+    }
+  </ul>
+  } }
 </div>
-
-@if (totalElements > PAGE_SIZE) {
+} @if (totalElements > PAGE_SIZE) {
 <mat-paginator
   aria-label="Páginas dos pedidos"
   [length]="totalElements"

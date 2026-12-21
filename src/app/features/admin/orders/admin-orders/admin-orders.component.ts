@@ -1,6 +1,7 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { map, Subscription } from 'rxjs';
 import { AdminOrderService } from '../../../../core/api/admin-order.service';
 import { UserService } from '../../../../core/api/user.service';
 import { errorReason } from '../../../../core/http/api-error';
@@ -31,6 +32,8 @@ export class AdminOrdersComponent implements OnInit, OnDestroy {
   readonly PAGE_SIZE = PAGE_SIZE;
   readonly filters = STATUS_FILTERS;
   readonly columns = ['createdAt', 'number', 'customer', 'total', 'status'];
+  /** Below 600 px the table becomes a list of cards; width only, so a phone held sideways counts too. */
+  readonly isHandset$ = this.responsive.observe('(max-width: 599.98px)').pipe(map(state => state.matches));
 
   orders: Order[] = [];
   totalElements = 0;
@@ -47,7 +50,12 @@ export class AdminOrdersComponent implements OnInit, OnDestroy {
   private request?: Subscription;
   private readonly usersRequest: Subscription;
 
-  constructor(private readonly service: AdminOrderService, users: UserService, route: ActivatedRoute) {
+  constructor(
+    private readonly service: AdminOrderService,
+    users: UserService,
+    route: ActivatedRoute,
+    private readonly responsive: BreakpointObserver
+  ) {
     // the home's indicators link here with ?status=…: anything else in the URL is ignored
     const asked = route.snapshot.queryParamMap.get('status');
     this.status = STATUS_FILTERS.find(filter => filter.value === asked)?.value;
