@@ -45,10 +45,15 @@ propostas por passo): https://claude.ai/artifact/CeQJfczr567wX8EYaT19SA (doc pri
 passos 1–16 concluídos).
 
 - Forma de trabalho: um conceito por passo, relatório ao fim (arquivos, decisões, testes, pendências) e pausa para revisão.
-- Estado (atualizar a cada PR): etapas 3 e 4 completas no `main`. Etapa 5 (atualização tecnológica) feita em um PR só, em
-  saltos de um major (13.4 → 14 → 15 → MDC do Material → 16 → 17 com builder esbuild → 18 → 19 → 20 → 21 → 22, TypeScript 6,
-  ESLint 9 com `eslint.config.js`). A linha de base visual (capturas do Angular 13) fica fora do repositório.
-  Pendências da etapa 5: migrar o Karma para `@angular/build:karma` (o builder webpack está deprecado), OnPush e standalone
-  (as regras de lint `prefer-on-push-component-change-detection`, `prefer-standalone` e `prefer-inject` estão desligadas),
-  control flow já convertido pela migração do 21. O backend só recebe trabalho novo depois do front.
+- Estado (atualizar a cada PR), em 2026-12-21: etapas 0 a 5 completas no `main`. Etapa 5 (atualização tecnológica) feita
+  em um PR só, em saltos de um major (13.4 → 14 → 15 → MDC do Material → 16 → 17 com builder esbuild → 18 → 19 → 20 → 21 → 22,
+  TypeScript 6, ESLint 9 com `eslint.config.js`). A linha de base visual (capturas do Angular 13) fica fora do repositório.
+  A primeira rodada de QA foi corrigida (listas de pedidos viram cartões abaixo de 600 px e rolam dentro da caixa entre 600 e
+  615 px). Smoke E2E em `e2e/` (Playwright, local): `npm run e2e:smoke`; a suíte de QA fica em
+  `~/projetos/my/orderregistration/qa/suite.md`. Sem PR aberto.
+- Próximos passos do sistema (detalhes no `CLAUDE.md` da API): observabilidade agnóstica de fornecedor (no front, traces do
+  navegador propagando `traceparent` para a API), categoria como cadastro do ADMIN (tela de categorias), JWT.
+  Dívida do front, em PR próprio: migrar o Karma para `@angular/build:karma` (o builder webpack está deprecado), OnPush e
+  standalone (as regras de lint `prefer-on-push-component-change-detection`, `prefer-standalone` e `prefer-inject`
+  estão desligadas) e os avisos de budget de CSS (home e cart). Control flow já convertido pela migração do 21.
 - Testes locais: precisam de Chrome (`CHROME_BIN`) e Node 22.22.3 ou mais novo.
