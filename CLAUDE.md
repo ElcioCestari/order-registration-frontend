@@ -9,6 +9,7 @@ Frontend Angular 22 / Angular Material 22 (NgModules, zone.js) da API `../order-
 - `npm run test:ci` — Karma/Jasmine headless
 - `npm run lint` (`--max-warnings 0`) e `npm run format:check` — ambos falham o CI; `npm run format` aplica o Prettier
 - `npx ng build` — build de produção (builder `application`/esbuild, saída em `dist/.../browser`) com budgets
+- `npm run e2e:smoke` — testes E2E @smoke (Playwright) em `e2e/`, locais: sobe API e front descartáveis; ver `e2e/README.md`
 - `npm start` — dev server em :4200; API em `src/environments/*` (em produção, `API_URL` via `docker/40-runtime-config.sh`)
 
 ## Estrutura
