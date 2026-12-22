@@ -1,57 +1,61 @@
-# OrderRegistrationFrontend
+# order-registration-frontend
 
-## This project is frontend from [order-registration-api](https://github.com/ElcioCestari/order-registration-api)
+Web app of **Order Registration**, a small shop with orders, stock and simulated payment.
+The backend is [order-registration-api](https://github.com/ElcioCestari/order-registration-api). The interface is in
+Brazilian Portuguese.
 
-<br>
+Built with Angular 22 and Angular Material.
 
-And was generated with [Angular CLI](https://github.com/angular/angular-cli) version 13.1.4.
+## What you can do
 
-## Development server
+| Profile    | Screens                                                                                         |
+|------------|-------------------------------------------------------------------------------------------------|
+| Visitor    | sign up and log in                                                                              |
+| `CUSTOMER` | browse the catalog, fill a cart, place an order, pay it, follow its status and buy again        |
+| `ADMIN`    | manage products and stock, manage users, see every order by status and customer, with its payment |
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
+## Points worth a look
 
-## Code scaffolding
+* **No double order:** a retry reuses the same `Idempotency-Key`; a changed cart gets a new one.
+* **Prices are never sent:** the order request carries only product ids and quantities.
+* **Cart per user:** it does not leak between accounts in the same browser.
+* **One image for every environment:** the API address is read when the container starts.
+* **CI:** format, lint (accessibility rules included), unit tests, production build and a smoke test of the Docker
+  image with its security headers.
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+## Run it
 
-## Build
-
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
-
-## Running unit tests
-
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
-
-## Docker
+First start the API, as described in its [README](https://github.com/ElcioCestari/order-registration-api#how-to-run).
+Then, with Docker:
 
 ```bash
-docker build -t order-registration-frontend .
-docker run -p 4200:80 -e API_URL=http://localhost:8080 order-registration-frontend
+docker compose up --build
 ```
 
-`API_URL` is read when the container starts (`docker/40-runtime-config.sh`), so one image serves any
-environment. It must be a plain `http(s)://host[:port][/path]` URL; anything else stops the container.
-A production build without it (served outside this image, with no `assets/config.json`) shows a
-configuration message instead of starting.
+The app is at `http://localhost:4200` and calls the API at `http://localhost:8080` (change it with `API_URL`).
 
-nginx sends security headers on every response: `Content-Security-Policy-Report-Only`,
-`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy`. The CSP only
-**reports** for now: open the browser console and look for `[Report Only]` messages while using the app.
-Once a release shows none, the header can be renamed to `Content-Security-Policy` to enforce it.
-`sh docker/smoke-test.sh` (run in CI) checks the headers on each kind of route.
+`API_URL` must be a plain `http(s)://host[:port][/path]` URL; anything else stops the container. A production build
+served outside this image, with no `assets/config.json`, shows a configuration message instead of starting.
 
-## Production: HTTPS is required
+## Development
 
-The app authenticates with HTTP Basic: every request carries the username and password, only Base64
-encoded. Over plain HTTP anyone on the network path can read them. Outside local development, serve
-**both** this frontend and the API over HTTPS (for example behind a reverse proxy that terminates TLS;
-the API redirects to HTTPS when it sees `X-Forwarded-Proto`). Browsers also offer some APIs only on
-secure origins, such as `crypto.randomUUID()`, planned for the idempotency keys of orders.
+Requires Node 22.22.3 or newer and Chrome (for the unit tests).
 
-## Running end-to-end tests
+```bash
+npm ci
+npm start          # dev server on http://localhost:4200
+npm run test:ci    # unit tests (Karma/Jasmine, headless)
+npm run lint
+npm run format:check
+```
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+End-to-end tests (Playwright) run locally against a disposable API and database: see [`e2e/README.md`](e2e/README.md).
 
-## Further help
+## Security
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+The app authenticates with HTTP Basic: every request carries the username and password, only Base64 encoded. Outside
+local development, serve **both** this frontend and the API over HTTPS (for example behind a reverse proxy that
+terminates TLS; the API redirects to HTTPS when it sees `X-Forwarded-Proto`).
+
+nginx sends security headers on every response: `Content-Security-Policy-Report-Only`, `X-Content-Type-Options`,
+`X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy`. The CSP only **reports** for now.
