@@ -59,3 +59,9 @@ terminates TLS; the API redirects to HTTPS when it sees `X-Forwarded-Proto`).
 
 nginx sends security headers on every response: `Content-Security-Policy-Report-Only`, `X-Content-Type-Options`,
 `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy`. The CSP only **reports** for now.
+
+## License
+
+Copyright (C) 2022-2026 Elcio Cestari Taira
+
+This project is licensed under the [GNU Affero General Public License v3.0](LICENSE) (`AGPL-3.0-only`).
