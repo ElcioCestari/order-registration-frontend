@@ -46,9 +46,13 @@ Then, with Docker:
 docker compose up --build
 ```
 
-The app is at `http://localhost:4200` and calls the API at `http://localhost:8080` (change it with `API_URL`).
+The app is at `http://localhost`. It calls the API at `/api`, which nginx forwards to the `api` service on
+the Docker network of the API's `docker-compose`, so start the whole API with it first (`docker compose up -d`).
 
-`API_URL` must be a plain `http(s)://host[:port][/path]` URL; anything else stops the container. A production build
+To call an API elsewhere (for example one running outside Docker), set `API_URL`:
+`API_URL=http://localhost:8080 docker compose up --build`, and start that API with `ALLOWED_HOST=http://localhost` so
+that it accepts this origin. `API_URL` must be `/api` or a plain
+`http(s)://host[:port][/path]` URL; anything else stops the container. A production build
 served outside this image, with no `assets/config.json`, shows a configuration message instead of starting.
 
 ## Development

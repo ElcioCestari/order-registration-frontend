@@ -3,14 +3,19 @@
 # Also writes the security headers, because the CSP must allow connections to that same API.
 set -eu
 
-# API_URL goes into JSON and into the nginx config: accept only a plain http(s) URL, so a stray quote
-# or semicolon cannot break (or add directives to) either of them
-if ! printf '%s' "${API_URL}" | grep -Eq '^https?://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._~/-]*)?$'; then
-  echo "runtime config: API_URL must be an http(s) URL such as https://api.example.com, got '${API_URL}'" >&2
+# API_URL goes into JSON and into the nginx config: accept only a plain http(s) URL or a path on this
+# server, so a stray quote or semicolon cannot break (or add directives to) either of them.
+# "//host" is refused: the browser would read it as another host.
+if ! printf '%s' "${API_URL}" | grep -Eq '^(https?://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._~/-]*)?|/[A-Za-z0-9._~-]+(/[A-Za-z0-9._~-]+)*)$'; then
+  echo "runtime config: API_URL must be /api or an http(s) URL such as https://api.example.com, got '${API_URL}'" >&2
   exit 1
 fi
 # connect-src takes the origin: a source with a path but no trailing slash would match that exact path only
-API_ORIGIN=$(printf '%s' "${API_URL}" | sed -E 's#^(https?://[^/]+).*#\1#')
+# A path is on this server: 'self' already covers it
+case "${API_URL}" in
+  /*) API_ORIGIN='' ;;
+  *) API_ORIGIN=$(printf '%s' "${API_URL}" | sed -E 's#^(https?://[^/]+).*#\1#') ;;
+esac
 
 mkdir -p /usr/share/nginx/html/assets
 printf '{"apiUrl": "%s"}\n' "${API_URL}" > /usr/share/nginx/html/assets/config.json
