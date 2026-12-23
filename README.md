@@ -6,6 +6,20 @@ Brazilian Portuguese.
 
 Built with Angular 22 and Angular Material.
 
+## Screens
+
+| Catalog | Order waiting for payment |
+|---------|---------------------------|
+| ![Catalog with products, prices and add to cart buttons](docs/screenshots/catalogo.png) | ![Order detail with status timeline and pay button](docs/screenshots/pedido.png) |
+
+| Admin: orders | Admin: products and stock |
+|---------------|---------------------------|
+| ![List of orders with customer, total and status](docs/screenshots/admin-pedidos.png) | ![Product list with cost, price, stock and status](docs/screenshots/admin-produtos.png) |
+
+<p align="center">
+  <img src="docs/screenshots/catalogo-celular.png" alt="Catalog on a phone" width="300">
+</p>
+
 ## What you can do
 
 | Profile    | Screens                                                                                         |
