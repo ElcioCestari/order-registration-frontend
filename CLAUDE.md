@@ -50,7 +50,8 @@ passos 1–16 concluídos).
   TypeScript 6, ESLint 9 com `eslint.config.js`). A linha de base visual (capturas do Angular 13) fica fora do repositório.
   A primeira rodada de QA foi corrigida (listas de pedidos viram cartões abaixo de 600 px e rolam dentro da caixa entre 600 e
   615 px). Smoke E2E em `e2e/` (Playwright, local): `npm run e2e:smoke`; a suíte de QA fica em
-  `~/projetos/my/orderregistration/qa/suite.md`. Sem PR aberto.
+  `~/projetos/my/orderregistration/qa/suite.md`. Em 2026-12-23: a imagem Docker faz proxy reverso de `/api` para a
+  API (padrão do `docker-compose`, front em `http://localhost`).
 - Próximos passos do sistema (detalhes no `CLAUDE.md` da API): observabilidade agnóstica de fornecedor (no front, traces do
   navegador propagando `traceparent` para a API), categoria como cadastro do ADMIN (tela de categorias), JWT.
   Dívida do front, em PR próprio: migrar o Karma para `@angular/build:karma` (o builder webpack está deprecado), OnPush e
